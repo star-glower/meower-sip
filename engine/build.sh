@@ -37,6 +37,13 @@ fetch_all() {
   fetch libg722 "$LIBG722_REPO" "$LIBG722_COMMIT"
 }
 
+# configure <log file> <cmake arguments...>: quiet when it works, shows everything when it fails.
+configure() {
+  local log=$1
+  shift
+  cmake "$@" >"$log" 2>&1 || { cat "$log" >&2; echo "configure failed: $log" >&2; exit 1; }
+}
+
 # build_target <host|iphoneos|iphonesimulator>
 build_target() {
   local target=$1
@@ -57,6 +64,7 @@ build_target() {
       modules="audiounit $modules"
       cmake_args+=(
         -DCMAKE_SYSTEM_NAME=iOS
+        -DCMAKE_MACOSX_BUNDLE=OFF
         -DCMAKE_OSX_SYSROOT="$target"
         -DCMAKE_OSX_ARCHITECTURES=arm64
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$IOS_MIN"
@@ -86,14 +94,14 @@ build_target() {
   )
 
   echo "== Opus ($target)"
-  cmake -S "$WORK/src/opus" -B "$build/opus" "${cmake_args[@]}" \
-    -DOPUS_BUILD_SHARED_LIBRARY=OFF -DOPUS_BUILD_TESTING=OFF -DOPUS_BUILD_PROGRAMS=OFF >/dev/null
+  configure "$build/opus-configure.log" -S "$WORK/src/opus" -B "$build/opus" "${cmake_args[@]}" \
+    -DOPUS_BUILD_SHARED_LIBRARY=OFF -DOPUS_BUILD_TESTING=OFF -DOPUS_BUILD_PROGRAMS=OFF
   cmake --build "$build/opus" -j"$JOBS" >/dev/null
   cmake --install "$build/opus" >/dev/null
 
   echo "== libg722 ($target)"
-  cmake -S "$WORK/src/libg722" -B "$build/libg722" "${cmake_args[@]}" \
-    -DENABLE_SHARED_LIB=OFF -DG722_BUILD_TEST_PROGRAMS=OFF >/dev/null
+  configure "$build/libg722-configure.log" -S "$WORK/src/libg722" -B "$build/libg722" "${cmake_args[@]}" \
+    -DENABLE_SHARED_LIB=OFF -DG722_BUILD_TEST_PROGRAMS=OFF
   cmake --build "$build/libg722" -j"$JOBS" >/dev/null
   cmake --install "$build/libg722" >/dev/null
   local g722_lib
@@ -107,18 +115,18 @@ build_target() {
   )
 
   echo "== libre ($target)"
-  cmake -S "$WORK/src/re" -B "$build/re" "${cmake_args[@]}" "${ssl_args[@]}" \
-    -DLIBRE_BUILD_SHARED=OFF -DLIBRE_BUILD_STATIC=ON >"$build/re-configure.log"
+  configure "$build/re-configure.log" -S "$WORK/src/re" -B "$build/re" "${cmake_args[@]}" "${ssl_args[@]}" \
+    -DLIBRE_BUILD_SHARED=OFF -DLIBRE_BUILD_STATIC=ON
   cmake --build "$build/re" -j"$JOBS" --target re >/dev/null
   cmake --install "$build/re" >/dev/null
 
   echo "== baresip ($target)"
-  cmake -S "$WORK/src/baresip" -B "$build/baresip" "${cmake_args[@]}" "${ssl_args[@]}" \
+  configure "$build/baresip-configure.log" -S "$WORK/src/baresip" -B "$build/baresip" "${cmake_args[@]}" "${ssl_args[@]}" \
     -DSTATIC=ON -DMODULES="${modules// /;}" \
     -DRE_INCLUDE_DIR="$prefix/include/re" -DRE_LIBRARY="$prefix/lib/libre.a" \
     -DOPUS_INCLUDE_DIR="$prefix/include" -DOPUS_LIBRARY="$prefix/lib/libopus.a" \
-    -DLIBG722_INCLUDE_DIR="$prefix/include" -DLIBG722_LIBRARY="$g722_lib" \
-    2>&1 | tee "$build/baresip-configure.log" | grep MODULES_DETECTED
+    -DLIBG722_INCLUDE_DIR="$prefix/include" -DLIBG722_LIBRARY="$g722_lib"
+  grep MODULES_DETECTED "$build/baresip-configure.log"
 
   # baresip silently skips a module whose dependency is missing, so check each one.
   local detected
