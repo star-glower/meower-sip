@@ -1,0 +1,20 @@
+# Pinned engine sources. The build fails if a commit does not match.
+RE_REPO=https://github.com/baresip/re
+RE_TAG=v4.14.0
+RE_COMMIT=7e18b65d09696a1b0418888d82be2e44e2917af6
+
+BARESIP_REPO=https://github.com/baresip/baresip
+BARESIP_TAG=v4.14.0
+BARESIP_COMMIT=96a5de241db5f6a57fab30e8b73f9f54bdf9be53
+
+OPENSSL_REPO=https://github.com/openssl/openssl
+OPENSSL_TAG=openssl-3.5.10
+OPENSSL_COMMIT=938b2b47eb2a7c2d12fd0f23aa14b560249883ca
+
+OPUS_REPO=https://github.com/xiph/opus
+OPUS_TAG=v1.6.1
+OPUS_COMMIT=22244de5a79bd1d6d623c32e72bf1954b56235be
+
+LIBG722_REPO=https://github.com/sippy/libg722
+LIBG722_TAG=v1.2.9
+LIBG722_COMMIT=8045767af59a6721436ba1fd066960ede38178eb

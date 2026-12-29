@@ -1,0 +1,4 @@
+module CBaresip {
+    header "meower_engine.h"
+    export *
+}
