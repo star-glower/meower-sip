@@ -26,7 +26,7 @@ fetch() {
     git -C "$dir" remote add origin "$repo"
   fi
   git -C "$dir" fetch -q --depth 1 origin "$commit"
-  git -C "$dir" checkout -q --detach "$commit"
+  git -C "$dir" checkout -qf --detach "$commit"
   [ "$(git -C "$dir" rev-parse HEAD)" = "$commit" ] || { echo "$name: wrong commit" >&2; exit 1; }
 }
 
@@ -37,6 +37,17 @@ fetch_all() {
   fetch openssl "$OPENSSL_REPO" "$OPENSSL_COMMIT"
   fetch opus "$OPUS_REPO" "$OPUS_COMMIT"
   fetch libg722 "$LIBG722_REPO" "$LIBG722_COMMIT"
+  patch_sources
+}
+
+# Fixes to the pinned sources. Each one fails the build if its line has moved.
+patch_sources() {
+  # baresip 4.14.0, mwi module: a 1 ms timer subscribes again for every entry in a list,
+  # including the entries it has just added. When signing in beats that timer, it never
+  # ends: the app freezes and floods the server with subscriptions. It is not needed.
+  local mwi="$WORK/src/baresip/modules/mwi/mwi.c"
+  sed -i.orig 's/tmr_start(&tmr, 1, tmr_handler, 0);/(void)tmr_handler;/' "$mwi"
+  grep -q '(void)tmr_handler;' "$mwi" || { echo "mwi patch did not apply" >&2; exit 1; }
 }
 
 # configure <log file> <cmake arguments...>: quiet when it works, shows everything when it fails.

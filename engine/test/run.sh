@@ -173,7 +173,7 @@ done
 run() {
   echo "== $1"
   shift
-  "$WORK/host/calltest" "$addr" "$@" "$tmp/rx.wav" "$conf" ||
+  timeout 180 "$WORK/host/calltest" "$addr" "$@" "$tmp/rx.wav" "$conf" ||
     { echo "--- asterisk log"; tail -n 40 "$tmp/log/console.log"; exit 1; }
 }
 
