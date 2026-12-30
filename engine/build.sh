@@ -2,6 +2,7 @@
 # Builds the SIP engine (libre + baresip + OpenSSL + Opus + libg722) from pinned sources.
 #
 #   engine/build.sh host          build for this machine and run the smoke test
+#                                 (then engine/test/run.sh makes real test calls)
 #   engine/build.sh xcframework   macOS only: iPhone + simulator XCFramework
 set -euo pipefail
 
@@ -59,7 +60,7 @@ build_target() {
   local openssl_args=(no-shared no-tests no-apps no-docs "--prefix=$prefix" --libdir=lib)
 
   case $target in
-    host) ;;
+    host) modules="$modules ausine aufile" ;; # test tone in, WAV file out
     iphoneos | iphonesimulator)
       modules="audiounit $modules"
       cmake_args+=(
@@ -81,6 +82,14 @@ build_target() {
       ;;
     *) echo "unknown target: $target" >&2; exit 2 ;;
   esac
+
+  local stamp
+  stamp=$(cat "$here/build.sh" "$here/versions.lock" | cksum)
+  if [ "$(cat "$prefix/.stamp" 2>/dev/null)" = "$stamp" ]; then
+    echo "== libraries for $target are up to date"
+    build_bridge "$target"
+    return
+  fi
 
   rm -rf "$build" "$prefix"
   mkdir -p "$build/openssl" "$prefix"
@@ -142,16 +151,40 @@ build_target() {
   cp "$build/baresip/libbaresip.a" "$prefix/lib/"
   cp "$WORK/src/baresip/include/baresip.h" "$prefix/include/"
   [ "$g722_lib" = "$prefix/lib/libg722.a" ] || cp "$g722_lib" "$prefix/lib/libg722.a"
+  echo "$stamp" >"$prefix/.stamp"
+  build_bridge "$target"
+}
+
+# build_bridge <target>: the app-facing C API in engine/bridge.
+build_bridge() {
+  local target=$1 prefix="$WORK/$1/prefix" compiler=(cc -D_GNU_SOURCE)
+  case $target in
+    iphoneos) compiler=(xcrun -sdk iphoneos clang -arch arm64 "-miphoneos-version-min=$IOS_MIN") ;;
+    iphonesimulator) compiler=(xcrun -sdk iphonesimulator clang -arch arm64 "-mios-simulator-version-min=$IOS_MIN") ;;
+  esac
+  echo "== bridge ($target)"
+  "${compiler[@]}" -std=c11 -O2 -Wall -Wextra -Werror -DHAVE_INET6 \
+    -I"$prefix/include" -I"$prefix/include/re" -I"$here/include" \
+    -c "$here/bridge/meower_engine.c" -o "$WORK/$target/meower_engine.o"
+  rm -f "$prefix/lib/libmeowerbridge.a"
+  ar -rcs "$prefix/lib/libmeowerbridge.a" "$WORK/$target/meower_engine.o"
+}
+
+# link_host <output> <source>
+link_host() {
+  local prefix="$WORK/host/prefix"
+  cc -std=c11 -Wall -Wextra -Werror -D_GNU_SOURCE "$2" -o "$1" \
+    -I"$prefix/include" -I"$prefix/include/re" -I"$here/include" \
+    "$prefix/lib/libmeowerbridge.a" "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a" \
+    "$prefix/lib/libssl.a" "$prefix/lib/libcrypto.a" "$prefix/lib/libopus.a" \
+    "$prefix/lib/libg722.a" -lz -lpthread -ldl -lm -lresolv
 }
 
 smoke_test() {
-  local prefix="$WORK/host/prefix"
   echo "== smoke test"
-  cc -std=c11 -Wall -Wextra -Werror -D_GNU_SOURCE "$here/smoke/smoke.c" -o "$WORK/host/smoke" \
-    -I"$prefix/include" -I"$prefix/include/re" \
-    "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a" "$prefix/lib/libssl.a" \
-    "$prefix/lib/libcrypto.a" "$prefix/lib/libopus.a" "$prefix/lib/libg722.a" \
-    -lz -lpthread -ldl -lm -lresolv
+  link_host "$WORK/host/smoke" "$here/smoke/smoke.c"
+  link_host "$WORK/host/calltest" "$here/test/calltest.c"
+  link_host "$WORK/host/calltest-badcert" "$here/test/badcert.c"
   (cd "$WORK/host" && ./smoke)
 }
 
@@ -162,11 +195,9 @@ xcframework() {
     local prefix="$WORK/$target/prefix" pack="$WORK/$target/pack"
     rm -rf "$pack"
     mkdir -p "$pack/Headers/CBaresip"
-    cp -R "$prefix/include/re" "$pack/Headers/CBaresip/re"
-    cp "$prefix/include/baresip.h" "$pack/Headers/CBaresip/"
     cp "$here/include/meower_engine.h" "$here/include/module.modulemap" "$pack/Headers/CBaresip/"
     libtool -static -o "$pack/libmeowersip.a" \
-      "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a" "$prefix/lib/libssl.a" \
+      "$prefix/lib/libmeowerbridge.a" "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a" "$prefix/lib/libssl.a" \
       "$prefix/lib/libcrypto.a" "$prefix/lib/libopus.a" "$prefix/lib/libg722.a"
     args+=(-library "$pack/libmeowersip.a" -headers "$pack/Headers")
   done

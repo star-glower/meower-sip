@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# Calls a throw-away local Asterisk with the engine. Run engine/build.sh host first.
+# Needs the asterisk and openssl commands. Nothing outside a temp folder changes.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+WORK=${MEOWER_ENGINE_WORK:-$here/../build}
+tmp=$(mktemp -d)
+conf="$tmp/etc/asterisk.conf"
+pid=
+# The engine will not call a loopback address, so use this machine's own one.
+addr=$(hostname -I | awk '{print $1}')
+
+cleanup() {
+  [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+  wait 2>/dev/null || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+mkdir -p "$tmp"/{etc,run,log,db,keys,spool/voicemail/default}
+
+# A test certificate for this machine, and an unrelated one that must be refused.
+for name in server other; do
+  openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$name" \
+    -addext "subjectAltName=IP:$addr" \
+    -keyout "$tmp/keys/$name.key" -out "$tmp/keys/$name.pem" 2>/dev/null
+done
+
+cat >"$conf" <<EOF
+[directories]
+astetcdir => $tmp/etc
+astrundir => $tmp/run
+astlogdir => $tmp/log
+astdbdir => $tmp/db
+astspooldir => $tmp/spool
+astdatadir => /usr/share/asterisk
+astvarlibdir => /var/lib/asterisk
+EOF
+printf '[modules]\nautoload=yes\nnoload => chan_sip.so\n' >"$tmp/etc/modules.conf"
+printf '[general]\n' >"$tmp/etc/asterisk_general.conf"
+printf '[general]\nrtpstart=16000\nrtpend=16200\n' >"$tmp/etc/rtp.conf"
+printf '[general]\nformat=wav\n[default]\n110 => 1234,Test\n111 => 1234,Test\n' >"$tmp/etc/voicemail.conf"
+printf '[general]\n[default]\n' >"$tmp/etc/musiconhold.conf"
+printf '[general]\n[logfiles]\nconsole => warning,error\nsip.log => verbose\n' >"$tmp/etc/logger.conf"
+
+{
+  cat <<EOF
+[udp]
+type=transport
+protocol=udp
+bind=$addr:15060
+[tcp]
+type=transport
+protocol=tcp
+bind=$addr:15060
+[tls]
+type=transport
+protocol=tls
+bind=$addr:15061
+cert_file=$tmp/keys/server.pem
+priv_key_file=$tmp/keys/server.key
+method=tlsv1_2
+EOF
+  # 110 sends audio in clear, 111 insists on encryption.
+  for ext in 110 111; do
+    cat <<EOF
+[$ext]
+type=endpoint
+context=test
+disallow=all
+allow=opus,g722,alaw,ulaw
+auth=$ext
+aors=$ext
+rewrite_contact=yes
+rtp_symmetric=yes
+force_rport=yes
+mwi_subscribe_replaces_unsolicited=yes
+callerid=Test $ext <$ext>
+media_encryption=$([ "$ext" = 111 ] && echo sdes || echo no)
+[$ext]
+type=auth
+auth_type=userpass
+username=$ext
+password=test\;pass">word
+[$ext]
+type=aor
+max_contacts=1
+remove_existing=yes
+mailboxes=$ext@default
+EOF
+  done
+} >"$tmp/etc/pjsip.conf"
+
+cat >"$tmp/etc/extensions.conf" <<'EOF'
+[test]
+exten => 600,1,Answer()
+ same => n,Echo()
+exten => 601,1,Busy(5)
+exten => 602,1,Ringing()
+ same => n,Wait(30)
+exten => 603,1,Answer()
+ same => n,Read(CODE,,3,,1,15)
+ same => n,NoOp(CODE=${CODE})
+ same => n,GotoIf($["${CODE}" = "42#"]?good)
+ same => n,Hangup(21)
+ same => n(good),Hangup(16)
+exten => 604,1,Answer()
+ same => n,Wait(30)
+exten => 605,1,Answer()
+ same => n,Dial(Local/604@test/n)
+; A destination that rings before it answers, like a real extension.
+exten => 606,1,Dial(Local/607@test/n)
+exten => 607,1,Ringing()
+ same => n,Wait(1)
+ same => n,Answer()
+ same => n,Wait(30)
+EOF
+
+# One unheard voicemail for each extension.
+for ext in 110 111; do
+  box="$tmp/spool/voicemail/default/$ext/INBOX"
+  mkdir -p "$box"
+  printf '[message]\norigtime=1700000000\nduration=1\n' >"$box/msg0000.txt"
+  head -c 3200 /dev/zero >"$box/msg0000.wav"
+done
+
+asterisk -C "$conf" -f -vvv >"$tmp/log/console.log" 2>&1 &
+pid=$!
+for _ in $(seq 60); do
+  asterisk -C "$conf" -rx 'core waitfullybooted' >/dev/null 2>&1 && break
+  sleep 1
+done
+
+run() {
+  echo "== $1"
+  shift
+  "$WORK/host/calltest" "$addr" "$@" "$tmp/rx.wav" "$conf" ||
+    { echo "--- asterisk log"; tail -n 40 "$tmp/log/console.log"; exit 1; }
+}
+
+run "UDP, audio in clear" 110 15060 udp 0 -
+run "TCP, encryption optional, server without it" 110 15060 tcp 1 -
+# From here on the server records every SIP message, to prove none travels in clear.
+asterisk -C "$conf" -rx 'pjsip set logger on' >/dev/null
+run "TLS with checked certificate, encrypted audio required" 111 15061 tls 2 "$tmp/keys/server.pem"
+run "TLS, encryption optional, server requires it" 111 15061 tls 1 "$tmp/keys/server.pem"
+
+grep -a -q 'from TLS:' "$tmp/log/sip.log" || { echo "FAIL: no SIP log" >&2; exit 1; }
+if grep -a -E 'Received SIP (request|response).* from (UDP|TCP):' "$tmp/log/sip.log"; then
+  echo "FAIL: something was sent without encryption" >&2
+  exit 1
+fi
+echo "ok: with TLS selected, nothing was sent in clear"
+
+echo "== a certificate from someone else must be refused"
+"$WORK/host/calltest-badcert" "$addr" 15061 "$tmp/keys/other.pem"
+echo "all call tests passed"

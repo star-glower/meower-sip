@@ -1,0 +1,783 @@
+/*
+ * Small bridge between the app and baresip. libre is single threaded, so every
+ * request is posted to the engine thread through a message queue and every
+ * state change below happens on that thread.
+ */
+#include <errno.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdatomic.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <re.h>
+#include <baresip.h>
+
+#include "meower_engine.h"
+
+enum {
+	STOP_TIMEOUT_MS = 2500,
+	DTMF_MS = 160,
+};
+
+enum command_type {
+	CMD_DIAL,
+	CMD_ANSWER,
+	CMD_HANGUP,
+	CMD_HOLD,
+	CMD_MUTE,
+	CMD_DTMF,
+	CMD_TRANSFER,
+	CMD_AUDIO_RESTART,
+	CMD_RECONNECT,
+	CMD_STOP,
+};
+
+struct command {
+	int call;
+	int value;
+	char number[128];
+};
+
+struct account_settings {
+	char server[256];
+	uint16_t port;
+	char user[128];
+	char auth_user[128];
+	char password[256];
+	char transport[8];
+	enum meower_srtp srtp;
+	bool verify_tls;
+	char ca_file[1024];
+	char audio_source[1100];
+	char audio_player[1100];
+};
+
+/* Used by the caller of start/stop. */
+static pthread_t thread;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t started = PTHREAD_COND_INITIALIZER;
+static bool running;    /* guarded by lock */
+static int start_error; /* guarded by lock */
+static bool start_done; /* guarded by lock */
+static struct mqueue *queue; /* guarded by lock */
+static atomic_int next_call = 1;
+
+/* Owned by the engine thread. */
+static struct account_settings settings;
+static meower_event_handler handler;
+static void *handler_context;
+static struct ua *ua;
+static struct call *current;
+static int current_id;
+static bool current_secure;
+static bool stopping;
+static char pending_digit;
+static struct tmr stop_timer;
+static struct tmr dtmf_timer;
+
+static void emit(enum meower_event_type type, int call, int scode,
+		 const char *text)
+{
+	meower_event ev = {
+		.type = type,
+		.call = call,
+		.scode = scode,
+		.secure = current_secure,
+		.text = text ? text : "",
+		.peer_user = "",
+		.peer_name = "",
+	};
+
+	if (handler)
+		handler(&ev, handler_context);
+}
+
+static void log_line(uint32_t level, const char *msg)
+{
+	(void)level;
+	emit(MEOWER_EV_LOG, 0, 0, msg);
+}
+
+static struct log log_hook = {.h = log_line};
+
+/* "#" has to be written as %23 inside a SIP address. */
+static bool build_uri(char *out, size_t size, const char *number)
+{
+	char user[3 * 128];
+	size_t n = 0;
+	bool brackets = strchr(settings.server, ':') != NULL;
+
+	for (const char *p = number; *p; p++) {
+		if (n + 4 >= sizeof(user))
+			return false;
+		if (*p == '#') {
+			memcpy(user + n, "%23", 3);
+			n += 3;
+		}
+		else if (strchr("0123456789*+-._", *p) ||
+			 (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z')) {
+			user[n++] = *p;
+		}
+		else {
+			return false;
+		}
+	}
+	user[n] = '\0';
+	if (!n)
+		return false;
+
+	if (settings.port)
+		n = re_snprintf(out, size, "sip:%s@%s%s%s:%u", user,
+				brackets ? "[" : "", settings.server,
+				brackets ? "]" : "", settings.port);
+	else
+		n = re_snprintf(out, size, "sip:%s@%s%s%s", user,
+				brackets ? "[" : "", settings.server,
+				brackets ? "]" : "");
+
+	return (int)n > 0;
+}
+
+static void copy_peer(char *user, size_t user_size, const char *uri)
+{
+	struct sip_addr addr;
+	struct pl pl;
+	size_t n = 0;
+
+	user[0] = '\0';
+	if (!uri)
+		return;
+
+	pl_set_str(&pl, uri);
+	if (sip_addr_decode(&addr, &pl))
+		return;
+
+	for (size_t i = 0; i < addr.uri.user.l && n + 1 < user_size; i++) {
+		if (i + 2 < addr.uri.user.l && addr.uri.user.p[i] == '%' &&
+		    !memcmp(addr.uri.user.p + i, "%23", 3)) {
+			user[n++] = '#';
+			i += 2;
+		}
+		else {
+			user[n++] = addr.uri.user.p[i];
+		}
+	}
+	user[n] = '\0';
+}
+
+static void forget_call(void)
+{
+	current = NULL;
+	current_id = 0;
+	current_secure = false;
+	pending_digit = 0;
+	tmr_cancel(&dtmf_timer);
+}
+
+static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
+{
+	struct call *call = bevent_get_call(event);
+	const char *text = bevent_get_text(event);
+	(void)arg;
+
+	switch (ev) {
+
+	case BEVENT_REGISTERING:
+		emit(MEOWER_EV_REGISTERING, 0, 0, NULL);
+		break;
+
+	case BEVENT_REGISTER_OK:
+	case BEVENT_FALLBACK_OK:
+		emit(MEOWER_EV_REGISTERED, 0, 0, text);
+		break;
+
+	case BEVENT_REGISTER_FAIL:
+		emit(MEOWER_EV_REGISTER_FAILED, 0,
+		     text ? (int)strtol(text, NULL, 10) : 0, text);
+		break;
+
+	case BEVENT_CALL_INCOMING: {
+		char user[128];
+		meower_event out = {.type = MEOWER_EV_INCOMING, .text = ""};
+
+		if (current && current != call) {
+			ua_hangup(bevent_get_ua(event), call, 486, "Busy Here");
+			break;
+		}
+		current = call;
+		current_id = atomic_fetch_add(&next_call, 1);
+		copy_peer(user, sizeof(user), call_peeruri(call));
+		out.call = current_id;
+		out.peer_user = user;
+		out.peer_name = call_peername(call) ? call_peername(call) : "";
+		if (handler)
+			handler(&out, handler_context);
+		break;
+	}
+
+	case BEVENT_CALL_RINGING:
+		if (call == current)
+			emit(MEOWER_EV_RINGING, current_id, 0, NULL);
+		break;
+
+	case BEVENT_CALL_PROGRESS:
+		if (call == current)
+			emit(MEOWER_EV_EARLY_MEDIA, current_id, 0, NULL);
+		break;
+
+	case BEVENT_CALL_ESTABLISHED:
+		if (call == current)
+			emit(MEOWER_EV_CONNECTED, current_id, 0, NULL);
+		break;
+
+	case BEVENT_CALL_RTPESTAB:
+		if (call == current)
+			emit(MEOWER_EV_AUDIO_FLOWING, current_id, 0, NULL);
+		break;
+
+	case BEVENT_CALL_MENC:
+		/* "<event>,<stream>,..." where event 0 means secure */
+		if (call == current && text && text[0] == '0') {
+			current_secure = true;
+			emit(MEOWER_EV_SECURE, current_id, 0, text);
+		}
+		break;
+
+	case BEVENT_CALL_TRANSFER_FAILED:
+		if (call == current)
+			emit(MEOWER_EV_TRANSFER_FAILED, current_id,
+			     text ? (int)strtol(text, NULL, 10) : 0, text);
+		break;
+
+	case BEVENT_CALL_CLOSED:
+		if (call == current) {
+			int id = current_id;
+			int scode = call_scode(call);
+
+			emit(MEOWER_EV_CLOSED, id, scode, text);
+			forget_call();
+		}
+		break;
+
+	case BEVENT_AUDIO_ERROR:
+		emit(MEOWER_EV_AUDIO_ERROR, current_id, 0, text);
+		break;
+
+	case BEVENT_MWI_NOTIFY: {
+		/* "...Voice-Message: <new>/<old> ..." */
+		const char *line = text ? strstr(text, "Voice-Message:") : NULL;
+		meower_event out = {.type = MEOWER_EV_VOICEMAIL, .text = "",
+				    .peer_user = "", .peer_name = ""};
+
+		if (line)
+			out.count = (int)strtol(line + 14, NULL, 10);
+		else if (!text || !strstr(text, "Messages-Waiting:"))
+			break;
+		else if (strstr(text, "Messages-Waiting: yes"))
+			out.count = 1;
+		if (handler)
+			handler(&out, handler_context);
+		break;
+	}
+
+	default:
+		break;
+	}
+}
+
+static void send_release(void *arg)
+{
+	(void)arg;
+	if (current && pending_digit)
+		(void)call_send_digit(current, KEYCODE_REL);
+	pending_digit = 0;
+}
+
+static void finish(void *arg)
+{
+	(void)arg;
+	re_cancel();
+}
+
+static void restart_audio(void)
+{
+	struct audio *au = current ? call_audio(current) : NULL;
+	char module[1100];
+	char *device;
+
+	if (!au)
+		return;
+
+	if (audio_codec(au, true)) {
+		str_ncpy(module, settings.audio_source, sizeof(module));
+		device = strchr(module, ',');
+		if (device)
+			*device++ = '\0';
+		(void)audio_set_source(au, module, device ? device : "");
+	}
+	if (audio_codec(au, false)) {
+		str_ncpy(module, settings.audio_player, sizeof(module));
+		device = strchr(module, ',');
+		if (device)
+			*device++ = '\0';
+		(void)audio_set_player(au, module, device ? device : "");
+	}
+}
+
+static void on_command(int type, void *data, void *arg)
+{
+	struct command *cmd = data;
+	bool mine = cmd && current && cmd->call == current_id;
+	char uri[512];
+	(void)arg;
+
+	switch (type) {
+
+	case CMD_DIAL: {
+		struct call *call = NULL;
+		int err = EINVAL;
+
+		if (current)
+			err = EBUSY;
+		else if (build_uri(uri, sizeof(uri), cmd->number))
+			err = ua_connect(ua, &call, NULL, uri, VIDMODE_OFF);
+
+		if (err) {
+			emit(MEOWER_EV_CLOSED, cmd->call, 0, strerror(err));
+			break;
+		}
+		current = call;
+		current_id = cmd->call;
+		break;
+	}
+
+	case CMD_ANSWER:
+		if (mine) {
+			int err = ua_answer(ua, current, VIDMODE_OFF);
+
+			if (err)
+				ua_hangup(ua, current, 500, "Answer failed");
+		}
+		break;
+
+	case CMD_HANGUP:
+		if (mine)
+			ua_hangup(ua, current,
+				  call_state(current) == CALL_STATE_INCOMING
+					  ? 486 : 0,
+				  NULL);
+		break;
+
+	case CMD_HOLD:
+		if (mine)
+			(void)call_hold(current, cmd->value != 0);
+		break;
+
+	case CMD_MUTE:
+		if (mine)
+			audio_mute(call_audio(current), cmd->value != 0);
+		break;
+
+	case CMD_DTMF:
+		if (mine) {
+			send_release(NULL);
+			if (!call_send_digit(current, (char)cmd->value)) {
+				pending_digit = (char)cmd->value;
+				tmr_start(&dtmf_timer, DTMF_MS, send_release,
+					  NULL);
+			}
+		}
+		break;
+
+	case CMD_TRANSFER:
+		if (mine) {
+			int err = EINVAL;
+
+			if (build_uri(uri, sizeof(uri), cmd->number))
+				err = call_transfer(current, uri);
+			if (err)
+				emit(MEOWER_EV_TRANSFER_FAILED, current_id, 0,
+				     strerror(err));
+		}
+		break;
+
+	case CMD_AUDIO_RESTART:
+		restart_audio();
+		break;
+
+	case CMD_RECONNECT:
+		(void)uag_reset_transp(true, current != NULL);
+		break;
+
+	case CMD_STOP:
+		if (stopping)
+			break;
+		stopping = true;
+		/* Unregistering needs a reply; do not wait forever for it. */
+		tmr_start(&stop_timer, STOP_TIMEOUT_MS, finish, NULL);
+		if (current)
+			ua_hangup(ua, current, 0, NULL);
+		ua = NULL;
+		ua_stop_all(false);
+		break;
+	}
+
+	free(cmd);
+}
+
+static void on_exit_ready(void *arg)
+{
+	(void)arg;
+	re_cancel();
+}
+
+static int load_module_of(const char *driver)
+{
+	char name[64];
+	char *comma;
+
+	str_ncpy(name, driver, sizeof(name));
+	comma = strchr(name, ',');
+	if (comma)
+		*comma = '\0';
+	return module_load(".", name);
+}
+
+static int setup_account(void)
+{
+	char aor[1024];
+	char port[8] = "";
+	const bool brackets = strchr(settings.server, ':') != NULL;
+	const char *menc = settings.srtp == MEOWER_SRTP_REQUIRED
+				   ? ";mediaenc=srtp-mand"
+			   : settings.srtp == MEOWER_SRTP_OPTIONAL
+				   ? ";mediaenc=srtp"
+				   : "";
+	int err;
+
+	if (settings.port)
+		(void)re_snprintf(port, sizeof(port), ":%u", settings.port);
+
+	if (re_snprintf(aor, sizeof(aor),
+			"<sip:%s@%s%s%s%s;transport=%s>;auth_user=%s"
+			/* Send everything this way; without it some requests
+			 * (voicemail counts) would leave over clear UDP. */
+			";outbound=\"sip:%s%s%s%s;transport=%s\""
+			";regint=300;answermode=manual;mwi=yes%s"
+			";audio_codecs=opus/48000/2,G722/16000/1,"
+			"PCMA/8000/1,PCMU/8000/1",
+			settings.user, brackets ? "[" : "", settings.server,
+			brackets ? "]" : "", port, settings.transport,
+			settings.auth_user, brackets ? "[" : "",
+			settings.server, brackets ? "]" : "", port,
+			settings.transport, menc) < 0)
+		return EINVAL;
+
+	err = ua_alloc(&ua, aor);
+	if (err)
+		return err;
+
+	/* Set separately: a password may contain ";" or quotes. */
+	err = account_set_auth_pass(ua_account(ua), settings.password);
+	if (err)
+		return err;
+
+	return ua_register(ua);
+}
+
+static int setup(void)
+{
+	static const char *const modules[] = {
+		"g711", "libg722", "opus", "auconv", "auresamp", "srtp",
+		"mwi", "netroam"
+	};
+	char conf[4096];
+	int n;
+	int err;
+
+	n = re_snprintf(conf, sizeof(conf),
+			"dns_getaddrinfo\tyes\n"
+			"call_max_calls\t1\n"
+			"call_accept\tyes\n" /* ring on incoming calls */
+			"sip_verify_server\t%s\n"
+			"%s%s%s"
+			"audio_player\t%s\n"
+			"audio_source\t%s\n"
+			"audio_alert\t%s\n",
+			settings.verify_tls ? "yes" : "no",
+			settings.ca_file[0] ? "sip_cafile\t" : "",
+			settings.ca_file,
+			settings.ca_file[0] ? "\n" : "",
+			settings.audio_player, settings.audio_source,
+			settings.audio_player);
+	if (n < 0)
+		return EINVAL;
+
+	err = conf_configure_buf((const uint8_t *)conf, (size_t)n);
+	if (err)
+		return err;
+
+	err = baresip_init(conf_config());
+	if (err)
+		return err;
+
+	for (size_t i = 0; i < RE_ARRAY_SIZE(modules); i++) {
+		err = module_load(".", modules[i]);
+		if (err)
+			return err;
+	}
+	err = load_module_of(settings.audio_source);
+	if (!err && strncmp(settings.audio_source, settings.audio_player,
+			    strcspn(settings.audio_source, ",") + 1))
+		err = load_module_of(settings.audio_player);
+	if (err)
+		return err;
+
+	err = ua_init("Meower SIP", true, true, true);
+	if (err)
+		return err;
+
+	uag_set_exit_handler(on_exit_ready, NULL);
+	err = bevent_register(on_event, NULL);
+	if (err)
+		return err;
+
+	return setup_account();
+}
+
+static void teardown(void)
+{
+	tmr_cancel(&stop_timer);
+	tmr_cancel(&dtmf_timer);
+	bevent_unregister(on_event);
+	forget_call();
+	ua = NULL;
+	ua_stop_all(true);
+	ua_close();
+	module_app_unload();
+	conf_close();
+	baresip_close();
+	mod_close();
+}
+
+static void *engine_main(void *arg)
+{
+	struct mqueue *mq = NULL;
+	int err;
+	(void)arg;
+
+	err = libre_init();
+	if (!err) {
+		log_enable_stdout(false);
+		log_register_handler(&log_hook);
+		tmr_init(&stop_timer);
+		tmr_init(&dtmf_timer);
+		(void)re_thread_async_init(2);
+		err = mqueue_alloc(&mq, on_command, NULL);
+		if (!err)
+			err = setup();
+	}
+
+	pthread_mutex_lock(&lock);
+	queue = err ? NULL : mq;
+	start_error = err;
+	start_done = true;
+	pthread_cond_signal(&started);
+	pthread_mutex_unlock(&lock);
+
+	if (!err)
+		(void)re_main(NULL);
+
+	pthread_mutex_lock(&lock);
+	queue = NULL;
+	pthread_mutex_unlock(&lock);
+
+	mem_deref(mq);
+	teardown();
+	log_unregister_handler(&log_hook);
+	re_thread_async_close();
+	libre_close();
+
+	return NULL;
+}
+
+/* Rejects anything that could change the meaning of the account line. */
+static bool copy_field(char *out, size_t size, const char *in,
+		       const char *forbidden)
+{
+	if (!in)
+		in = "";
+	if (strlen(in) >= size)
+		return false;
+	for (const char *p = in; *p; p++) {
+		if ((unsigned char)*p < 0x20 ||
+		    (forbidden && strchr(forbidden, *p)))
+			return false;
+	}
+	strcpy(out, in);
+	return true;
+}
+
+int meower_start(const meower_settings *in, meower_event_handler event_handler,
+		 void *context)
+{
+	static const char *const unsafe = " <>;,@\"'?&=%";
+	const char *source, *player;
+	int err;
+
+	if (!in || !event_handler || !in->server || !in->user ||
+	    !in->transport)
+		return EINVAL;
+
+	pthread_mutex_lock(&lock);
+	if (running) {
+		pthread_mutex_unlock(&lock);
+		return EALREADY;
+	}
+
+	memset(&settings, 0, sizeof(settings));
+	source = in->audio_source ? in->audio_source : "audiounit,";
+	player = in->audio_player ? in->audio_player : "audiounit,";
+
+	if (!copy_field(settings.server, sizeof(settings.server), in->server,
+			unsafe) ||
+	    !copy_field(settings.user, sizeof(settings.user), in->user,
+			" <>;:,@\"'?&=%") ||
+	    !copy_field(settings.auth_user, sizeof(settings.auth_user),
+			in->auth_user && in->auth_user[0] ? in->auth_user
+							  : in->user,
+			" <>;:,@\"'?&=%") ||
+	    !copy_field(settings.password, sizeof(settings.password),
+			in->password, NULL) ||
+	    !copy_field(settings.ca_file, sizeof(settings.ca_file),
+			in->ca_file, NULL) ||
+	    !copy_field(settings.audio_source, sizeof(settings.audio_source),
+			source, NULL) ||
+	    !copy_field(settings.audio_player, sizeof(settings.audio_player),
+			player, NULL) ||
+	    !settings.server[0] || !settings.user[0] ||
+	    (strcmp(in->transport, "tls") && strcmp(in->transport, "tcp") &&
+	     strcmp(in->transport, "udp"))) {
+		pthread_mutex_unlock(&lock);
+		return EINVAL;
+	}
+	strcpy(settings.transport, in->transport);
+	settings.port = in->port;
+	settings.srtp = in->srtp;
+	settings.verify_tls = in->verify_tls;
+
+	handler = event_handler;
+	handler_context = context;
+	stopping = false;
+	start_done = false;
+	(void)signal(SIGPIPE, SIG_IGN);
+
+	err = pthread_create(&thread, NULL, engine_main, NULL);
+	if (!err) {
+		while (!start_done)
+			pthread_cond_wait(&started, &lock);
+		err = start_error;
+		running = !err;
+	}
+	pthread_mutex_unlock(&lock);
+
+	if (err && start_done)
+		pthread_join(thread, NULL);
+
+	return err;
+}
+
+static bool post(enum command_type type, int call, int value,
+		 const char *number)
+{
+	struct command *cmd = calloc(1, sizeof(*cmd));
+	bool sent = false;
+
+	if (!cmd)
+		return false;
+	cmd->call = call;
+	cmd->value = value;
+	if (number)
+		(void)snprintf(cmd->number, sizeof(cmd->number), "%s", number);
+
+	pthread_mutex_lock(&lock);
+	if (queue)
+		sent = mqueue_push(queue, type, cmd) == 0;
+	pthread_mutex_unlock(&lock);
+
+	if (!sent)
+		free(cmd);
+	return sent;
+}
+
+void meower_stop(void)
+{
+	bool was_running;
+
+	pthread_mutex_lock(&lock);
+	was_running = running;
+	pthread_mutex_unlock(&lock);
+	if (!was_running)
+		return;
+
+	(void)post(CMD_STOP, 0, 0, NULL);
+	pthread_join(thread, NULL);
+
+	pthread_mutex_lock(&lock);
+	running = false;
+	handler = NULL;
+	pthread_mutex_unlock(&lock);
+}
+
+int meower_dial(const char *number)
+{
+	int id;
+
+	if (!number || !number[0] || strlen(number) >= 128)
+		return -EINVAL;
+
+	id = atomic_fetch_add(&next_call, 1);
+	return post(CMD_DIAL, id, 0, number) ? id : -ENOTCONN;
+}
+
+void meower_answer(int call)
+{
+	(void)post(CMD_ANSWER, call, 0, NULL);
+}
+
+void meower_hangup(int call)
+{
+	(void)post(CMD_HANGUP, call, 0, NULL);
+}
+
+void meower_hold(int call, bool hold)
+{
+	(void)post(CMD_HOLD, call, hold, NULL);
+}
+
+void meower_mute(int call, bool mute)
+{
+	(void)post(CMD_MUTE, call, mute, NULL);
+}
+
+void meower_dtmf(int call, char key)
+{
+	(void)post(CMD_DTMF, call, key, NULL);
+}
+
+void meower_transfer(int call, const char *number)
+{
+	(void)post(CMD_TRANSFER, call, 0, number);
+}
+
+void meower_audio_restart(void)
+{
+	(void)post(CMD_AUDIO_RESTART, 0, 0, NULL);
+}
+
+void meower_reconnect(void)
+{
+	(void)post(CMD_RECONNECT, 0, 0, NULL);
+}
