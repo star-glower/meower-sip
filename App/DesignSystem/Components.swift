@@ -224,6 +224,17 @@ extension AppLanguage {
     }
 }
 
+/// Keeps lists and forms at a comfortable width on a tablet, still scrolling edge to edge.
+private struct ReadableWidth: ViewModifier {
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contentMargins(.horizontal, width > 760 ? (width - 720) / 2 : nil, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
 private struct PhoneAlerts: ViewModifier {
     var active: Bool
     @Environment(PhoneController.self) private var phone
@@ -259,6 +270,10 @@ private struct PhoneAlerts: ViewModifier {
 }
 
 extension View {
+    func readableWidth() -> some View {
+        modifier(ReadableWidth())
+    }
+
     func phoneAlerts(active: Bool) -> some View {
         modifier(PhoneAlerts(active: active))
     }

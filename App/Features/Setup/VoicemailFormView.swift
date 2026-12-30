@@ -41,6 +41,7 @@ struct VoicemailFormView: View {
                 }
             }
         }
+        .readableWidth()
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(lang("voicemail.setup.title"))
@@ -57,6 +58,7 @@ struct VoicemailFormView: View {
             .buttonStyle(.glassProminent)
             .controlSize(.large)
             .disabled(isBusy || address.isEmpty || token.isEmpty)
+            .frame(maxWidth: 440)
             .padding(.horizontal, 24)
             .padding(.bottom, 8)
         }

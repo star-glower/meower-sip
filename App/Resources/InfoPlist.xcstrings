@@ -70,6 +70,41 @@
           }
         }
       }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to scan the setup code from your phone system."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Scannen des Einrichtungscodes deiner Telefonanlage."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужна, чтобы сканировать код настройки вашей АТС."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosită pentru a scana codul de configurare al centralei."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folosită pentru a scana codul de configurare al centralei."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

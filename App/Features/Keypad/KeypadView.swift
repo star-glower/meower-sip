@@ -69,12 +69,51 @@ struct DialPad: View {
     }
 }
 
-/// Dial pad. The number is kept as text, so leading zeros, * and # survive.
+/// The keypad as its own tab, on a phone.
 struct KeypadView: View {
+    @Environment(\.appLanguage) private var lang
+    @State private var number = ""
+
+    var body: some View {
+        NavigationStack {
+            Dialer(number: $number)
+                .navigationTitle(lang("tab.keypad"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        StatusPill()
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        PasteNumberButton(number: $number)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
+        }
+    }
+}
+
+/// One round button: the system's paste control draws its own shape,
+/// so a toolbar must not put a second capsule around it.
+struct PasteNumberButton: View {
+    @Binding var number: String
+
+    var body: some View {
+        PasteButton(payloadType: String.self) { strings in
+            Task { @MainActor in
+                number += DialString.clean(strings.joined())
+            }
+        }
+        .labelStyle(.iconOnly)
+        .buttonBorderShape(.circle)
+    }
+}
+
+/// Dial pad with suggestions. The number is kept as text, so leading zeros, * and # survive.
+struct Dialer: View {
+    @Binding var number: String
     @Environment(PhoneController.self) private var phone
     @Environment(Store.self) private var store
     @Environment(\.appLanguage) private var lang
-    @State private var number = ""
 
     private let keySize: CGFloat = 76
 
@@ -83,39 +122,18 @@ struct KeypadView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 18) {
-                    suggestionList
-                    numberField
-                    DialPad(keySize: keySize) { number += $0 }
-                    actions
-                }
-                .padding()
-                .frame(maxWidth: .infinity)
+        ScrollView {
+            VStack(spacing: 18) {
+                suggestionList
+                numberField
+                DialPad(keySize: keySize) { number += $0 }
+                actions
             }
-            .defaultScrollAnchor(.bottom)
-            .scrollBounceBehavior(.basedOnSize)
-            .navigationTitle(lang("tab.keypad"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    StatusPill()
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    // One round button: the system's paste control draws its own shape,
-                    // so the toolbar must not put a second capsule around it.
-                    PasteButton(payloadType: String.self) { strings in
-                        Task { @MainActor in
-                            number += DialString.clean(strings.joined())
-                        }
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonBorderShape(.circle)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
+            .padding()
+            .frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(.bottom)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     /// Always takes the same height, so the keys never jump while typing.

@@ -5,6 +5,7 @@ import SwiftUI
 struct InCallView: View {
     @Environment(PhoneController.self) private var phone
     @Environment(\.appLanguage) private var lang
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var showKeypad = false
     @State private var showTransfer = false
@@ -46,11 +47,35 @@ struct InCallView: View {
     }
 
     @ViewBuilder private func content(_ call: ActiveCall) -> some View {
-        if let second = call.consult, !call.isOver {
-            consulting(call, second)
-        } else {
-            single(call)
+        HStack(spacing: 24) {
+            Group {
+                if let second = call.consult, !call.isOver {
+                    consulting(call, second)
+                } else {
+                    single(call)
+                }
+            }
+            .frame(maxWidth: 480)
+            if showsPad(call) { pad }
         }
+        .frame(maxWidth: .infinity)
+        .animation(.smooth, value: showsPad(call))
+    }
+
+    /// On a tablet the tones are always at hand, so there is nothing to open.
+    private func showsPad(_ call: ActiveCall) -> Bool {
+        sizeClass == .regular && call.connectedSince != nil && call.purpose == .ordinary && !call.isAskingReason
+    }
+
+    private var pad: some View {
+        VStack(spacing: 22) {
+            Text(lang("call.pad")).font(.headline).foregroundStyle(.secondary)
+            DialPad(offersPlus: false) { digit in
+                if let character = digit.first { phone.send(digit: character) }
+            }
+        }
+        .padding(32)
+        .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 
     private func single(_ call: ActiveCall) -> some View {
@@ -183,8 +208,10 @@ struct InCallView: View {
                     RoundButton(title: lang("call.mute"), icon: "mic.slash.fill", isOn: call.isMuted) {
                         phone.toggleMute()
                     }
-                    RoundButton(title: lang("tab.keypad"), icon: "circle.grid.3x3.fill") { showKeypad = true }
-                        .disabled(second.connectedSince == nil)
+                    if sizeClass != .regular {
+                        RoundButton(title: lang("tab.keypad"), icon: "circle.grid.3x3.fill") { showKeypad = true }
+                            .disabled(second.connectedSince == nil)
+                    }
                     RoundButton(title: lang("call.speaker"), icon: "speaker.wave.3.fill", isOn: call.isSpeaker) {
                         phone.toggleSpeaker()
                     }
@@ -275,8 +302,11 @@ struct InCallView: View {
                         RoundButton(title: lang("call.mute"), icon: "mic.slash.fill", isOn: call.isMuted) {
                             phone.toggleMute()
                         }
-                        RoundButton(title: lang("tab.keypad"), icon: "circle.grid.3x3.fill") { showKeypad = true }
-                            .disabled(!connected)
+                        // On a tablet the tones are next to this.
+                        if sizeClass != .regular {
+                            RoundButton(title: lang("tab.keypad"), icon: "circle.grid.3x3.fill") { showKeypad = true }
+                                .disabled(!connected)
+                        }
                         RoundButton(title: lang("call.speaker"), icon: "speaker.wave.3.fill", isOn: call.isSpeaker) {
                             phone.toggleSpeaker()
                         }
@@ -288,7 +318,6 @@ struct InCallView: View {
                         .disabled(!connected)
                         RoundButton(title: lang("call.transfer"), icon: "arrow.turn.up.right") { showTransfer = true }
                             .disabled(!connected || call.isTransferring)
-                        Color.clear.frame(width: 78, height: 1)
                     }
                 }
             }

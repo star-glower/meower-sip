@@ -37,6 +37,7 @@ struct DirectoryFormView: View {
                 }
             }
         }
+        .readableWidth()
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(lang("directory.title"))
@@ -58,6 +59,7 @@ struct DirectoryFormView: View {
                 }
             }
             .controlSize(.large)
+            .frame(maxWidth: 440)
             .padding(.horizontal, 24)
             .padding(.bottom, 8)
         }

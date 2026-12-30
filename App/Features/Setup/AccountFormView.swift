@@ -3,6 +3,9 @@ import SwiftUI
 
 /// Enter or change the extension. "Connect" tries it for real before anything is saved.
 struct AccountFormView: View {
+    /// From a scanned setup code: fills in the form, and switches on the server features with it.
+    var link: SetupLink?
+
     @Environment(Store.self) private var store
     @Environment(PhoneController.self) private var phone
     @Environment(\.appLanguage) private var lang
@@ -30,8 +33,18 @@ struct AccountFormView: View {
                     .keyboardType(.numbersAndPunctuation)
                 SecureField(lang("account.password"), text: $password)
                     .textContentType(.password)
+            } header: {
+                if link != nil {
+                    Text(lang("account.fromCode"))
+                        .font(.subheadline)
+                        .textCase(nil)
+                }
             } footer: {
-                Text(lang("account.hint"))
+                if link != nil, !store.isDemo, let saved = store.account?.username {
+                    Text(String(format: lang("account.replaces"), saved))
+                } else if link == nil {
+                    Text(lang("account.hint"))
+                }
             }
 
             Section {
@@ -67,6 +80,7 @@ struct AccountFormView: View {
                 }
             }
         }
+        .readableWidth()
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(lang("account.title"))
@@ -79,11 +93,12 @@ struct AccountFormView: View {
             .buttonStyle(.glassProminent)
             .controlSize(.large)
             .disabled(account == nil || password.isEmpty)
+            .frame(maxWidth: 440)
             .padding(.horizontal, 24)
             .padding(.bottom, 8)
         }
         .navigationDestination(item: $candidate) { account in
-            ConnectionCheckView(account: account, password: password) { changed in
+            ConnectionCheckView(account: account, password: password, link: link) { changed in
                 transport = changed.transport
                 port = changed.port.map(String.init) ?? ""
                 verifyCertificate = changed.verifyCertificate
@@ -124,10 +139,10 @@ struct AccountFormView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        guard !store.isDemo, let saved = store.account else { return }
+        guard let saved = link?.account ?? (store.isDemo ? nil : store.account) else { return }
         server = saved.server
         username = saved.username
-        password = store.password ?? ""
+        password = link?.password ?? store.password ?? ""
         transport = saved.transport
         port = saved.port.map(String.init) ?? ""
         authUsername = saved.authUsername

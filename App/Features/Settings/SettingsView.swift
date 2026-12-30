@@ -10,6 +10,7 @@ struct SettingsView: View {
 
     @State private var showAccount = false
     @State private var showDirectory = false
+    @State private var showScanner = false
     @State private var confirmRemove = false
 
     private let sourceURL = URL(string: AboutView.project)!
@@ -17,6 +18,7 @@ struct SettingsView: View {
     /// The server features, each with the part of the README that sets it up.
     private var guides: [(title: String, icon: String, anchor: String)] {
         [
+            (lang("settings.guide.page"), "switch.2", "#the-freepbx-page"),
             (lang("settings.guide.alerts"), "bell.badge", "#ringing-when-the-app-is-closed"),
             (lang("live.title"), "waveform", "#live-voicemail"),
             (lang("settings.guide.screening"), "person.fill.questionmark", "#ask-reason-for-calling"),
@@ -69,7 +71,9 @@ struct SettingsView: View {
                     Text(lang("settings.emergency"))
                 }
             }
+            .readableWidth()
             .navigationTitle(lang("tab.settings"))
+            .sheet(isPresented: $showScanner) { ScanView() }
             .sheet(isPresented: $showAccount) {
                 NavigationStack {
                     AccountFormView()
@@ -113,6 +117,7 @@ struct SettingsView: View {
             LabeledContent(lang("account.server"), value: store.account?.server ?? "")
             LabeledContent(lang("settings.status")) { StatusPill() }
             Button(lang("settings.editAccount")) { showAccount = true }
+            Button(lang("setup.scan")) { showScanner = true }
             Toggle(lang("settings.recents"), isOn: $store.showsCallsInPhoneApp)
         }
         Section(lang("directory.title")) {

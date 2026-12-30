@@ -79,6 +79,7 @@ struct VoicemailView: View {
             }
         }
         .listStyle(.plain)
+        .readableWidth()
         .overlay {
             if box.messages.isEmpty, box.failure == nil {
                 if box.isLoading {
@@ -144,7 +145,9 @@ struct VoicemailView: View {
             .buttonStyle(.glass)
         }
         .controlSize(.large)
+        .frame(maxWidth: 440)
         .padding(24)
+        .frame(maxWidth: .infinity)
     }
 }
 

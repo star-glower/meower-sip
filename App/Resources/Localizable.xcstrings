@@ -4347,31 +4347,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This deletes the password, contacts and call history from this iPhone."
+            "value" : "This deletes the password, contacts and call history from this device."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passwort, Kontakte und Anrufliste werden von diesem iPhone gelöscht."
+            "value" : "Passwort, Kontakte und Anrufliste werden von diesem Gerät gelöscht."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пароль, контакты и история вызовов будут удалены с этого iPhone."
+            "value" : "Пароль, контакты и история вызовов будут удалены с этого устройства."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parola, contactele și istoricul apelurilor vor fi șterse de pe acest iPhone."
+            "value" : "Parola, contactele și istoricul apelurilor vor fi șterse de pe acest dispozitiv."
           }
         },
         "ro-MD" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parola, contactele și istoricul apelurilor vor fi șterse de pe acest iPhone."
+            "value" : "Parola, contactele și istoricul apelurilor vor fi șterse de pe acest dispozitiv."
           }
         }
       }
@@ -4487,31 +4487,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect my extension"
+            "value" : "Enter details myself"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nebenstelle verbinden"
+            "value" : "Daten selbst eingeben"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключить мой номер"
+            "value" : "Ввести данные вручную"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectează interiorul meu"
+            "value" : "Introduc eu datele"
           }
         },
         "ro-MD" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectează interiorul meu"
+            "value" : "Introduc eu datele"
           }
         }
       }
@@ -4557,31 +4557,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your FreePBX extension, on your iPhone."
+            "value" : "Your FreePBX extension, wherever you are."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine FreePBX-Nebenstelle auf dem iPhone."
+            "value" : "Deine FreePBX-Nebenstelle, wo du auch bist."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш внутренний номер FreePBX на iPhone."
+            "value" : "Ваш внутренний номер FreePBX, где бы вы ни были."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interiorul tău FreePBX, pe iPhone."
+            "value" : "Interiorul tău FreePBX, oriunde ai fi."
           }
         },
         "ro-MD" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interiorul tău FreePBX, pe iPhone."
+            "value" : "Interiorul tău FreePBX, oriunde ai fi."
           }
         }
       }
@@ -5572,31 +5572,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These are set up once on the server. Each guide has a prompt an AI assistant can carry out for you."
+            "value" : "Switched on by your administrator on the Meower SIP page in FreePBX. The guides explain each one."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese werden einmal auf dem Server eingerichtet. Jede Anleitung enthält einen Prompt, den ein KI-Assistent für dich ausführen kann."
+            "value" : "Diese schaltet deine Administration auf der Seite Meower SIP in FreePBX ein. Die Anleitungen erklären jede Funktion."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настраивается один раз на сервере. В каждой инструкции есть запрос, который выполнит ИИ-помощник."
+            "value" : "Их включает администратор на странице Meower SIP в FreePBX. Инструкции объясняют каждую функцию."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se configurează o singură dată pe server. Fiecare ghid are un text pe care un asistent AI îl poate executa pentru tine."
+            "value" : "Le pornește administratorul pe pagina Meower SIP din FreePBX. Ghidurile explică fiecare funcție."
           }
         },
         "ro-MD" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se configurează o singură dată pe server. Fiecare ghid are un text pe care un asistent AI îl poate executa pentru tine."
+            "value" : "Le pornește administratorul pe pagina Meower SIP din FreePBX. Ghidurile explică fiecare funcție."
           }
         }
       }
@@ -6727,31 +6727,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ads and no tracking. Your calls go between this iPhone and your own phone system."
+            "value" : "No ads and no tracking. Your calls go between this device and your own phone system."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Werbung, kein Tracking. Deine Anrufe laufen zwischen diesem iPhone und deiner eigenen Telefonanlage."
+            "value" : "Keine Werbung, kein Tracking. Deine Anrufe laufen zwischen diesem Gerät und deiner eigenen Telefonanlage."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без рекламы и слежки. Звонки идут между этим iPhone и вашей телефонной станцией."
+            "value" : "Без рекламы и слежки. Звонки идут между этим устройством и вашей телефонной станцией."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fără reclame și fără urmărire. Apelurile merg între acest iPhone și propria ta centrală."
+            "value" : "Fără reclame și fără urmărire. Apelurile merg între acest dispozitiv și propria ta centrală."
           }
         },
         "ro-MD" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fără reclame și fără urmărire. Apelurile merg între acest iPhone și propria ta centrală."
+            "value" : "Fără reclame și fără urmărire. Apelurile merg între acest dispozitiv și propria ta centrală."
           }
         }
       }
@@ -7252,31 +7252,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asking why they’re calling. Your iPhone will ring again."
+            "value" : "Asking why they’re calling. It will ring again in a moment."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Anrufgrund wird erfragt. Dein iPhone klingelt gleich wieder."
+            "value" : "Der Anrufgrund wird erfragt. Es klingelt gleich wieder."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спрашиваем, зачем звонят. iPhone зазвонит снова."
+            "value" : "Спрашиваем, зачем звонят. Звонок сейчас повторится."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se întreabă motivul apelului. iPhone-ul va suna din nou."
+            "value" : "Se întreabă motivul apelului. Va suna din nou imediat."
           }
         },
         "ro-MD" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se întreabă motivul apelului. iPhone-ul va suna din nou."
+            "value" : "Se întreabă motivul apelului. Va suna din nou imediat."
           }
         }
       }
@@ -7312,6 +7312,286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serverul nu a putut întreba. Ești conectat cu apelantul."
+          }
+        }
+      }
+    },
+    "setup.scan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan setup code"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einrichtungscode scannen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканировать код настройки"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanează codul de configurare"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanează codul de configurare"
+          }
+        }
+      }
+    },
+    "scan.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In FreePBX, open Meower SIP and press “Set up phone” next to your name."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne in FreePBX die Seite Meower SIP und klicke neben deinem Namen auf „Telefon einrichten“."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В FreePBX откройте Meower SIP и нажмите «Настроить телефон» рядом со своим именем."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În FreePBX deschide Meower SIP și apasă „Configurează telefonul” lângă numele tău."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În FreePBX deschide Meower SIP și apasă „Configurează telefonul” lângă numele tău."
+          }
+        }
+      }
+    },
+    "scan.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is not a Meower setup code."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Meower-Einrichtungscode."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не код настройки Meower."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesta nu este un cod de configurare Meower."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesta nu este un cod de configurare Meower."
+          }
+        }
+      }
+    },
+    "scan.camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meower may not use the camera. Allow it in Settings, or paste the link instead."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meower darf die Kamera nicht nutzen. Erlaube es in den Einstellungen oder füge den Link ein."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meower не разрешён доступ к камере. Разрешите его в настройках или вставьте ссылку."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meower nu are voie să folosească aparatul foto. Permite-i din Configurări sau lipește linkul."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meower nu are voie să folosească aparatul foto. Permite-i din Configurări sau lipește linkul."
+          }
+        }
+      }
+    },
+    "account.fromCode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled in from your setup code. Press Connect to try it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinem Einrichtungscode ausgefüllt. Tippe auf Verbinden, um es zu testen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заполнено из кода настройки. Нажмите «Подключить», чтобы проверить."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completat din codul de configurare. Apasă Conectare ca să încerci."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completat din codul de configurare. Apasă Conectare ca să încerci."
+          }
+        }
+      }
+    },
+    "account.replaces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This replaces extension %@ on this device."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ersetzt die Nebenstelle %@ auf diesem Gerät."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это заменит внутренний номер %@ на этом устройстве."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceasta înlocuiește interiorul %@ pe acest dispozitiv."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceasta înlocuiește interiorul %@ pe acest dispozitiv."
+          }
+        }
+      }
+    },
+    "settings.guide.page" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage it all in FreePBX"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles in FreePBX verwalten"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управлять всем в FreePBX"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionează totul în FreePBX"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionează totul în FreePBX"
+          }
+        }
+      }
+    },
+    "call.pad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tones"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тоны"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonuri"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonuri"
           }
         }
       }

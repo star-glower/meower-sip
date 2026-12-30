@@ -77,6 +77,7 @@ struct PeopleView: View {
             section(lang("people.directory"), found.filter { $0.source == .directory && !$0.isFavorite })
             section(lang("people.mine"), found.filter { $0.source == .manual && !$0.isFavorite })
         }
+        .readableWidth()
         .searchable(text: $query, prompt: lang("people.search"))
         .refreshable {
             syncFailure = await model.syncDirectory()

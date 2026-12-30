@@ -5,8 +5,10 @@ import SwiftUI
 struct ConnectionCheckView: View {
     let account: SIPAccount
     let password: String
+    var link: SetupLink?
     let retryWith: (SIPAccount) -> Void
 
+    @Environment(AppModel.self) private var model
     @Environment(Store.self) private var store
     @Environment(PhoneController.self) private var phone
     @Environment(\.appLanguage) private var lang
@@ -38,7 +40,9 @@ struct ConnectionCheckView: View {
                 actions.controlSize(.large)
             }
         }
+        .frame(maxWidth: 440)
         .padding(24)
+        .frame(maxWidth: .infinity)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showDirectory) {
             DirectoryFormView(onDone: { closeSetup() })
@@ -47,8 +51,26 @@ struct ConnectionCheckView: View {
             // Coming back from the directory screen must not start over.
             guard !showDirectory, isChecking else { return }
             problem = await phone.check(account: account, password: password)
-            if problem == nil { store.save(account: account, password: password) }
+            if problem == nil {
+                store.save(account: account, password: password)
+                if let link { useFeatures(of: link) }
+            }
             isChecking = false
+        }
+    }
+
+    /// The code says which server features are on for this extension; anything older is out of date.
+    private func useFeatures(of link: SetupLink) {
+        if let key = link.directoryKey {
+            store.saveDirectory(address: link.account.server, token: key)
+            Task { await model.syncDirectory() }
+        } else {
+            store.removeDirectory()
+        }
+        if let key = link.voicemailKey {
+            store.saveVoicemail(address: link.account.server, token: key)
+        } else {
+            store.removeVoicemail()
         }
     }
 
@@ -99,7 +121,7 @@ struct ConnectionCheckView: View {
                     }
                     primary(lang("check.edit")) { dismiss() }
                 } else {
-                    if store.directoryAddress.isEmpty {
+                    if store.directoryAddress.isEmpty, link == nil {
                         secondary(lang("check.addDirectory")) { showDirectory = true }
                     }
                     primary(lang("common.done")) { closeSetup() }

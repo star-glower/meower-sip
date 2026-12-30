@@ -214,3 +214,40 @@ private func wav(_ samples: [Int16]) -> Data {
     #expect(AskReason.destination(for: "110") == "*275110")
     #expect(DialString.clean(AskReason.destination(for: "110")) == "*275110")
 }
+
+@Suite struct SetupLinkTests {
+    let key = String(repeating: "a1", count: 24)
+
+    @Test func readsEverything() throws {
+        let link = try #require(SetupLink(
+            " meower://setup?v=1&server=pbx.example.org&port=5061&transport=tls&extension=110"
+                + "&secret=p%26s%2Bs%3B%22w&directory=\(key)&voicemail=\(key)\n"
+        ))
+        #expect(link.account == SIPAccount(server: "pbx.example.org", username: "110"))
+        #expect(link.password == "p&s+s;\"w")
+        #expect(link.directoryKey == key)
+        #expect(link.voicemailKey == key)
+    }
+
+    @Test func keepsUnusualPorts() {
+        let link = SetupLink("meower://setup?v=1&server=10.0.0.2&port=5160&transport=udp&extension=110&secret=x")
+        #expect(link?.account.port == 5160)
+        #expect(link?.account.transport == .udp)
+        #expect(link?.directoryKey == nil)
+    }
+
+    @Test(arguments: [
+        "meower://wake?call=1",
+        "https://setup?v=1&server=a.b&extension=110&secret=x",
+        "meower://setup?v=2&server=a.b&extension=110&secret=x",
+        "meower://setup?v=1&server=a%20b&extension=110&secret=x",
+        "meower://setup?v=1&server=a.b&extension=1%0A0&secret=x",
+        "meower://setup?v=1&server=a.b&extension=110",
+        "meower://setup?v=1&server=a.b&extension=110&secret=x&port=99999",
+        "meower://setup?v=1&server=a.b&extension=110&secret=x&transport=carrier-pigeon",
+        "hello",
+    ])
+    func refusesAnythingElse(_ text: String) {
+        #expect(SetupLink(text) == nil)
+    }
+}

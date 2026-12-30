@@ -6,7 +6,12 @@ struct CallsView: View {
     @Environment(PhoneController.self) private var phone
     @Environment(Store.self) private var store
     @Environment(\.appLanguage) private var lang
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var confirmClear = false
+    @State private var number = ""
+
+    /// A tablet has room for the keypad next to the calls, like a desk phone.
+    private var showsKeypad: Bool { sizeClass == .regular }
 
     private var favorites: [Contact] {
         ContactBook.sorted(store.contacts.filter(\.isFavorite))
@@ -14,31 +19,48 @@ struct CallsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if store.history.isEmpty, favorites.isEmpty, problem == nil {
-                    ContentUnavailableView(
-                        lang("calls.empty.title"),
-                        systemImage: "phone",
-                        description: Text(lang("calls.empty.message") + "\n\n" + lang("calls.openOnly"))
-                    )
-                } else {
-                    list
+            HStack(spacing: 0) {
+                calls
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if showsKeypad {
+                    Divider()
+                    Dialer(number: $number)
+                        .frame(width: 390)
                 }
             }
             .navigationTitle(lang("tab.calls"))
+            .navigationBarTitleDisplayMode(showsKeypad ? .inline : .automatic)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     StatusPill()
                 }
                 if !store.history.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: showsKeypad ? .topBarLeading : .topBarTrailing) {
                         Button(lang("calls.clear"), systemImage: "trash") { confirmClear = true }
                     }
+                }
+                if showsKeypad {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        PasteNumberButton(number: $number)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
                 }
             }
             .confirmationDialog(lang("calls.clear"), isPresented: $confirmClear, titleVisibility: .visible) {
                 Button(lang("calls.clear"), role: .destructive) { store.clearHistory() }
             }
+        }
+    }
+
+    @ViewBuilder private var calls: some View {
+        if store.history.isEmpty, favorites.isEmpty, problem == nil {
+            ContentUnavailableView(
+                lang("calls.empty.title"),
+                systemImage: "phone",
+                description: Text(lang("calls.empty.message") + "\n\n" + lang("calls.openOnly"))
+            )
+        } else {
+            list
         }
     }
 

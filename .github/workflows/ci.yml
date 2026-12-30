@@ -73,7 +73,7 @@ jobs:
         run: |
           set -o pipefail
           # A release is named after its tag; every other build counts up.
-          version="0.1.$GITHUB_RUN_NUMBER"
+          version="2.0.$GITHUB_RUN_NUMBER"
           if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; fi
           xcodebuild archive \
             -project MeowerSIP.xcodeproj \

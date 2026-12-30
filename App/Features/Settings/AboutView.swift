@@ -105,6 +105,7 @@ struct AboutView: View {
                 Text(lang("about.footer"))
             }
         }
+        .readableWidth()
         .navigationTitle(lang("about.title"))
         .navigationBarTitleDisplayMode(.inline)
     }

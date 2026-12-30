@@ -18,10 +18,12 @@ struct SetupView: View {
     @Environment(\.closeSetup) private var closeSetup
     @AppStorage("language") private var language: AppLanguage = .system
     @State private var showAccount = false
+    @State private var showScanner = false
 
     var body: some View {
         NavigationStack {
             welcome
+                .sheet(isPresented: $showScanner) { ScanView() }
                 .navigationDestination(isPresented: $showAccount) {
                     AccountFormView()
                 }
@@ -42,11 +44,19 @@ struct SetupView: View {
             GlassEffectContainer(spacing: 12) {
                 VStack(spacing: 12) {
                     Button {
-                        showAccount = true
+                        showScanner = true
                     } label: {
-                        Text(lang("setup.connect")).font(.headline).frame(maxWidth: .infinity)
+                        Label(lang("setup.scan"), systemImage: "qrcode.viewfinder")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.glassProminent)
+                    Button {
+                        showAccount = true
+                    } label: {
+                        Text(lang("setup.connect")).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glass)
                     Button {
                         store.enterDemo()
                         closeSetup()
@@ -63,7 +73,9 @@ struct SetupView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
+        .frame(maxWidth: 440)
         .padding(24)
+        .frame(maxWidth: .infinity)
         .toolbar {
             Menu {
                 Picker(lang("settings.language"), selection: $language) {
