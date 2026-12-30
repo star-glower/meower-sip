@@ -53,6 +53,8 @@ final class PhoneController {
     private(set) var status: Status = .off
     private(set) var call: ActiveCall?
     private(set) var voicemailCount = 0
+    /// What other extensions are doing. Missing means the server has not said.
+    private(set) var lines: [String: LineState] = [:]
     private(set) var lastRegistrationError = ""
     var notice: PhoneNotice?
 
@@ -79,6 +81,7 @@ final class PhoneController {
         wireSystemScreen()
         audio.onResume = { [weak self] in self?.engine.restartAudio() }
         audio.onSpeakerChange = { [weak self] speaker in self?.call?.isSpeaker = speaker }
+        store.contactsChanged = { [weak self] in self?.watchLines() }
     }
 
     private var hasLiveCall: Bool { call.map { !$0.isOver } ?? false }
@@ -143,6 +146,8 @@ final class PhoneController {
             if await !engine.start(account: account, password: password), mine == generation {
                 isRunning = false
                 status = .failed(.other)
+            } else if mine == generation {
+                watchLines()
             }
         }
         return mine
@@ -158,6 +163,7 @@ final class PhoneController {
         isRunning = false
         status = .off
         voicemailCount = 0
+        lines = [:]
         engine.onEvent = nil
         await engine.stop()
     }
@@ -170,6 +176,15 @@ final class PhoneController {
         }
         connectionWork = task
         await task.value
+    }
+
+    private func watchLines() {
+        guard isRunning else { return }
+        let numbers = LineWatch.numbers(
+            contacts: store.contacts, history: store.history, ownNumber: store.account?.username ?? ""
+        )
+        lines = lines.filter { numbers.contains($0.key) }
+        engine.watch(numbers)
     }
 
     // MARK: App lifecycle
@@ -489,6 +504,9 @@ final class PhoneController {
 
         case .voicemail(let count):
             voicemailCount = max(0, count)
+
+        case .line(let number, let state):
+            lines[number] = state
 
         case .log(let line):
             diagnostics.add(line)

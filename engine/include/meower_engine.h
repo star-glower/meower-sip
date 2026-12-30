@@ -50,6 +50,16 @@ enum meower_event_type {
 	MEOWER_EV_AUDIO_ERROR,     /* call, text */
 	MEOWER_EV_VOICEMAIL,       /* count: new messages */
 	MEOWER_EV_LOG,             /* text: one diagnostic line */
+	MEOWER_EV_LINE,            /* peer_user: watched extension, count: meower_line */
+};
+
+/* What a watched extension is doing. */
+enum meower_line {
+	MEOWER_LINE_UNKNOWN = 0, /* the server does not say */
+	MEOWER_LINE_FREE,
+	MEOWER_LINE_RINGING,
+	MEOWER_LINE_BUSY,
+	MEOWER_LINE_OFFLINE,
 };
 
 typedef struct {
@@ -80,6 +90,14 @@ void meower_hold(int call, bool hold);
 void meower_mute(int call, bool mute);
 void meower_dtmf(int call, char key);
 void meower_transfer(int call, const char *number);
+
+/*
+ * Asks the server to report what these extensions are doing ("110 111 205").
+ * Each call replaces the list; "" stops watching. At most MEOWER_MAX_WATCHED
+ * are followed. Call it after meower_start.
+ */
+#define MEOWER_MAX_WATCHED 60
+void meower_watch(const char *numbers);
 
 /* Reopens microphone and speaker, after iOS activates the audio session. */
 void meower_audio_restart(void);

@@ -155,3 +155,18 @@ private func record(_ number: String, at seconds: TimeInterval, name: String? = 
     #expect(CallPurpose.read("[meower-live] ") == (.liveVoicemail, ""))
     #expect(CallPurpose.read("Ann [meower-live]") == (.ordinary, "Ann [meower-live]"))
 }
+
+@Test func watchedLinesAreTheUsefulExtensions() {
+    let contacts = [
+        Contact(name: "Zed", number: "130"),
+        Contact(name: "Anna", number: "110"),
+        Contact(name: "Mobile", number: "+49301234567"),
+        Contact(name: "Me", number: "100"),
+        Contact(name: "Ion", number: "111", isFavorite: true),
+    ]
+    let history = [CallRecord(number: "130", name: nil, direction: .outgoing, outcome: .answered, date: .now)]
+    #expect(LineWatch.numbers(contacts: contacts, history: history, ownNumber: "100") == ["111", "130", "110"])
+
+    let many = (200..<300).map { Contact(name: "", number: String($0)) }
+    #expect(LineWatch.numbers(contacts: many, history: [], ownNumber: "100").count == LineWatch.limit)
+}

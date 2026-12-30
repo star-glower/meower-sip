@@ -72,6 +72,7 @@ final class SIPEngine: PhoneEngine {
 
     func transfer(_ call: Int32, to number: String) { meower_transfer(call, number) }
     func restartAudio() { meower_audio_restart() }
+    func watch(_ numbers: [String]) { meower_watch(numbers.joined(separator: " ")) }
 }
 
 /// Lives as long as one engine run, so late events from an old run are dropped.
@@ -112,6 +113,15 @@ private func engineEventCallback(_ pointer: UnsafePointer<meower_event>?, _ cont
     case MEOWER_EV_TRANSFER_FAILED: event = .transferFailed(call: raw.call)
     case MEOWER_EV_SECURE: event = .secured(call: raw.call)
     case MEOWER_EV_VOICEMAIL: event = .voicemail(count: Int(raw.count))
+    case MEOWER_EV_LINE:
+        let state: LineState? = switch meower_line(rawValue: UInt32(raw.count)) {
+        case MEOWER_LINE_FREE: .free
+        case MEOWER_LINE_RINGING: .ringing
+        case MEOWER_LINE_BUSY: .busy
+        case MEOWER_LINE_OFFLINE: .offline
+        default: nil
+        }
+        event = .line(number: raw.peer_user.map { String(cString: $0) } ?? "", state: state)
     case MEOWER_EV_LOG, MEOWER_EV_AUDIO_ERROR: event = .log(text)
     default: return
     }

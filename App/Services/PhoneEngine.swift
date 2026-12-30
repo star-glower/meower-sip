@@ -14,6 +14,8 @@ enum EngineEvent: Sendable, Equatable {
     case transferFailed(call: Int32)
     case secured(call: Int32)
     case voicemail(count: Int)
+    /// nil when the server does not say.
+    case line(number: String, state: LineState?)
     case log(String)
 }
 
@@ -32,4 +34,6 @@ protocol PhoneEngine: AnyObject {
     func sendDigit(_ call: Int32, _ digit: Character)
     func transfer(_ call: Int32, to number: String)
     func restartAudio()
+    /// Reports what these extensions are doing, replacing any earlier list.
+    func watch(_ numbers: [String])
 }

@@ -187,6 +187,7 @@ smoke_test() {
   link_host "$WORK/host/calltest" "$here/test/calltest.c"
   link_host "$WORK/host/calltest-badcert" "$here/test/badcert.c"
   link_host "$WORK/host/features" "$here/test/features.c"
+  link_host "$WORK/host/watch" "$here/test/watch.c"
   (cd "$WORK/host" && ./smoke)
 }
 

@@ -3,17 +3,28 @@ import SwiftUI
 
 struct ContactRow: View {
     var contact: Contact
+    @Environment(PhoneController.self) private var phone
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
+        let line = phone.lines[contact.number]
         HStack(spacing: 12) {
-            Avatar(name: contact.name, number: contact.number)
+            Avatar(name: contact.name, number: contact.number, line: line)
             VStack(alignment: .leading, spacing: 2) {
                 Text(contact.name.isEmpty ? contact.number : contact.name).lineLimit(1)
-                if !contact.name.isEmpty {
-                    Text(contact.number).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                if let detail = detail(line) {
+                    Text(detail).font(.footnote.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "110 · Busy", or just one of the two.
+    private func detail(_ line: LineState?) -> String? {
+        let parts = [contact.name.isEmpty ? nil : contact.number, line.map { lang.text(for: $0) }]
+        let text = parts.compactMap(\.self).joined(separator: " · ")
+        return text.isEmpty ? nil : text
     }
 }
 

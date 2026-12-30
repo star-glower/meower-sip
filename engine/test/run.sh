@@ -117,6 +117,9 @@ exten => 607,1,Ringing()
  same => n,Wait(1)
  same => n,Answer()
  same => n,Wait(30)
+; Lines to watch, switched with "devstate change" by watch.c.
+exten => 700,hint,Custom:700
+exten => 701,hint,Custom:701
 
 ; Test callers for the features in companion/. Their name is deliberately awkward.
 [callers]
@@ -158,12 +161,20 @@ run() {
     { echo "--- asterisk log"; tail -n 40 "$tmp/log/console.log"; exit 1; }
 }
 
+watch() {
+  echo "== $1"
+  shift
+  "$WORK/host/watch" "$addr" "$@" "$conf" ||
+    { echo "--- asterisk log"; tail -n 60 "$tmp/log/console.log"; exit 1; }
+}
+
 run "UDP, audio in clear" 110 15060 udp 0 -
 run "TCP, encryption optional, server without it" 110 15060 tcp 1 -
 # From here on the server records every SIP message, to prove none travels in clear.
 asterisk -C "$conf" -rx 'pjsip set logger on' >/dev/null
 run "TLS with checked certificate, encrypted audio required" 111 15061 tls 2 "$tmp/keys/server.pem"
 run "TLS, encryption optional, server requires it" 111 15061 tls 1 "$tmp/keys/server.pem"
+watch "who is free, over TLS" 15061 tls "$tmp/keys/server.pem"
 
 grep -a -q 'from TLS:' "$tmp/log/sip.log" || { echo "FAIL: no SIP log" >&2; exit 1; }
 if grep -a -E 'Received SIP (request|response).* from (UDP|TCP):' "$tmp/log/sip.log"; then

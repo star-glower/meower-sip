@@ -40,6 +40,13 @@ final class DemoEngine: PhoneEngine {
     func sendDigit(_ call: Int32, _ digit: Character) {}
     func restartAudio() {}
 
+    func watch(_ numbers: [String]) {
+        let states: [String: LineState] = [
+            "110": .free, "111": .busy, "112": .ringing, "120": .offline, "121": .free, "200": .busy,
+        ]
+        later(0.6, call: nil, numbers.map { .line(number: $0, state: states[$0]) })
+    }
+
     func transfer(_ call: Int32, to number: String) {
         later(1.0, call: call, [.closed(call: call, code: 0, reason: "")])
     }

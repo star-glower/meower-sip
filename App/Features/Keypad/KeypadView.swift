@@ -127,7 +127,8 @@ struct KeypadView: View {
                         number = suggestion.number
                     } label: {
                         HStack(spacing: 12) {
-                            Avatar(name: suggestion.name, number: suggestion.number, size: 32)
+                            Avatar(name: suggestion.name, number: suggestion.number, size: 32,
+                                   line: phone.lines[suggestion.number])
                             highlighted(suggestion.number)
                                 .font(.body.monospacedDigit())
                             Text(suggestion.name ?? "")
@@ -138,6 +139,7 @@ struct KeypadView: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityValue(phone.lines[suggestion.number].map { lang.text(for: $0) } ?? "")
                     Button {
                         number = ""
                         phone.place(suggestion.number)

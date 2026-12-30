@@ -31,6 +31,7 @@ enum command_type {
 	CMD_TRANSFER,
 	CMD_AUDIO_RESTART,
 	CMD_RECONNECT,
+	CMD_WATCH,
 	CMD_STOP,
 };
 
@@ -38,6 +39,15 @@ struct command {
 	int call;
 	int value;
 	char number[128];
+	char list[MEOWER_MAX_WATCHED * 24];
+};
+
+/* One extension whose state the server reports to us. */
+struct watch {
+	struct le le;
+	struct sipsub *sub;
+	char number[24];
+	bool wanted;
 };
 
 struct account_settings {
@@ -76,6 +86,8 @@ static bool stopping;
 static char pending_digit;
 static struct tmr stop_timer;
 static struct tmr dtmf_timer;
+static struct list watches;
+static bool registered;
 
 /* SIP writes a quote inside a display name as \" and a backslash as \\. */
 static void copy_display_name(char *out, size_t size, const char *name)
@@ -180,6 +192,165 @@ static void copy_peer(char *user, size_t user_size, const char *uri)
 	user[n] = '\0';
 }
 
+static void report_line(const char *number, enum meower_line line)
+{
+	meower_event out = {.type = MEOWER_EV_LINE, .count = line, .text = "",
+			    .peer_user = number, .peer_name = ""};
+
+	if (handler)
+		handler(&out, handler_context);
+}
+
+static bool body_has(const struct sip_msg *msg, const char *text)
+{
+	struct pl body;
+
+	pl_set_mbuf(&body, msg->mb);
+	return pl_strstr(&body, text) != NULL;
+}
+
+/* Asterisk describes a line in PIDF, with a fixed English note. */
+static enum meower_line line_of(const struct sip_msg *msg)
+{
+	if (body_has(msg, "Ringing"))
+		return MEOWER_LINE_RINGING;
+	if (body_has(msg, "On the phone") || body_has(msg, "On hold") ||
+	    body_has(msg, "Busy"))
+		return MEOWER_LINE_BUSY;
+	if (body_has(msg, "<basic>closed</basic>"))
+		return MEOWER_LINE_OFFLINE;
+	if (body_has(msg, "<basic>open</basic>"))
+		return MEOWER_LINE_FREE;
+	return MEOWER_LINE_UNKNOWN;
+}
+
+static int watch_auth(char **username, char **password, const char *realm,
+		      void *arg)
+{
+	(void)arg;
+	return ua ? account_auth(ua_account(ua), username, password, realm)
+		  : ENOENT;
+}
+
+static void watch_notify(struct sip *sip, const struct sip_msg *msg,
+			 void *arg)
+{
+	struct watch *watch = arg;
+
+	if (mbuf_get_left(msg->mb))
+		report_line(watch->number, line_of(msg));
+
+	(void)sip_treply(NULL, sip, msg, 200, "OK");
+}
+
+static void watch_closed(int err, const struct sip_msg *msg,
+			 const struct sipevent_substate *substate, void *arg)
+{
+	struct watch *watch = arg;
+	(void)substate;
+
+	info("meower: no news about %s: %u %m\n", watch->number,
+	     msg ? msg->scode : 0, err);
+	/* Kept without a subscription, so it is not asked for again and again. */
+	watch->sub = mem_deref(watch->sub);
+	report_line(watch->number, MEOWER_LINE_UNKNOWN);
+}
+
+static void watch_destructor(void *arg)
+{
+	struct watch *watch = arg;
+
+	list_unlink(&watch->le);
+	mem_deref(watch->sub);
+}
+
+static bool build_uri(char *out, size_t size, const char *number);
+
+static void watch_start(struct watch *watch)
+{
+	struct account *acc = ua_account(ua);
+	const char *routev[1];
+	char uri[512];
+	int err;
+
+	if (!build_uri(uri, sizeof(uri), watch->number))
+		return;
+
+	routev[0] = ua_outbound(ua);
+
+	err = sipevent_subscribe(&watch->sub, uag_sipevent_sock(), uri, NULL,
+				 account_aor(acc), "presence", NULL, 600,
+				 ua_cuser(ua), routev, routev[0] ? 1 : 0,
+				 watch_auth, NULL, false, NULL, watch_notify,
+				 watch_closed, watch,
+				 "Accept: application/pidf+xml\r\n");
+	if (err)
+		warning("meower: cannot watch %s: %m\n", watch->number, err);
+}
+
+static struct watch *watch_find(const char *number)
+{
+	for (struct le *le = watches.head; le; le = le->next) {
+		struct watch *watch = le->data;
+
+		if (!strcmp(watch->number, number))
+			return watch;
+	}
+
+	return NULL;
+}
+
+/* Keeps what is already followed, adds what is new and drops the rest. */
+static void watch_list(char *numbers)
+{
+	struct le *le;
+	char *save = NULL;
+	int count = 0;
+
+	for (le = watches.head; le; le = le->next)
+		((struct watch *)le->data)->wanted = false;
+
+	for (char *number = strtok_r(numbers, " ", &save);
+	     number && count < MEOWER_MAX_WATCHED;
+	     number = strtok_r(NULL, " ", &save)) {
+		struct watch *watch = watch_find(number);
+
+		if (!watch) {
+			if (strlen(number) >= sizeof(watch->number))
+				continue;
+			watch = mem_zalloc(sizeof(*watch), watch_destructor);
+			if (!watch)
+				break;
+			str_ncpy(watch->number, number, sizeof(watch->number));
+			list_append(&watches, &watch->le, watch);
+			if (registered && ua)
+				watch_start(watch);
+		}
+		if (!watch->wanted)
+			++count;
+		watch->wanted = true;
+	}
+
+	le = watches.head;
+	while (le) {
+		struct watch *watch = le->data;
+
+		le = le->next;
+		if (!watch->wanted)
+			mem_deref(watch);
+	}
+}
+
+static void watch_pending(void)
+{
+	for (struct le *le = watches.head; le; le = le->next) {
+		struct watch *watch = le->data;
+
+		if (!watch->sub)
+			watch_start(watch);
+	}
+}
+
 static void forget_call(void)
 {
 	current = NULL;
@@ -204,9 +375,14 @@ static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
 	case BEVENT_REGISTER_OK:
 	case BEVENT_FALLBACK_OK:
 		emit(MEOWER_EV_REGISTERED, 0, 0, text);
+		if (!registered) {
+			registered = true;
+			watch_pending();
+		}
 		break;
 
 	case BEVENT_REGISTER_FAIL:
+		registered = false;
 		emit(MEOWER_EV_REGISTER_FAILED, 0,
 		     text ? (int)strtol(text, NULL, 10) : 0, text);
 		break;
@@ -426,10 +602,17 @@ static void on_command(int type, void *data, void *arg)
 		(void)uag_reset_transp(true, current != NULL);
 		break;
 
+	case CMD_WATCH:
+		if (!stopping)
+			watch_list(cmd->list);
+		break;
+
 	case CMD_STOP:
 		if (stopping)
 			break;
 		stopping = true;
+		/* Unsubscribes while there is still a connection to do it on. */
+		list_flush(&watches);
 		/* Unregistering needs a reply; do not wait forever for it. */
 		tmr_start(&stop_timer, STOP_TIMEOUT_MS, finish, NULL);
 		if (current)
@@ -568,6 +751,8 @@ static void teardown(void)
 	tmr_cancel(&dtmf_timer);
 	bevent_unregister(on_event);
 	forget_call();
+	list_flush(&watches);
+	registered = false;
 	ua = NULL;
 	ua_stop_all(true);
 	ua_close();
@@ -785,6 +970,25 @@ void meower_dtmf(int call, char key)
 void meower_transfer(int call, const char *number)
 {
 	(void)post(CMD_TRANSFER, call, 0, number);
+}
+
+void meower_watch(const char *numbers)
+{
+	struct command *cmd = calloc(1, sizeof(*cmd));
+	bool sent = false;
+
+	if (!cmd)
+		return;
+	(void)snprintf(cmd->list, sizeof(cmd->list), "%s",
+		       numbers ? numbers : "");
+
+	pthread_mutex_lock(&lock);
+	if (queue)
+		sent = mqueue_push(queue, CMD_WATCH, cmd) == 0;
+	pthread_mutex_unlock(&lock);
+
+	if (!sent)
+		free(cmd);
 }
 
 void meower_audio_restart(void)

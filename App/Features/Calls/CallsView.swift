@@ -97,7 +97,7 @@ struct CallsView: View {
             phone.place(contact.number)
         } label: {
             VStack(spacing: 6) {
-                Avatar(name: contact.name, number: contact.number, size: 58)
+                Avatar(name: contact.name, number: contact.number, size: 58, line: phone.lines[contact.number])
                 Text(contact.name.split(separator: " ").first.map(String.init) ?? contact.number)
                     .font(.caption)
                     .lineLimit(1)
@@ -106,12 +106,13 @@ struct CallsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(lang("keypad.call") + " " + (contact.name.isEmpty ? contact.number : contact.name))
+        .accessibilityValue(phone.lines[contact.number].map { lang.text(for: $0) } ?? "")
     }
 
     private func row(_ record: CallRecord) -> some View {
         let name = store.name(for: record.number) ?? record.name
         return HStack(spacing: 12) {
-            Avatar(name: name, number: record.number)
+            Avatar(name: name, number: record.number, line: phone.lines[record.number])
             VStack(alignment: .leading, spacing: 2) {
                 Text(name ?? record.number)
                     .font(.body.weight(.medium))

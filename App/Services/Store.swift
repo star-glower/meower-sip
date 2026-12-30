@@ -17,6 +17,8 @@ final class Store {
     }
 
     @ObservationIgnored private let defaults = UserDefaults.standard
+    /// Tells the phone that there may be other extensions to watch.
+    @ObservationIgnored var contactsChanged: (@MainActor () -> Void)?
 
     var password: String? { Keychain.get("sip-password") }
     var directoryToken: String? { Keychain.get("directory-token") }
@@ -122,6 +124,7 @@ final class Store {
 
     private func persistContacts() {
         if !isDemo { write(contacts, to: "contacts.json") }
+        contactsChanged?()
     }
 
     // MARK: Demo

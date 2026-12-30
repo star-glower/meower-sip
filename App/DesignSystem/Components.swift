@@ -7,6 +7,8 @@ struct Avatar: View {
     var name: String?
     var number: String
     var size: CGFloat = 44
+    /// Shows what the extension is doing, where that helps deciding whether to call.
+    var line: LineState?
 
     private static let colors: [(Color, Color)] = [
         (Color(red: 0.93, green: 0.55, blue: 0.22), Color(red: 0.77, green: 0.34, blue: 0.12)),
@@ -35,7 +37,54 @@ struct Avatar: View {
                 }
             }
             .foregroundStyle(.white)
+            .overlay(alignment: .bottomTrailing) {
+                if let line {
+                    LineBadge(state: line, size: max(12, size * 0.32))
+                        .offset(x: size * 0.04, y: size * 0.04)
+                }
+            }
             .accessibilityHidden(true)
+    }
+}
+
+/// Free, ringing, busy or offline. The shape says it too, not only the colour.
+struct LineBadge: View {
+    var state: LineState
+    var size: CGFloat = 14
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Circle()
+            .fill(state == .offline ? Color(.systemBackground) : color)
+            .overlay { mark }
+            .overlay { Circle().strokeBorder(Color(.systemBackground), lineWidth: 1.5) }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var mark: some View {
+        switch state {
+        case .free:
+            EmptyView()
+        case .busy:
+            Capsule().fill(.white).frame(width: size * 0.45, height: size * 0.14)
+        case .ringing:
+            Image(systemName: "bell.fill")
+                .font(.system(size: size * 0.5))
+                .foregroundStyle(.white)
+                .symbolEffect(.wiggle, options: .repeat(.continuous), isActive: !reduceMotion)
+        case .offline:
+            Circle().strokeBorder(Color.gray, lineWidth: size * 0.16).padding(size * 0.14)
+        }
+    }
+
+    private var color: Color {
+        switch state {
+        case .free: .green
+        case .ringing: .orange
+        case .busy: .red
+        case .offline: .gray
+        }
     }
 }
 
@@ -121,6 +170,16 @@ extension AppLanguage {
         case .unreachable: lang("problem.unreachable.advice")
         case .timeout: lang("problem.timeout.advice")
         case .other: lang("problem.other.advice")
+        }
+    }
+
+    func text(for line: LineState) -> String {
+        let lang = self
+        return switch line {
+        case .free: lang("line.free")
+        case .ringing: lang("line.ringing")
+        case .busy: lang("line.busy")
+        case .offline: lang("line.offline")
         }
     }
 
