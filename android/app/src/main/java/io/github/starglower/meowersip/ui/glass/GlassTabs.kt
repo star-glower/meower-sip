@@ -180,7 +180,9 @@ private fun TabFace(tab: GlassTab, color: Color) {
             )
         }
     }
-    Text(tab.label, style = Type.tiny, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // "Einstellungen" would touch the round ends of the drop.
+    val style = if (tab.label.length > 11) Type.tiny.copy(fontSize = Type.tiny.fontSize * 0.88f) else Type.tiny
+    Text(tab.label, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** The same, standing at the side of a tablet. */
