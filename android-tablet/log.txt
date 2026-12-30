@@ -1,0 +1,14 @@
+picture setup
+picture calls
+picture people
+picture voicemail
+picture voicemail-open
+picture settings
+picture incoming
+picture screening
+picture call
+picture transfer
+picture calls-dark-de
+picture settings-dark-de
+picture calls-turned
+ok   the demo does not crash
