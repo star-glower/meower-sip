@@ -86,7 +86,8 @@ def find(text, windows=False):
 
 
 def tap(text, seconds=15, windows=False):
-    place = wait(lambda: find(text, windows), seconds)
+    # Android's question whether to wait can also appear late, and covers the button.
+    place = wait(lambda: find(text, windows) or (not patient() and None), seconds)
     if place:
         shell(f"input tap {place[0]} {place[1]}")
         time.sleep(1)
