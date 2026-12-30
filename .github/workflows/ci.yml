@@ -195,8 +195,8 @@ jobs:
       matrix:
         include:
           # The oldest version the app runs on, and a newer one.
-          - { kind: phone, image: "system-images;android-34;google_apis;x86_64", device: pixel_8 }
-          - { kind: tablet, image: "system-images;android-36;google_apis;x86_64", device: pixel_tablet }
+          - { kind: phone, image: "system-images;android-34;google_apis;x86_64" }
+          - { kind: tablet, image: "system-images;android-36;google_apis;x86_64" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -208,8 +208,7 @@ jobs:
         env:
           KIND: ${{ matrix.kind }}
           IMAGE: ${{ matrix.image }}
-          DEVICE: ${{ matrix.device }}
-        run: scripts/ci_run.sh android/device-test/start.sh "$KIND" "$IMAGE" "$DEVICE"
+        run: scripts/ci_run.sh android/device-test/start.sh "$KIND" "$IMAGE"
 
       - name: Screenshots and test calls
         env:

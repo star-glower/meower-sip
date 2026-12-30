@@ -22,3 +22,5 @@ android/.kotlin/
 *.apk
 *.jks
 *.keystore
+emulator.log
+sdk.log
