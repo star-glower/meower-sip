@@ -171,7 +171,10 @@ jobs:
           mkdir -p build/apk
           cp android/app/build/outputs/apk/release/app-release.apk build/apk/MeowerSIP.apk
           "$tools/aapt2" dump badging build/apk/MeowerSIP.apk | grep -E "^package|dkVersion|native-code|^locales"
-          "$tools/apksigner" verify --print-certs build/apk/MeowerSIP.apk
+          certificate=$("$tools/apksigner" verify --print-certs build/apk/MeowerSIP.apk)
+          echo "$certificate"
+          # Shown on the run's page: it has to stay the same from release to release.
+          echo "::notice::APK signed by $(grep -m1 -o 'SHA-256 digest: .*' <<< "$certificate")"
           # Phones with 16 KB memory pages load only libraries laid out for them.
           "$tools/zipalign" -c -P 16 4 build/apk/MeowerSIP.apk
           (cd build/apk && sha256sum MeowerSIP.apk > MeowerSIP.apk.sha256)
