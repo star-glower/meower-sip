@@ -1,6 +1,6 @@
 /*
- * The whole public surface of the SIP engine, in plain C so that Swift can
- * import it. libre and baresip stay private to engine/bridge.
+ * The whole public surface of the SIP engine, in plain C so that Swift and
+ * JNI can use it. libre and baresip stay private to engine/bridge.
  *
  * The engine runs on its own thread. Every function here may be called from
  * any thread, but start and stop must not be called at the same time.
@@ -32,7 +32,7 @@ typedef struct {
 	enum meower_srtp srtp;
 	bool verify_tls;          /* check the server certificate */
 	const char *ca_file;      /* PEM file with trusted root certificates */
-	const char *audio_source; /* "module,device"; NULL = "audiounit," */
+	const char *audio_source; /* "module,device"; NULL = the system's */
 	const char *audio_player;
 } meower_settings;
 
@@ -114,6 +114,8 @@ void meower_watch(const char *numbers);
 void meower_audio_restart(void);
 /* Re-opens the network connection and registers again. */
 void meower_reconnect(void);
+/* Runs whatever became due while the device slept (Android). */
+void meower_wake(void);
 
 #ifdef __cplusplus
 }

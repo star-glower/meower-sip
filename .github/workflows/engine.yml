@@ -27,10 +27,17 @@ jobs:
           cmake zlib1g-dev asterisk asterisk-modules php-cli
       - run: engine/build.sh host
       - name: Test calls against Asterisk
-        run: |
-          set -o pipefail
-          engine/test/run.sh 2>&1 | tee run.log || {
-            # Shown on the run's page, which needs no sign-in, unlike the log.
-            echo "::error::$(grep -m 1 FAIL run.log || tail -n 1 run.log)"
-            exit 1
-          }
+        run: scripts/ci_run.sh engine/test/run.sh
+
+  android:
+    name: Build (Android)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/ci_run.sh engine/build.sh android
+      - run: |
+          for lib in engine/build/jniLibs/*/libmeowersip.so; do
+            ls -l "$lib"
+            "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-readelf -d --dyn-syms "$lib" | grep -E 'NEEDED|Java_'
+          done

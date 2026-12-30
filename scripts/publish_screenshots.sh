@@ -17,6 +17,7 @@ fi
 rm -rf "${tree:?}/w/$name"
 mkdir -p "$tree/w/$name"
 cp "$from"/*.png "$tree/w/$name/"
+cp "$from"/log.txt "$tree/w/$name/" 2>/dev/null || true
 cd "$tree/w"
 git add -A
 git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \

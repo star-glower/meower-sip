@@ -6,24 +6,29 @@ set -euo pipefail
 app=$1 out=$2
 bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
 mkdir -p "$out"
+exec > >(tee "$out/log.txt") 2>&1
+
+# Simulators sometimes hang; give up on a step rather than on the whole run.
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
 shoot() {
   local device=$1 name=$2
   shift 2
-  xcrun simctl terminate "$device" "$bundle" >/dev/null 2>&1 || true
-  xcrun simctl launch "$device" "$bundle" "$@" >/dev/null
+  limit 20 xcrun simctl terminate "$device" "$bundle" >/dev/null 2>&1 || true
+  limit 60 xcrun simctl launch "$device" "$bundle" "$@" || echo "launch failed: $name"
   sleep 7
-  xcrun simctl io "$device" screenshot "$out/$name.png" >/dev/null 2>&1
+  limit 30 xcrun simctl io "$device" screenshot "$out/$name.png" || echo "no picture: $name"
   echo "$name"
 }
 
 on() {
   local short=$1 pattern=$2 device
   device=$(xcrun simctl list devices available | grep -E "$pattern" | head -n 1 | grep -oE '[0-9A-F-]{36}')
+  echo "== $short $device"
   xcrun simctl boot "$device"
-  xcrun simctl bootstatus "$device" -b >/dev/null
-  xcrun simctl install "$device" "$app"
-  xcrun simctl privacy "$device" grant microphone "$bundle" || true
+  limit 300 xcrun simctl bootstatus "$device" -b
+  limit 120 xcrun simctl install "$device" "$app"
+  limit 30 xcrun simctl privacy "$device" grant microphone "$bundle" || true
   shoot "$device" "$short-setup"
   for tab in calls people voicemail settings; do
     shoot "$device" "$short-$tab" -demo YES -tab "$tab"
@@ -31,7 +36,7 @@ on() {
   if [ "$short" = iphone ]; then shoot "$device" "$short-keypad" -demo YES -tab keypad; fi
   shoot "$device" "$short-incoming" -demo YES -call incoming
   shoot "$device" "$short-call" -demo YES -call outgoing -language de
-  xcrun simctl shutdown "$device"
+  limit 60 xcrun simctl shutdown "$device"
 }
 
 on ipad 'iPad (Pro|Air) 1[13]'

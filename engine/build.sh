@@ -5,6 +5,8 @@
 #                                 (then engine/test/run.sh makes real test calls)
 #   engine/build.sh xcframework   macOS only: iPhone + simulator XCFramework
 #                                 (MEOWER_ENGINE_SDKS=iphoneos builds for real iPhones only)
+#   engine/build.sh android       needs the Android NDK in ANDROID_NDK_HOME
+#                                 (MEOWER_ENGINE_ABIS="arm64-v8a" builds for real devices only)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -13,11 +15,13 @@ source "$here/versions.lock"
 
 WORK=${MEOWER_ENGINE_WORK:-$here/build}
 IOS_MIN=26.0
+ANDROID_API=34
 JOBS=$( (command -v nproc >/dev/null && nproc) || sysctl -n hw.ncpu )
 
 # audiounit is Apple's audio driver, so it is only added for iOS.
 # "libg722" is used on purpose: the "g722" module would pull in spandsp (LGPL).
-MODULES="g711 libg722 opus auconv auresamp srtp dtls_srtp ice stun turn mwi netroam"
+# "aaudio" is Android's. There, the app is told about network changes, so "netroam" is left out.
+MODULES="g711 libg722 opus auconv auresamp srtp dtls_srtp ice stun turn mwi"
 
 fetch() {
   local name=$1 repo=$2 commit=$3 dir="$WORK/src/$1"
@@ -48,6 +52,14 @@ patch_sources() {
   local mwi="$WORK/src/baresip/modules/mwi/mwi.c"
   sed -i.orig 's/tmr_start(&tmr, 1, tmr_handler, 0);/(void)tmr_handler;/' "$mwi"
   grep -q '(void)tmr_handler;' "$mwi" || { echo "mwi patch did not apply" >&2; exit 1; }
+
+  # libre 4.14.0: its clock stops while an Android device sleeps, so the renewal of the
+  # registration would come too late. This clock also counts the time asleep.
+  local tmr="$WORK/src/re/src/tmr/tmr.c"
+  sed -i.orig 's/^#ifdef CLOCK_MONOTONIC_RAW$/#if defined(__ANDROID__)\
+	clock_id = CLOCK_BOOTTIME;\
+#elif defined(CLOCK_MONOTONIC_RAW)/' "$tmr"
+  grep -q 'CLOCK_BOOTTIME' "$tmr" || { echo "clock patch did not apply" >&2; exit 1; }
 }
 
 # configure <log file> <cmake arguments...>: quiet when it works, shows everything when it fails.
@@ -57,7 +69,14 @@ configure() {
   cmake "$@" >"$log" 2>&1 || { cat "$log" >&2; echo "configure failed: $log" >&2; exit 1; }
 }
 
-# build_target <host|iphoneos|iphonesimulator>
+# The NDK's compiler for "android-<abi>".
+android_clang() {
+  local triple=x86_64
+  [ "$1" = android-arm64-v8a ] && triple=aarch64
+  echo "$NDK_BIN/$triple-linux-android$ANDROID_API-clang"
+}
+
+# build_target <host|iphoneos|iphonesimulator|android-arm64-v8a|android-x86_64>
 build_target() {
   local target=$1
   local build="$WORK/$target/build" prefix="$WORK/$target/prefix"
@@ -72,9 +91,27 @@ build_target() {
   local openssl_args=(no-shared no-tests no-apps no-docs "--prefix=$prefix" --libdir=lib)
 
   case $target in
-    host) modules="$modules ausine aufile" ;; # test tone in, WAV file out
+    host) modules="$modules netroam ausine aufile" ;; # test tone in, WAV file out
+    android-*)
+      modules="aaudio $modules"
+      cmake_args+=(
+        -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
+        -DANDROID_ABI="${target#android-}"
+        -DANDROID_PLATFORM="android-$ANDROID_API"
+        -DCMAKE_FIND_ROOT_PATH="$prefix"
+        -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH
+        -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH
+        -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+        -DAAUDIO_INCLUDE_DIR="$NDK_BIN/../sysroot/usr/include"
+        -DAAUDIO_LIBRARY=aaudio
+      )
+      local openssl_target=android-x86_64
+      [ "$target" = android-arm64-v8a ] && openssl_target=android-arm64
+      openssl_args=("$openssl_target" "-D__ANDROID_API__=$ANDROID_API" "${openssl_args[@]}")
+      ;;
     iphoneos | iphonesimulator)
-      modules="audiounit $modules"
+      modules="audiounit $modules netroam"
       cmake_args+=(
         -DCMAKE_SYSTEM_NAME=iOS
         -DCMAKE_MACOSX_BUNDLE=OFF
@@ -173,6 +210,7 @@ build_bridge() {
   case $target in
     iphoneos) compiler=(xcrun -sdk iphoneos clang -arch arm64 "-miphoneos-version-min=$IOS_MIN") ;;
     iphonesimulator) compiler=(xcrun -sdk iphonesimulator clang -arch arm64 "-mios-simulator-version-min=$IOS_MIN") ;;
+    android-*) compiler=("$(android_clang "$target")" -fPIC) ;;
   esac
   echo "== bridge ($target)"
   "${compiler[@]}" -std=c11 -O2 -Wall -Wextra -Werror -DHAVE_INET6 \
@@ -221,8 +259,32 @@ xcframework() {
   echo "built $out"
 }
 
+# The app loads one library per processor type, with everything inside and only JNI visible.
+android() {
+  : "${ANDROID_NDK_HOME:?needs the Android NDK}"
+  export ANDROID_NDK_ROOT=$ANDROID_NDK_HOME
+  NDK_BIN=$(echo "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin)
+  export PATH="$NDK_BIN:$PATH"
+  local out="$WORK/jniLibs"
+  rm -rf "$out"
+  for abi in ${MEOWER_ENGINE_ABIS:-arm64-v8a x86_64}; do
+    build_target "android-$abi"
+    local prefix="$WORK/android-$abi/prefix"
+    mkdir -p "$out/$abi"
+    # 16 KB pages: newer devices refuse anything smaller.
+    "$(android_clang "android-$abi")" -shared -s -std=c11 -O2 -Wall -Wextra -Werror -fPIC -fvisibility=hidden \
+      -I"$here/include" "$here/android/jni.c" -o "$out/$abi/libmeowersip.so" \
+      -Wl,--no-undefined -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384 \
+      "$prefix/lib/libmeowerbridge.a" "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a" \
+      "$prefix/lib/libssl.a" "$prefix/lib/libcrypto.a" "$prefix/lib/libopus.a" \
+      "$prefix/lib/libg722.a" -laaudio -llog -lz -ldl -lm
+    echo "built $out/$abi/libmeowersip.so"
+  done
+}
+
 case ${1:-} in
   host) fetch_all; build_target host; smoke_test ;;
   xcframework) fetch_all; xcframework ;;
-  *) echo "usage: $0 host|xcframework" >&2; exit 2 ;;
+  android) fetch_all; android ;;
+  *) echo "usage: $0 host|xcframework|android" >&2; exit 2 ;;
 esac

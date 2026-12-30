@@ -22,6 +22,18 @@ enum {
 	DTMF_MS = 160,
 };
 
+#ifdef __ANDROID__
+/* Registration is renewed early: a sleeping phone may be woken up late. */
+#define REGISTER_PARAMS "regint=600;rwait=40"
+#define SYSTEM_AUDIO "aaudio,"
+/* The aaudio module only knows one channel. */
+#define SYSTEM_CONFIG "ausrc_channels\t1\nauplay_channels\t1\n"
+#else
+#define REGISTER_PARAMS "regint=300"
+#define SYSTEM_AUDIO "audiounit,"
+#define SYSTEM_CONFIG ""
+#endif
+
 enum command_type {
 	CMD_DIAL,
 	CMD_ANSWER,
@@ -35,6 +47,7 @@ enum command_type {
 	CMD_WATCH,
 	CMD_CONSULT,
 	CMD_COMPLETE,
+	CMD_WAKE,
 	CMD_STOP,
 };
 
@@ -749,6 +762,10 @@ static void on_command(int type, void *data, void *arg)
 		(void)uag_reset_transp(true, current != NULL);
 		break;
 
+	case CMD_WAKE:
+		/* The main loop looks at its timers after every command. */
+		break;
+
 	case CMD_WATCH:
 		if (!stopping)
 			watch_list(cmd->list);
@@ -809,7 +826,7 @@ static int setup_account(void)
 			/* Send everything this way; without it some requests
 			 * (voicemail counts) would leave over clear UDP. */
 			";outbound=\"sip:%s%s%s%s;transport=%s\""
-			";regint=300;answermode=manual;mwi=yes%s"
+			";" REGISTER_PARAMS ";answermode=manual;mwi=yes%s"
 			";audio_codecs=opus/48000/2,G722/16000/1,"
 			"PCMA/8000/1,PCMU/8000/1",
 			settings.user, brackets ? "[" : "", settings.server,
@@ -835,7 +852,10 @@ static int setup(void)
 {
 	static const char *const modules[] = {
 		"g711", "libg722", "opus", "auconv", "auresamp", "srtp",
-		"mwi", "netroam"
+		"mwi",
+#ifndef __ANDROID__
+		"netroam", /* Android reports network changes to the app */
+#endif
 	};
 	char conf[4096];
 	int n;
@@ -843,6 +863,7 @@ static int setup(void)
 
 	n = re_snprintf(conf, sizeof(conf),
 			"dns_getaddrinfo\tyes\n"
+			SYSTEM_CONFIG
 			"call_max_calls\t2\n" /* one more, for asking first */
 			"call_accept\tyes\n" /* ring on incoming calls */
 			"sip_verify_server\t%s\n"
@@ -987,8 +1008,8 @@ int meower_start(const meower_settings *in, meower_event_handler event_handler,
 	}
 
 	memset(&settings, 0, sizeof(settings));
-	source = in->audio_source ? in->audio_source : "audiounit,";
-	player = in->audio_player ? in->audio_player : "audiounit,";
+	source = in->audio_source ? in->audio_source : SYSTEM_AUDIO;
+	player = in->audio_player ? in->audio_player : SYSTEM_AUDIO;
 
 	if (!copy_field(settings.server, sizeof(settings.server), in->server,
 			unsafe) ||
@@ -1164,4 +1185,9 @@ void meower_audio_restart(void)
 void meower_reconnect(void)
 {
 	(void)post(CMD_RECONNECT, 0, 0, NULL);
+}
+
+void meower_wake(void)
+{
+	(void)post(CMD_WAKE, 0, 0, NULL);
 }

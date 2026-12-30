@@ -53,6 +53,7 @@ jobs:
             -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
 
       - name: Take screenshots
+        timeout-minutes: 15
         run: scripts/ios_screenshots.sh build/sim/Build/Products/Debug-iphonesimulator/MeowerSIP.app build/shots
 
       - name: Publish on the "screenshots" branch
