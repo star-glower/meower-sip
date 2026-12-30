@@ -14,7 +14,8 @@ struct VoicemailView: View {
     @State private var showSetup = false
 
     private var mailboxNumber: String? {
-        store.account?.voicemailNumber.flatMap { $0.isEmpty ? nil : $0 }
+        guard let number = store.account?.voicemailNumber, !number.isEmpty else { return nil }
+        return number
     }
 
     var body: some View {
