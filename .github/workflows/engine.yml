@@ -1,3 +1,4 @@
+# The iPhone build of the engine happens in ci.yml, on the way to the IPA.
 name: SIP engine
 
 on:
@@ -16,26 +17,14 @@ concurrency:
 
 jobs:
   linux:
-    name: Build and smoke test (Linux)
+    name: Build and make test calls (Linux)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake zlib1g-dev
+      - run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          cmake zlib1g-dev asterisk asterisk-modules
       - run: engine/build.sh host
-
-  ios:
-    name: Build XCFramework (iPhone)
-    needs: linux
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: sudo xcode-select -s /Applications/Xcode_26.6.app
-      - run: engine/build.sh xcframework
-      - run: cd engine/build && zip -qry MeowerSIPEngine.xcframework.zip MeowerSIPEngine.xcframework
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: MeowerSIPEngine-xcframework
-          path: engine/build/MeowerSIPEngine.xcframework.zip
-          if-no-files-found: error
+      - name: Test calls against Asterisk
+        run: engine/test/run.sh

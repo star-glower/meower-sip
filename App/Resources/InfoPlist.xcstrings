@@ -1,0 +1,76 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needed to reach a phone system on your own network."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötig, um eine Telefonanlage in deinem Netzwerk zu erreichen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно для связи с АТС в вашей сети."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesar pentru a contacta centrala din rețeaua ta."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesar pentru a contacta centrala din rețeaua ta."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your voice is sent to the person you are calling."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Stimme wird an deinen Gesprächspartner gesendet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш голос передаётся собеседнику."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocea ta este trimisă persoanei pe care o apelezi."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocea ta este trimisă persoanei pe care o apelezi."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,35 @@
+import Foundation
+import MeowerCore
+
+/// Something that happened in the engine.
+enum EngineEvent: Sendable, Equatable {
+    case registering
+    case registered
+    case registrationFailed(String)
+    case incoming(call: Int32, number: String, name: String)
+    case ringing(call: Int32)
+    case earlyMedia(call: Int32)
+    case connected(call: Int32)
+    case closed(call: Int32, code: Int, reason: String)
+    case transferFailed(call: Int32)
+    case secured(call: Int32)
+    case voicemail(count: Int)
+    case log(String)
+}
+
+/// The SIP side of the app. `SIPEngine` talks to a server, `DemoEngine` pretends.
+@MainActor
+protocol PhoneEngine: AnyObject {
+    var onEvent: (@MainActor (EngineEvent) -> Void)? { get set }
+
+    func start(account: SIPAccount, password: String) async -> Bool
+    func stop() async
+    func dial(_ number: String) -> Int32?
+    func answer(_ call: Int32)
+    func hangUp(_ call: Int32)
+    func setHold(_ call: Int32, _ hold: Bool)
+    func setMute(_ call: Int32, _ mute: Bool)
+    func sendDigit(_ call: Int32, _ digit: Character)
+    func transfer(_ call: Int32, to number: String)
+    func restartAudio()
+}

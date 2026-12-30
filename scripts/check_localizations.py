@@ -14,7 +14,9 @@ def main():
     strings = catalog["strings"]
     problems = []
 
-    for key, entry in strings.items():
+    # The permission prompts are in a second catalog, which code never refers to.
+    info = json.loads((ROOT / "App/Resources/InfoPlist.xcstrings").read_text(encoding="utf-8"))
+    for key, entry in [*strings.items(), *info["strings"].items()]:
         for language in LANGUAGES:
             unit = entry.get("localizations", {}).get(language, {}).get("stringUnit", {})
             if not unit.get("value", "").strip():

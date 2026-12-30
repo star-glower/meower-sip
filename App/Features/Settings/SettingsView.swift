@@ -1,19 +1,31 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PhoneController.self) private var phone
+    @Environment(Store.self) private var store
     @Environment(\.appLanguage) private var lang
     @AppStorage("language") private var language: AppLanguage = .system
     @AppStorage("appearance") private var appearance: AppAppearance = .system
 
+    @State private var showAccount = false
+    @State private var showDirectory = false
+    @State private var confirmRemove = false
+
     private let sourceURL = URL(string: "https://github.com/star-glower/meower-sip")!
 
     private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                if store.isDemo { demoSection } else { accountSections }
+
                 Section {
                     Picker(lang("settings.language"), selection: $language) {
                         ForEach(AppLanguage.allCases) { option in
@@ -26,15 +38,95 @@ struct SettingsView: View {
                         }
                     }
                 }
+
                 Section(lang("settings.about")) {
+                    NavigationLink(lang("settings.diagnostics")) { DiagnosticsView() }
                     LabeledContent(lang("settings.version"), value: version)
                     Link(lang("settings.source"), destination: sourceURL)
                 }
-                Section {} footer: {
+
+                Section {
+                    if !store.isDemo {
+                        Button(lang("settings.remove"), role: .destructive) { confirmRemove = true }
+                    }
+                } footer: {
                     Text(lang("settings.emergency"))
                 }
             }
             .navigationTitle(lang("tab.settings"))
+            .sheet(isPresented: $showAccount) {
+                NavigationStack {
+                    AccountFormView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(lang("common.cancel")) { showAccount = false }
+                            }
+                        }
+                }
+                .environment(\.closeSetup, CloseSetup { showAccount = false })
+                .onDisappear { Task { if phone.status != .ready { await phone.connect() } } }
+            }
+            .sheet(isPresented: $showDirectory) {
+                NavigationStack {
+                    DirectoryFormView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(lang("common.cancel")) { showDirectory = false }
+                            }
+                        }
+                }
+            }
+            .confirmationDialog(lang("settings.remove"), isPresented: $confirmRemove, titleVisibility: .visible) {
+                Button(lang("settings.remove"), role: .destructive) {
+                    Task {
+                        await phone.disconnect()
+                        store.removeAccount()
+                        model.isOnboarding = true
+                    }
+                }
+            } message: {
+                Text(lang("settings.removeHint"))
+            }
+        }
+    }
+
+    @ViewBuilder private var accountSections: some View {
+        @Bindable var store = store
+        Section(lang("settings.account")) {
+            LabeledContent(lang("account.extension"), value: store.account?.username ?? "")
+            LabeledContent(lang("account.server"), value: store.account?.server ?? "")
+            LabeledContent(lang("settings.status")) { StatusPill() }
+            Button(lang("settings.editAccount")) { showAccount = true }
+            Toggle(lang("settings.recents"), isOn: $store.showsCallsInPhoneApp)
+        }
+        Section(lang("directory.title")) {
+            if store.directoryAddress.isEmpty {
+                Button(lang("check.addDirectory")) { showDirectory = true }
+            } else {
+                if let last = store.lastSync {
+                    LabeledContent(lang("directory.updated")) {
+                        Text(last, format: .relative(presentation: .named))
+                    }
+                }
+                Button(lang("common.edit")) { showDirectory = true }
+                Button(lang("directory.remove"), role: .destructive) { store.removeDirectory() }
+            }
+        }
+    }
+
+    private var demoSection: some View {
+        Section {
+            Button(lang("demo.incoming"), systemImage: "phone.arrow.down.left") { phone.simulateIncoming() }
+            Button(lang("demo.leave"), role: .destructive) {
+                Task {
+                    await phone.disconnect()
+                    store.leaveDemo()
+                    model.isOnboarding = !store.isSetUp
+                    await phone.connect()
+                }
+            }
+        } footer: {
+            Text(lang("demo.hint"))
         }
     }
 
@@ -43,6 +135,32 @@ struct SettingsView: View {
         case .system: lang("settings.appearance.system")
         case .light: lang("settings.appearance.light")
         case .dark: lang("settings.appearance.dark")
+        }
+    }
+}
+
+/// What the engine said, with secrets removed, for finding out why something failed.
+private struct DiagnosticsView: View {
+    @Environment(Diagnostics.self) private var diagnostics
+    @Environment(Store.self) private var store
+    @Environment(\.appLanguage) private var lang
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(diagnostics.lines.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(.caption2.monospaced()).textSelection(.enabled)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .defaultScrollAnchor(.bottom)
+        .navigationTitle(lang("settings.diagnostics"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ShareLink(item: diagnostics.report(transport: store.account?.transport.rawValue ?? "-"))
+            Button(lang("calls.clear"), systemImage: "trash") { diagnostics.clear() }
         }
     }
 }

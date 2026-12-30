@@ -1,10 +1,28 @@
 import SwiftUI
 
-/// The five tabs. The system tab bar provides the Liquid Glass look.
+/// Setup on first launch, otherwise the five tabs. A call covers everything.
 struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PhoneController.self) private var phone
     @Environment(\.appLanguage) private var lang
 
     var body: some View {
+        Group {
+            if model.isOnboarding {
+                SetupView()
+                    .environment(\.closeSetup, CloseSetup { model.isOnboarding = false })
+            } else {
+                tabs
+            }
+        }
+        .fullScreenCover(isPresented: .constant(phone.call != nil)) {
+            InCallView()
+                .phoneAlerts(active: true)
+        }
+        .phoneAlerts(active: phone.call == nil)
+    }
+
+    private var tabs: some View {
         TabView {
             Tab(lang("tab.calls"), systemImage: "phone.fill") {
                 CallsView()
@@ -18,6 +36,7 @@ struct RootView: View {
             Tab(lang("tab.voicemail"), systemImage: "recordingtape") {
                 VoicemailView()
             }
+            .badge(phone.voicemailCount)
             Tab(lang("tab.settings"), systemImage: "gearshape.fill") {
                 SettingsView()
             }

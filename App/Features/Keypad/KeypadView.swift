@@ -1,4 +1,6 @@
+import MeowerCore
 import SwiftUI
+import UIKit
 
 private struct KeypadKey: Identifiable {
     let digit: String
@@ -13,70 +15,32 @@ private struct KeypadKey: Identifiable {
     ]
 }
 
-/// Dial pad. The number is kept as text, so leading zeros, * and # survive.
-struct KeypadView: View {
-    @Environment(\.appLanguage) private var lang
-    @State private var number = ""
-
-    private static let allowed = Set("0123456789*#+")
-    private let keySize: CGFloat = 76
+/// The twelve glass keys, used for dialling and for tones during a call.
+struct DialPad: View {
+    var keySize: CGFloat = 76
+    /// Called with "+" when 0 is held down.
+    var tap: (String) -> Void
+    @State private var presses = 0
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    numberField
-                    keys
-                    actions
-                    Text(lang("keypad.preview"))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding()
-                .frame(maxWidth: .infinity)
-            }
-            .defaultScrollAnchor(.center)
-            .scrollBounceBehavior(.basedOnSize)
-            .navigationTitle(lang("tab.keypad"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                PasteButton(payloadType: String.self) { strings in
-                    Task { @MainActor in
-                        number += strings.joined(separator: "").filter { Self.allowed.contains($0) }
-                    }
-                }
-            }
-        }
-    }
-
-    private var numberField: some View {
-        Text(number.isEmpty ? " " : number)
-            .font(.system(.largeTitle, design: .rounded).monospacedDigit())
-            .lineLimit(1)
-            .truncationMode(.head)
-            .textSelection(.enabled)
-            .accessibilityLabel(lang("keypad.number"))
-            .accessibilityValue(number)
-    }
-
-    private var keys: some View {
         GlassEffectContainer(spacing: 14) {
             Grid(horizontalSpacing: 22, verticalSpacing: 14) {
                 ForEach(KeypadKey.rows.indices, id: \.self) { row in
                     GridRow {
                         ForEach(KeypadKey.rows[row]) { key in
-                            keyButton(key)
+                            button(key)
                         }
                     }
                 }
             }
         }
+        .sensoryFeedback(.selection, trigger: presses)
     }
 
-    private func keyButton(_ key: KeypadKey) -> some View {
+    private func button(_ key: KeypadKey) -> some View {
         Button {
-            number += key.digit
+            presses += 1
+            tap(key.digit)
         } label: {
             VStack(spacing: 0) {
                 Text(key.digit).font(.system(size: 32, weight: .regular, design: .rounded))
@@ -87,14 +51,138 @@ struct KeypadView: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.6).onEnded { _ in
+                if key.digit == "0" { tap("+") }
+            }
+        )
         .accessibilityLabel(key.digit)
+    }
+}
+
+/// Dial pad. The number is kept as text, so leading zeros, * and # survive.
+struct KeypadView: View {
+    @Environment(PhoneController.self) private var phone
+    @Environment(Store.self) private var store
+    @Environment(\.appLanguage) private var lang
+    @State private var number = ""
+
+    private let keySize: CGFloat = 76
+
+    private var suggestions: [Suggestion] {
+        Suggestions.matching(number, contacts: store.contacts, history: store.history)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    suggestionList
+                    numberField
+                    DialPad(keySize: keySize, tap: type)
+                    actions
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
+            }
+            .defaultScrollAnchor(.bottom)
+            .scrollBounceBehavior(.basedOnSize)
+            .navigationTitle(lang("tab.keypad"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    StatusPill()
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    // One round button: the system's paste control draws its own shape,
+                    // so the toolbar must not put a second capsule around it.
+                    PasteButton(payloadType: String.self) { strings in
+                        Task { @MainActor in
+                            number += DialString.clean(strings.joined())
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonBorderShape(.circle)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
+        }
+    }
+
+    /// Always takes the same height, so the keys never jump while typing.
+    private var suggestionList: some View {
+        VStack(spacing: 2) {
+            ForEach(suggestions) { suggestion in
+                HStack(spacing: 12) {
+                    Button {
+                        number = suggestion.number
+                    } label: {
+                        HStack(spacing: 12) {
+                            Avatar(name: suggestion.name, number: suggestion.number, size: 32)
+                            highlighted(suggestion.number)
+                                .font(.body.monospacedDigit())
+                            Text(suggestion.name ?? "")
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                            Spacer()
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        number = ""
+                        phone.place(suggestion.number)
+                    } label: {
+                        Image(systemName: "phone.fill").foregroundStyle(.green).frame(width: 44, height: 40)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(lang("keypad.call") + " " + suggestion.number)
+                }
+                .frame(height: 42)
+            }
+        }
+        .frame(maxWidth: 340)
+        .frame(height: 130, alignment: .bottom)
+    }
+
+    /// The digits already typed stand out.
+    private func highlighted(_ full: String) -> Text {
+        let head = Text(number).bold().foregroundStyle(.tint)
+        let tail = Text(String(full.dropFirst(number.count)))
+        return Text("\(head)\(tail)")
+    }
+
+    private var numberField: some View {
+        Text(number.isEmpty ? " " : number)
+            .font(.system(.largeTitle, design: .rounded).monospacedDigit())
+            .lineLimit(1)
+            .truncationMode(.head)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
+            .contextMenu {
+                if !number.isEmpty {
+                    Button(lang("common.copy"), systemImage: "doc.on.doc") {
+                        UIPasteboard.general.string = number
+                    }
+                }
+            }
+            .accessibilityLabel(lang("keypad.number"))
+            .accessibilityValue(number)
     }
 
     private var actions: some View {
         HStack(spacing: 22) {
             Color.clear.frame(width: keySize, height: 1)
 
-            Button {} label: {
+            Button {
+                if number.isEmpty {
+                    // Like a desk phone: call with an empty field brings back the last number.
+                    number = store.history.first { $0.direction == .outgoing }?.number ?? ""
+                } else {
+                    phone.place(number)
+                    number = ""
+                }
+            } label: {
                 Image(systemName: "phone.fill")
                     .font(.title)
                     .frame(width: keySize - 24, height: keySize - 24)
@@ -102,21 +190,25 @@ struct KeypadView: View {
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.circle)
             .tint(.green)
-            .disabled(true)
             .accessibilityLabel(lang("keypad.call"))
 
-            Button {
-                if !number.isEmpty { number.removeLast() }
-            } label: {
-                Image(systemName: "delete.left")
-                    .font(.title2)
-                    .frame(width: keySize, height: keySize)
-                    .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .opacity(number.isEmpty ? 0 : 1)
-            .disabled(number.isEmpty)
-            .accessibilityLabel(lang("keypad.delete"))
+            Image(systemName: "delete.left")
+                .font(.title2)
+                .frame(width: keySize, height: keySize)
+                .contentShape(.circle)
+                .onTapGesture {
+                    if !number.isEmpty { number.removeLast() }
+                }
+                .onLongPressGesture { number = "" }
+                .opacity(number.isEmpty ? 0 : 1)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(lang("keypad.delete"))
         }
+    }
+
+    private func type(_ digit: String) {
+        // Holding 0 first types "0", then turns it into "+".
+        if digit == "+", number.last == "0" { number.removeLast() }
+        number += digit
     }
 }

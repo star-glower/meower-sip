@@ -17,6 +17,8 @@ Open-source iPhone SIP softphone (SwiftUI, Liquid Glass) built for FreePBX. Full
 ```sh
 python3 scripts/check_localizations.py
 engine/build.sh host        # builds the SIP engine for this machine and runs its smoke test
+engine/test/run.sh          # test calls against a throwaway Asterisk (needs asterisk, openssl)
+swift test --package-path Packages/MeowerCore   # or in the swift:6.1-noble container
 ```
 
 SwiftUI cannot be compiled on Linux. `swiftc -frontend -parse` checks syntax; the real build is the GitHub Actions run.

@@ -20,11 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 scripts/check_localizations.py
+      - name: Unit tests
+        run: docker run --rm -v "$PWD":/src -w /src swift:6.1-noble swift test --package-path Packages/MeowerCore
 
   ipa:
     needs: checks
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       XCODE_APP: /Applications/Xcode_26.6.app
       XCODEGEN_VERSION: 2.49.1
@@ -36,6 +38,24 @@ jobs:
         run: |
           sudo xcode-select -s "$XCODE_APP"
           xcodebuild -version
+
+      - name: Restore built engine libraries
+        id: engine
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: engine/build/iphoneos/prefix
+          key: engine-iphoneos-xcode26.6-${{ hashFiles('engine/build.sh', 'engine/versions.lock') }}
+
+      - name: Build the SIP engine
+        run: MEOWER_ENGINE_SDKS=iphoneos engine/build.sh xcframework
+
+      # Saved right away, so a later compile error does not cost another engine build.
+      - name: Keep built engine libraries
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: engine/build/iphoneos/prefix
+          key: ${{ steps.engine.outputs.cache-primary-key }}
 
       - name: Install XcodeGen
         run: |

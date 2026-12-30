@@ -4,6 +4,7 @@
 #   engine/build.sh host          build for this machine and run the smoke test
 #                                 (then engine/test/run.sh makes real test calls)
 #   engine/build.sh xcframework   macOS only: iPhone + simulator XCFramework
+#                                 (MEOWER_ENGINE_SDKS=iphoneos builds for real iPhones only)
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -190,7 +191,7 @@ smoke_test() {
 
 xcframework() {
   local out="$WORK/MeowerSIPEngine.xcframework" args=()
-  for target in iphoneos iphonesimulator; do
+  for target in ${MEOWER_ENGINE_SDKS:-iphoneos iphonesimulator}; do
     build_target "$target"
     local prefix="$WORK/$target/prefix" pack="$WORK/$target/pack"
     rm -rf "$pack"

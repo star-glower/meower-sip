@@ -1,16 +1,142 @@
+import MeowerCore
 import SwiftUI
 
+/// Favourites on top, then recent calls: launching the app and one tap makes a call.
 struct CallsView: View {
+    @Environment(PhoneController.self) private var phone
+    @Environment(Store.self) private var store
     @Environment(\.appLanguage) private var lang
+    @State private var confirmClear = false
+
+    private var favorites: [Contact] {
+        ContactBook.sorted(store.contacts.filter(\.isFavorite))
+    }
 
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(
-                lang("calls.empty.title"),
-                systemImage: "phone",
-                description: Text(lang("calls.empty.message"))
-            )
+            Group {
+                if store.history.isEmpty, favorites.isEmpty, problem == nil {
+                    ContentUnavailableView(
+                        lang("calls.empty.title"),
+                        systemImage: "phone",
+                        description: Text(lang("calls.empty.message") + "\n\n" + lang("calls.openOnly"))
+                    )
+                } else {
+                    list
+                }
+            }
             .navigationTitle(lang("tab.calls"))
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    StatusPill()
+                }
+                if !store.history.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(lang("calls.clear"), systemImage: "trash") { confirmClear = true }
+                    }
+                }
+            }
+            .confirmationDialog(lang("calls.clear"), isPresented: $confirmClear, titleVisibility: .visible) {
+                Button(lang("calls.clear"), role: .destructive) { store.clearHistory() }
+            }
         }
+    }
+
+    private var problem: RegistrationProblem? {
+        if case .failed(let problem) = phone.status { problem } else { nil }
+    }
+
+    private var list: some View {
+        List {
+            if let problem {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(lang.title(for: problem), systemImage: "exclamationmark.triangle.fill")
+                            .font(.headline)
+                            .foregroundStyle(.orange)
+                        Text(lang.advice(for: problem)).font(.subheadline)
+                    }
+                    Button(lang("check.retry")) { Task { await phone.connect() } }
+                }
+            }
+            if !favorites.isEmpty {
+                Section(lang("people.favorites")) {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 14) {
+                            ForEach(favorites) { contact in
+                                favorite(contact)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .scrollIndicators(.hidden)
+                }
+            }
+            Section {
+                ForEach(store.history) { record in
+                    Button {
+                        phone.place(record.number)
+                    } label: {
+                        row(record)
+                    }
+                    .tint(.primary)
+                    .swipeActions {
+                        Button(lang("common.delete"), role: .destructive) { store.delete(record) }
+                    }
+                }
+            } header: {
+                if !store.history.isEmpty { Text(lang("calls.recent")) }
+            } footer: {
+                Text(lang("calls.openOnly"))
+            }
+        }
+    }
+
+    private func favorite(_ contact: Contact) -> some View {
+        Button {
+            phone.place(contact.number)
+        } label: {
+            VStack(spacing: 6) {
+                Avatar(name: contact.name, number: contact.number, size: 58)
+                Text(contact.name.split(separator: " ").first.map(String.init) ?? contact.number)
+                    .font(.caption)
+                    .lineLimit(1)
+            }
+            .frame(width: 68)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(lang("keypad.call") + " " + (contact.name.isEmpty ? contact.number : contact.name))
+    }
+
+    private func row(_ record: CallRecord) -> some View {
+        let name = store.name(for: record.number) ?? record.name
+        return HStack(spacing: 12) {
+            Avatar(name: name, number: record.number)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name ?? record.number)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(record.outcome == .missed ? Color.red : Color.primary)
+                    .lineLimit(1)
+                Label(detail(record), systemImage: record.direction == .incoming ? "arrow.down.left" : "arrow.up.right")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Text(record.date, format: .relative(presentation: .named))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func detail(_ record: CallRecord) -> String {
+        let outcome = switch record.outcome {
+        case .answered: CallDuration.text(record.duration)
+        case .missed: lang("calls.missed")
+        case .declined: lang("calls.declined")
+        case .unanswered: lang("calls.unanswered")
+        case .failed: lang("calls.failed")
+        }
+        return "\(record.number) · \(outcome)"
     }
 }

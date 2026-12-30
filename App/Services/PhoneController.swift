@@ -1,0 +1,498 @@
+import Foundation
+import MeowerCore
+import Observation
+import UIKit
+
+struct ActiveCall: Identifiable, Equatable {
+    enum Phase: Equatable {
+        case dialing
+        case ringing
+        case incoming
+        case connecting
+        case connected(since: Date)
+        case ended(CallFailure?)
+    }
+
+    let id = UUID()
+    var engineID: Int32?
+    var number: String
+    var name: String?
+    var direction: CallRecord.Direction
+    var phase: Phase
+    var isMuted = false
+    var isOnHold = false
+    var isSpeaker = false
+    var isSecure = false
+    var isTransferring = false
+    var startedAt = Date.now
+
+    var title: String { name ?? (number.isEmpty ? "?" : number) }
+    var isOver: Bool { if case .ended = phase { true } else { false } }
+    var connectedSince: Date? { if case .connected(let since) = phase { since } else { nil } }
+}
+
+/// A one-off message for the person, shown as an alert.
+enum PhoneNotice: String, Identifiable {
+    case microphone, notConnected, transferFailed
+    var id: String { rawValue }
+}
+
+/// Owns the engine and the one active call, and keeps the system call screen in step.
+@MainActor @Observable
+final class PhoneController {
+    enum Status: Equatable {
+        case off
+        case connecting
+        case ready
+        case failed(RegistrationProblem)
+    }
+
+    private(set) var status: Status = .off
+    private(set) var call: ActiveCall?
+    private(set) var voicemailCount = 0
+    private(set) var lastRegistrationError = ""
+    var notice: PhoneNotice?
+
+    @ObservationIgnored private let store: Store
+    @ObservationIgnored private let diagnostics: Diagnostics
+    @ObservationIgnored private let audio = CallAudio()
+    @ObservationIgnored private let system = SystemCalls()
+    @ObservationIgnored private var engine: any PhoneEngine = SIPEngine()
+    @ObservationIgnored private var isRunning = false
+    @ObservationIgnored private var isInBackground = false
+    /// False when iOS would not show its call screen; the app then runs the audio itself.
+    @ObservationIgnored private var usesSystemScreen = false
+    @ObservationIgnored private var hasEarlyMedia = false
+    @ObservationIgnored private var check: CheckedContinuation<RegistrationProblem?, Never>?
+    /// Counts connection attempts, so an old one never tears down a newer one.
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var connectionWork: Task<Void, Never>?
+
+    init(store: Store, diagnostics: Diagnostics) {
+        self.store = store
+        self.diagnostics = diagnostics
+        wireSystemScreen()
+        audio.onResume = { [weak self] in self?.engine.restartAudio() }
+        audio.onSpeakerChange = { [weak self] speaker in self?.call?.isSpeaker = speaker }
+    }
+
+    private var hasLiveCall: Bool { call.map { !$0.isOver } ?? false }
+
+    // MARK: Connection
+
+    /// Connects with the saved account, unless already connected or in a call.
+    func connect() async {
+        guard !hasLiveCall, let account = store.account else { return }
+        if store.isDemo {
+            await run(DemoEngine(), account: account, password: "")
+        } else if let password = store.password {
+            await run(SIPEngine(), account: account, password: password)
+        } else {
+            status = .failed(.credentials)
+        }
+    }
+
+    /// Used by the setup screens: tries an account and says what is wrong with it.
+    func check(account: SIPAccount, password: String) async -> RegistrationProblem? {
+        resolveCheck(.other)
+        let mine = await run(SIPEngine(), account: account, password: password)
+        guard mine == generation, isRunning else { return .other }
+        // The answer may already be in.
+        if status == .ready { return nil }
+        if case .failed(let problem) = status {
+            await disconnect()
+            return problem
+        }
+        let timeout = Task {
+            try? await Task.sleep(for: .seconds(20))
+            if !Task.isCancelled { resolveCheck(.timeout) }
+        }
+        defer { timeout.cancel() }
+        let problem = await withCheckedContinuation { check = $0 }
+        if problem != nil, mine == generation { await disconnect() }
+        return problem
+    }
+
+    private func resolveCheck(_ problem: RegistrationProblem?) {
+        check?.resume(returning: problem)
+        check = nil
+    }
+
+    /// Returns the number of this attempt.
+    @discardableResult
+    private func run(_ newEngine: any PhoneEngine, account: SIPAccount, password: String) async -> Int {
+        generation += 1
+        let mine = generation
+        await inOrder { [self] in
+            await stopEngine()
+            guard mine == generation else { return }
+            engine = newEngine
+            engine.onEvent = { [weak self] event in
+                if mine == self?.generation { self?.handle(event) }
+            }
+            status = .connecting
+            system.setIncludesCallsInRecents(store.showsCallsInPhoneApp)
+            isRunning = true
+            if await !engine.start(account: account, password: password), mine == generation {
+                isRunning = false
+                status = .failed(.other)
+            }
+        }
+        return mine
+    }
+
+    func disconnect() async {
+        generation += 1
+        resolveCheck(.other)
+        await inOrder { [self] in await stopEngine() }
+    }
+
+    private func stopEngine() async {
+        isRunning = false
+        status = .off
+        voicemailCount = 0
+        engine.onEvent = nil
+        await engine.stop()
+    }
+
+    private func inOrder(_ work: @escaping @MainActor () async -> Void) async {
+        let previous = connectionWork
+        let task = Task {
+            await previous?.value
+            await work()
+        }
+        connectionWork = task
+        await task.value
+    }
+
+    // MARK: App lifecycle
+
+    func becameActive() {
+        isInBackground = false
+        switch status {
+        case .off, .failed(.unreachable), .failed(.timeout), .failed(.other):
+            Task { await connect() }
+        default:
+            break
+        }
+    }
+
+    /// iOS would suspend the app anyway, so unregister and let the server send callers on.
+    func enteredBackground() {
+        isInBackground = true
+        guard !hasLiveCall, isRunning else { return }
+        let task = UIApplication.shared.beginBackgroundTask()
+        Task {
+            await disconnect()
+            UIApplication.shared.endBackgroundTask(task)
+        }
+    }
+
+    // MARK: Call actions
+
+    func place(_ input: String) {
+        let number = DialString.clean(input)
+        guard !number.isEmpty, !hasLiveCall else { return }
+        guard status == .ready else {
+            notice = .notConnected
+            return
+        }
+        Task {
+            if !store.isDemo {
+                guard await CallAudio.requestMicrophone() else {
+                    notice = .microphone
+                    return
+                }
+            }
+            guard !hasLiveCall else { return }
+            let new = ActiveCall(
+                number: number, name: store.name(for: number), direction: .outgoing, phase: .dialing
+            )
+            call = new
+            hasEarlyMedia = false
+            usesSystemScreen = !store.isDemo
+            if usesSystemScreen {
+                audio.configure()
+                system.requestStart(new.id, number: number, name: new.name) { [weak self] in
+                    guard let self, self.call?.id == new.id else { return }
+                    self.usesSystemScreen = false
+                    self.audio.activate()
+                    _ = self.dial(new.id)
+                }
+            } else {
+                _ = dial(new.id)
+            }
+        }
+    }
+
+    func answer() {
+        guard let call, call.phase == .incoming else { return }
+        Task {
+            if !store.isDemo {
+                guard await CallAudio.requestMicrophone() else {
+                    notice = .microphone
+                    return
+                }
+            }
+            if usesSystemScreen {
+                system.requestAnswer(call.id) { [weak self] in
+                    guard let self else { return }
+                    self.usesSystemScreen = false
+                    self.audio.activate()
+                    _ = self.accept(call.id)
+                }
+            } else {
+                _ = accept(call.id)
+            }
+        }
+    }
+
+    func hangUp() {
+        guard let call, !call.isOver else { return }
+        if usesSystemScreen {
+            system.requestEnd(call.id) { [weak self] in self?.end(call.id) }
+        } else {
+            end(call.id)
+        }
+    }
+
+    func toggleMute() {
+        guard let call, !call.isOver else { return }
+        let mute = !call.isMuted
+        if usesSystemScreen {
+            system.requestMute(call.id, mute) { [weak self] in self?.setMute(call.id, mute) }
+        } else {
+            setMute(call.id, mute)
+        }
+    }
+
+    func toggleHold() {
+        guard let call, call.connectedSince != nil else { return }
+        let hold = !call.isOnHold
+        if usesSystemScreen {
+            system.requestHold(call.id, hold) { [weak self] in self?.setHold(call.id, hold) }
+        } else {
+            setHold(call.id, hold)
+        }
+    }
+
+    func toggleSpeaker() {
+        guard let call, !call.isOver else { return }
+        self.call?.isSpeaker = !call.isSpeaker
+        audio.setSpeaker(!call.isSpeaker)
+        audio.setProximity(call.isSpeaker)
+    }
+
+    func send(digit: Character) {
+        if let id = call?.engineID, call?.connectedSince != nil { engine.sendDigit(id, digit) }
+    }
+
+    func transfer(to input: String) {
+        let number = DialString.clean(input)
+        guard !number.isEmpty, let id = call?.engineID, call?.connectedSince != nil else { return }
+        call?.isTransferring = true
+        engine.transfer(id, to: number)
+    }
+
+    func simulateIncoming() {
+        (engine as? DemoEngine)?.simulateIncoming()
+    }
+
+    // MARK: Performing actions
+
+    private func dial(_ uuid: UUID) -> Bool {
+        guard let current = call, current.id == uuid, !current.isOver else { return false }
+        guard let id = engine.dial(current.number) else {
+            finish(uuid, failure: .network, byUser: false)
+            return false
+        }
+        call?.engineID = id
+        audio.setProximity(true)
+        if usesSystemScreen { system.reportOutgoing(uuid, name: current.name) }
+        return true
+    }
+
+    private func accept(_ uuid: UUID) -> Bool {
+        guard let current = call, current.id == uuid, current.phase == .incoming,
+              let id = current.engineID
+        else { return false }
+        audio.configure()
+        call?.phase = .connecting
+        audio.setProximity(true)
+        engine.answer(id)
+        return true
+    }
+
+    private func end(_ uuid: UUID) {
+        guard let current = call, current.id == uuid, !current.isOver else { return }
+        if let id = current.engineID { engine.hangUp(id) }
+        finish(uuid, failure: nil, byUser: true)
+    }
+
+    private func setMute(_ uuid: UUID, _ mute: Bool) {
+        guard call?.id == uuid, let id = call?.engineID else { return }
+        call?.isMuted = mute
+        engine.setMute(id, mute)
+    }
+
+    private func setHold(_ uuid: UUID, _ hold: Bool) {
+        guard call?.id == uuid, let id = call?.engineID else { return }
+        call?.isOnHold = hold
+        engine.setHold(id, hold)
+    }
+
+    private func finish(_ uuid: UUID, failure: CallFailure?, byUser: Bool) {
+        guard let current = call, current.id == uuid, !current.isOver else { return }
+        let connected = current.connectedSince
+
+        let outcome: CallRecord.Outcome = if connected != nil {
+            .answered
+        } else if current.direction == .incoming {
+            byUser ? .declined : .missed
+        } else {
+            failure == nil ? .unanswered : .failed
+        }
+        store.add(CallRecord(
+            number: current.number,
+            name: current.name,
+            direction: current.direction,
+            outcome: outcome,
+            date: current.startedAt,
+            duration: connected.map { Date.now.timeIntervalSince($0) } ?? 0
+        ))
+
+        audio.stopRingback()
+        audio.setProximity(false)
+        if usesSystemScreen {
+            if !byUser { system.reportEnded(uuid, failure: failure) }
+        } else if !store.isDemo {
+            audio.deactivate()
+        }
+        call?.phase = .ended(failure)
+
+        // Leave the reason on screen for a moment.
+        Task {
+            try? await Task.sleep(for: .seconds(failure == nil ? 0.8 : 2.5))
+            if call?.id == uuid { call = nil }
+            if isInBackground, !hasLiveCall { await disconnect() }
+        }
+    }
+
+    // MARK: Engine events
+
+    private func handle(_ event: EngineEvent) {
+        switch event {
+        case .registering:
+            if status != .ready { status = .connecting }
+
+        case .registered:
+            status = .ready
+            lastRegistrationError = ""
+            resolveCheck(nil)
+
+        case .registrationFailed(let reason):
+            diagnostics.add("registration failed: \(reason)")
+            let problem = RegistrationProblem(reason: reason, transport: store.account?.transport ?? .tls)
+            let checking = check != nil
+            status = .failed(problem)
+            lastRegistrationError = reason
+            resolveCheck(problem)
+            if problem.stopsRetrying, !checking {
+                let failed = generation
+                Task {
+                    guard failed == generation else { return }
+                    await disconnect()
+                    status = .failed(problem)
+                }
+            }
+
+        case .incoming(let engineID, let number, let serverName):
+            receive(engineID, number: number, serverName: serverName)
+
+        case .ringing(let engineID):
+            guard call?.engineID == engineID, call?.phase == .dialing else { return }
+            call?.phase = .ringing
+            if !hasEarlyMedia, !store.isDemo { audio.startRingback() }
+
+        case .earlyMedia(let engineID):
+            guard call?.engineID == engineID else { return }
+            hasEarlyMedia = true
+            audio.stopRingback()
+
+        case .connected(let engineID):
+            guard let current = call, current.engineID == engineID, !current.isOver,
+                  current.connectedSince == nil
+            else { return }
+            audio.stopRingback()
+            call?.phase = .connected(since: .now)
+            if usesSystemScreen, current.direction == .outgoing { system.reportConnected(current.id) }
+
+        case .closed(let engineID, let code, let reason):
+            guard let current = call, current.engineID == engineID else { return }
+            diagnostics.add("call ended: \(code) \(reason)")
+            finish(current.id, failure: CallFailure(sipCode: code, reason: reason), byUser: false)
+
+        case .transferFailed(let engineID):
+            guard call?.engineID == engineID else { return }
+            call?.isTransferring = false
+            notice = .transferFailed
+
+        case .secured(let engineID):
+            if call?.engineID == engineID { call?.isSecure = true }
+
+        case .voicemail(let count):
+            voicemailCount = max(0, count)
+
+        case .log(let line):
+            diagnostics.add(line)
+        }
+    }
+
+    private func receive(_ engineID: Int32, number: String, serverName: String) {
+        guard !hasLiveCall else {
+            engine.hangUp(engineID)
+            return
+        }
+        let name = store.name(for: number) ?? (serverName.isEmpty || serverName == number ? nil : serverName)
+        let new = ActiveCall(engineID: engineID, number: number, name: name, direction: .incoming, phase: .incoming)
+        call = new
+        hasEarlyMedia = false
+        usesSystemScreen = !store.isDemo
+        guard usesSystemScreen else { return }
+
+        audio.configure()
+        system.reportIncoming(new.id, number: number, name: name) { [weak self] shown in
+            // A Focus or the block list can hide the call; the caller then gets "busy".
+            guard let self, !shown, self.call?.id == new.id else { return }
+            self.engine.hangUp(engineID)
+            self.usesSystemScreen = false
+            self.finish(new.id, failure: nil, byUser: false)
+        }
+    }
+
+    // MARK: System call screen
+
+    private func wireSystemScreen() {
+        system.handlers.start = { [weak self] uuid in self?.dial(uuid) ?? false }
+        system.handlers.answer = { [weak self] uuid in self?.accept(uuid) ?? false }
+        system.handlers.end = { [weak self] uuid in self?.end(uuid) }
+        system.handlers.hold = { [weak self] uuid, hold in self?.setHold(uuid, hold) }
+        system.handlers.mute = { [weak self] uuid, mute in self?.setMute(uuid, mute) }
+        system.handlers.digits = { [weak self] uuid, digits in
+            guard let self, self.call?.id == uuid else { return }
+            digits.forEach { self.send(digit: $0) }
+        }
+        system.handlers.audioActivated = { [weak self] in
+            guard let self else { return }
+            self.engine.restartAudio()
+            // A tone started before iOS activated the session stays silent, so start it again.
+            if self.call?.phase == .ringing, !self.hasEarlyMedia {
+                self.audio.stopRingback()
+                self.audio.startRingback()
+            }
+        }
+        system.handlers.reset = { [weak self] in
+            if let id = self?.call?.id { self?.end(id) }
+        }
+    }
+}

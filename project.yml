@@ -12,12 +12,28 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     # Change this to your own identifier before signing.
     MEOWER_BUNDLE_ID: io.github.star-glower.meowersip
+packages:
+  MeowerCore:
+    path: Packages/MeowerCore
 targets:
   MeowerSIP:
     type: application
     platform: iOS
     sources:
       - path: App
+    dependencies:
+      - package: MeowerCore
+      # Built by engine/build.sh xcframework.
+      - framework: engine/build/MeowerSIPEngine.xcframework
+        embed: false
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreAudio.framework
+      - sdk: CallKit.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: CFNetwork.framework
+      - sdk: libz.tbd
+      - sdk: libresolv.tbd
     info:
       path: App/Info.plist
       properties:
@@ -26,6 +42,13 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, de, ru, ro, ro-MD]
         UILaunchScreen: {}
+        # Keeps a call alive while another app is in front.
+        UIBackgroundModes: [audio, voip]
+        NSMicrophoneUsageDescription: Your voice is sent to the person you are calling.
+        NSLocalNetworkUsageDescription: Needed to reach a phone system on your own network.
+        # HTTPS everywhere, except a directory server on your own network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:
