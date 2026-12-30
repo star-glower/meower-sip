@@ -113,6 +113,18 @@ def start(extras="", stop=True):
         shell(f"kill -3 $(pidof {APP})")
     drawn = wait(is_drawn, 40)
     say(f"     {'drawn' if drawn else 'NOT drawn'} after {time.time() - begin:.1f} s")
+    # Without a graphics card the first picture may take longer than the 5 s Android allows.
+    if not patient():
+        say("     Android had asked whether to wait")
+
+
+def patient():
+    """Presses "Wait" if Android asks; true when it did not have to."""
+    place = find("Wait")
+    if place:
+        shell(f"input tap {place[0]} {place[1]}")
+        time.sleep(2)
+    return not place
 
 
 def save_traces():
@@ -326,8 +338,6 @@ def calls():
 adb("install", "-r", "-g", apk, check=True)
 shell(f"dumpsys deviceidle whitelist +{APP}")
 shell("settings put global window_animation_scale 0")
-# Without a graphics card a first picture may take longer than Android likes; "drawn after" tells.
-shell("settings put global hide_error_dialogs 1")
 # Right after its first start the system is still busy with itself.
 wait(lambda: float(shell("cat /proc/loadavg").split()[0] or 9) < 3, 90)
 say(shell("uptime").strip())
