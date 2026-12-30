@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Starts the built app on a few made-up screens and saves pictures of them.
-#   desktop/smoke.sh <picture folder>
+# Starts the app on a few made-up screens and saves pictures of them.
+#   desktop/smoke.sh <picture folder> [the installed program, otherwise the one just built]
 set -euo pipefail
 
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
-cd "$(dirname "$0")/build/compose/binaries/main/app"
-for app in "Meower SIP/Meower SIP.exe" "Meower SIP.app/Contents/MacOS/Meower SIP" "Meower SIP/bin/Meower SIP"; do
-  [ ! -e "$app" ] || break
-done
+app=${2:-}
+if [ -z "$app" ]; then
+  cd "$(dirname "$0")/build/compose/binaries/main/app"
+  for app in "./Meower SIP/Meower SIP.exe" "./Meower SIP.app/Contents/MacOS/Meower SIP" "./Meower SIP/bin/Meower SIP"; do
+    [ ! -e "$app" ] || break
+  done
+fi
 
 shoot() {
   local file="$out/$1.png"

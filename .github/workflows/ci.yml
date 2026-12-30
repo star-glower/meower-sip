@@ -83,7 +83,7 @@ jobs:
         run: |
           set -o pipefail
           # A release is named after its tag; every other build counts up.
-          version="2.0.$GITHUB_RUN_NUMBER"
+          version="2.1.$GITHUB_RUN_NUMBER"
           if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; fi
           xcodebuild archive \
             -project MeowerSIP.xcodeproj \
@@ -152,7 +152,7 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          version="2.0.$GITHUB_RUN_NUMBER"
+          version="2.1.$GITHUB_RUN_NUMBER"
           if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; fi
           if [ -n "$KEYSTORE" ]; then
             export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/meower.keystore"
@@ -326,7 +326,7 @@ jobs:
           TASK: ${{ matrix.task }}
           FILE: ${{ matrix.file }}
         run: |
-          version="2.0.$GITHUB_RUN_NUMBER"
+          version="2.1.$GITHUB_RUN_NUMBER"
           if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; fi
           scripts/ci_run.sh android/gradlew -p desktop --no-daemon --console=plain \
             -PmeowerVersion="$version" -PmeowerBuild="$GITHUB_RUN_NUMBER" test createDistributable "$TASK"
@@ -349,11 +349,39 @@ jobs:
           path: build/desktop
           if-no-files-found: error
 
+      # What people download, not only what it was made from.
+      - name: Install it like anyone would
+        timeout-minutes: 5
+        env:
+          FILE: build/desktop/${{ matrix.file }}
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              sudo apt-get install -y "./$FILE"
+              app=$(dpkg -L meower-sip | grep '/bin/Meower SIP$')
+              ;;
+            Windows)
+              powershell -Command "exit (Start-Process '$FILE' -ArgumentList '/qn' -Wait -PassThru).ExitCode"
+              app="$(cygpath "$LOCALAPPDATA")/Meower SIP/Meower SIP.exe"
+              ;;
+            macOS)
+              mkdir -p "$RUNNER_TEMP/disk"
+              # It shows the licence and asks first.
+              yes | PAGER=cat hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/disk" "$FILE" >/dev/null || true
+              mkdir -p "$HOME/Applications"
+              cp -R "$RUNNER_TEMP/disk/Meower SIP.app" "$HOME/Applications/"
+              app="$HOME/Applications/Meower SIP.app/Contents/MacOS/Meower SIP"
+              codesign --verify --deep --strict "$HOME/Applications/Meower SIP.app"
+              ;;
+          esac
+          ls -l "$app"
+          echo "APP=$app" >> "$GITHUB_ENV"
+
       - name: Start it and take pictures
         run: |
           run=()
           if [ "$RUNNER_OS" = Linux ]; then run=(xvfb-run -a -s "-screen 0 1400x1000x24"); fi
-          scripts/ci_run.sh "${run[@]}" desktop/smoke.sh build/shots
+          scripts/ci_run.sh "${run[@]}" desktop/smoke.sh build/shots "$APP"
 
       - name: Publish on the "screenshots" branch
         if: always() && github.event_name != 'pull_request' && github.ref_type == 'branch'

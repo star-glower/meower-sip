@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.compose.desktop)
 }
 
-val appVersion = providers.gradleProperty("meowerVersion").getOrElse("2.0.1")
+val appVersion = providers.gradleProperty("meowerVersion").getOrElse("2.1.0")
 val appBuild = providers.gradleProperty("meowerBuild").getOrElse("1")
 val shared = file("../App/Resources")
 val generated = layout.buildDirectory.dir("generated")
