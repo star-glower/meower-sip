@@ -13,9 +13,8 @@ Log in to the FreePBX server with SSH as root. Replace `110` with the extension.
 
 ```sh
 mkdir -p /var/www/html/meower
-# Until this feature is released, the file is on the preview branch.
 curl -fsSL -o /var/www/html/meower/meower-voicemail.php \
-  https://raw.githubusercontent.com/star-glower/meower-sip/claude/next-preview/companion/meower-voicemail.php
+  https://raw.githubusercontent.com/star-glower/meower-sip/main/companion/meower-voicemail.php
 touch /etc/asterisk/meower-voicemail.keys
 chown -R asterisk:asterisk /var/www/html/meower /etc/asterisk/meower-voicemail.keys
 chmod 600 /etc/asterisk/meower-voicemail.keys

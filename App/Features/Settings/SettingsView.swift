@@ -12,7 +12,7 @@ struct SettingsView: View {
     @State private var showDirectory = false
     @State private var confirmRemove = false
 
-    private let sourceURL = URL(string: "https://github.com/star-glower/meower-sip")!
+    private let sourceURL = URL(string: AboutView.project)!
 
     /// The server features, each with the part of the README that sets it up.
     private var guides: [(title: String, icon: String, anchor: String)] {
@@ -20,15 +20,9 @@ struct SettingsView: View {
             (lang("settings.guide.alerts"), "bell.badge", "#ringing-when-the-app-is-closed"),
             (lang("live.title"), "waveform", "#live-voicemail"),
             (lang("settings.guide.screening"), "person.fill.questionmark", "#ask-reason-for-calling"),
+            (lang("voicemail.setup.title"), "recordingtape", "#voicemail-list"),
             (lang("directory.title"), "person.2", "#company-directory"),
         ]
-    }
-
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(short) (\(build))"
     }
 
     var body: some View {
@@ -41,9 +35,6 @@ struct SettingsView: View {
                         Link(destination: URL(string: sourceURL.absoluteString + "/blob/main/README.md" + guide.anchor)!) {
                             Label(guide.title, systemImage: guide.icon)
                         }
-                    }
-                    Link(destination: VoicemailFormView.guide) {
-                        Label(lang("voicemail.setup.title"), systemImage: "recordingtape")
                     }
                 } header: {
                     Text(lang("settings.server"))
@@ -65,9 +56,9 @@ struct SettingsView: View {
                 }
 
                 Section(lang("settings.about")) {
+                    NavigationLink(lang("about.title")) { AboutView() }
                     NavigationLink(lang("settings.diagnostics")) { DiagnosticsView() }
-                    LabeledContent(lang("settings.version"), value: version)
-                    Link(lang("settings.source"), destination: sourceURL)
+                    LabeledContent(lang("settings.version"), value: AboutView.version)
                 }
 
                 Section {

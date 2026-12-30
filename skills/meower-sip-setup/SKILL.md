@@ -25,8 +25,6 @@ The files the guides install are in the repository's `companion/` folder:
 git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
 ```
 
-The voicemail list is still a preview: add `--branch claude/next-preview` to get its file.
-
 ## Rules
 
 - **Ask first** for anything you cannot find out: which extension(s), which inbound route (only

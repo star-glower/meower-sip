@@ -124,6 +124,8 @@ struct StatusPill: View {
             Circle().fill(color).frame(width: 8, height: 8)
             Text(text).font(.footnote.weight(.medium)).lineLimit(1)
         }
+        // Without this the toolbar squeezes it into a circle that reads "...".
+        .fixedSize()
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }

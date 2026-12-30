@@ -204,3 +204,8 @@ private func wav(_ samples: [Int16]) -> Data {
     #expect(VoicemailAddress.url(from: "https://pbx.example.org/meower/meower-directory.php")?.absoluteString == expected)
     #expect(VoicemailAddress.url(from: "ftp://pbx.example.org") == nil)
 }
+
+@Test func licenceTextReadsAsParagraphs() {
+    let text = "Copyright (c) Someone\nAll rights reserved.\n\n\n1. Keep the\n   notice.\n2. No\n   warranty.\n"
+    #expect(LicenseText.reflow(text) == "Copyright (c) Someone All rights reserved.\n\n1. Keep the notice.\n\n2. No warranty.")
+}

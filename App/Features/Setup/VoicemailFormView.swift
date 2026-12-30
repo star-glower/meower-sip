@@ -12,7 +12,7 @@ struct VoicemailFormView: View {
     @State private var isBusy = false
     @State private var loaded = false
 
-    static let guide = URL(string: "https://github.com/star-glower/meower-sip/blob/claude/next-preview/README.md#voicemail-list")!
+    static let guide = URL(string: "https://github.com/star-glower/meower-sip/blob/main/README.md#voicemail-list")!
 
     var body: some View {
         Form {

@@ -58,7 +58,7 @@ My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org
 For Ask Reason for Calling, use the inbound route ⟨number or name⟩ (or skip that feature).
 
 Get the instructions with:
-git clone --branch claude/next-preview https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then all five guides in references/: directory, alerts, live-voicemail, screening and voicemail-list, in that order, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
@@ -162,7 +162,7 @@ You can run commands on my FreePBX server (over SSH). Set up Meower SIP's voicem
 My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org⟩.
 
 Get the instructions with:
-git clone --branch claude/next-preview https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then references/voicemail-list.md, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
