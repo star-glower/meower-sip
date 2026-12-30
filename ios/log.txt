@@ -1,279 +1,431 @@
 == ipad B7280DEA-8D5A-496C-B84F-F991F229C2BA
 Monitoring boot status for iPad Pro 13-inch (M5) (B7280DEA-8D5A-496C-B84F-F991F229C2BA).
-[2026-12-30 14:43:37 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+[2026-12-30 15:49:26 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:34 seconds
+		Migration Elapsed:00:26 seconds
 
-[2026-12-30 14:43:38 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:35 seconds
-
-[2026-12-30 14:43:39 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:36 seconds
-
-[2026-12-30 14:43:40 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:37 seconds
-
-[2026-12-30 14:43:41 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:38 seconds
-
-[2026-12-30 14:43:42 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:39 seconds
-
-[2026-12-30 14:43:43 +0000] Status=2, isTerminal=NO, Elapsed=00:46.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:40 seconds
-
-[2026-12-30 14:43:44 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:41 seconds
-
-[2026-12-30 14:43:45 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:42 seconds
-
-[2026-12-30 14:43:46 +0000] Status=2, isTerminal=NO, Elapsed=00:49.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:43 seconds
-
-[2026-12-30 14:43:47 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:44 seconds
-
-[2026-12-30 14:43:48 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
-		Migration Elapsed:00:45 seconds
-
-[2026-12-30 14:43:52 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
-		Migration Elapsed:00:46 seconds
-
-[2026-12-30 14:43:53 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
-		Migration Elapsed:00:49 seconds
-
-[2026-12-30 14:43:54 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.appleaccount.migrator (AppleAccountMigrator.migrator)
-		Migration Elapsed:00:50 seconds
-
-[2026-12-30 14:43:55 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
-	Waiting on Data Migration
-		Reason:Running plugin com.apple.VideosMigrator (TVMigrator.migrator)
-		Migration Elapsed:00:51 seconds
-
-[2026-12-30 14:43:57 +0000] Status=4, isTerminal=NO, Elapsed=01:00.
-	Waiting on System App
-
-[2026-12-30 14:43:58 +0000] Status=4, isTerminal=NO, Elapsed=01:01.
-	Waiting on System App
-
-[2026-12-30 14:43:59 +0000] Status=4, isTerminal=NO, Elapsed=01:02.
-	Waiting on System App
-
-[2026-12-30 14:43:59 +0000] Status=4, isTerminal=NO, Elapsed=01:02.
-	Waiting on System App
-
-[2026-12-30 14:44:01 +0000] Status=4, isTerminal=NO, Elapsed=01:04.
-	Waiting on System App
-
-[2026-12-30 14:44:01 +0000] Status=4, isTerminal=NO, Elapsed=01:04.
-	Waiting on System App
-
-[2026-12-30 14:44:02 +0000] Status=4, isTerminal=NO, Elapsed=01:05.
-	Waiting on System App
-
-[2026-12-30 14:44:03 +0000] Status=4, isTerminal=NO, Elapsed=01:06.
-	Waiting on System App
-
-[2026-12-30 14:44:04 +0000] Status=4, isTerminal=NO, Elapsed=01:07.
-	Waiting on System App
-
-[2026-12-30 14:44:09 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:12.
-	Finished
-
-io.github.star-glower.meowersip: 34302
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-setup.png
-ipad-setup
-io.github.star-glower.meowersip: 35155
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-calls.png
-ipad-calls
-io.github.star-glower.meowersip: 36135
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-people.png
-ipad-people
-io.github.star-glower.meowersip: 36981
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-voicemail.png
-ipad-voicemail
-io.github.star-glower.meowersip: 37168
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-settings.png
-ipad-settings
-io.github.star-glower.meowersip: 38154
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-incoming.png
-ipad-incoming
-io.github.star-glower.meowersip: 38726
-Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 4DD0C2D8-1336-46AA-9205-C1520C65D1A4 (screenID: 1, name: LCD)
-Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-call.png
-ipad-call
-== iphone E532DC3C-15C7-4959-93EC-4FB8FC0D4585
-Monitoring boot status for iPhone 17 Pro (E532DC3C-15C7-4959-93EC-4FB8FC0D4585).
-[2026-12-30 14:47:35 +0000] Status=2, isTerminal=NO, Elapsed=00:36.
+[2026-12-30 15:49:27 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:27 seconds
 
-[2026-12-30 14:47:36 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
+[2026-12-30 15:49:28 +0000] Status=2, isTerminal=NO, Elapsed=00:45.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:28 seconds
 
-[2026-12-30 14:47:37 +0000] Status=2, isTerminal=NO, Elapsed=00:38.
+[2026-12-30 15:49:29 +0000] Status=2, isTerminal=NO, Elapsed=00:46.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:29 seconds
 
-[2026-12-30 14:47:38 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+[2026-12-30 15:49:30 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:30 seconds
 
-[2026-12-30 14:47:39 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+[2026-12-30 15:49:31 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:31 seconds
 
-[2026-12-30 14:47:40 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+[2026-12-30 15:49:32 +0000] Status=2, isTerminal=NO, Elapsed=00:49.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:32 seconds
 
-[2026-12-30 14:47:41 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
+[2026-12-30 15:49:33 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:33 seconds
 
-[2026-12-30 14:47:42 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+[2026-12-30 15:49:34 +0000] Status=2, isTerminal=NO, Elapsed=00:51.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:34 seconds
 
-[2026-12-30 14:47:43 +0000] Status=2, isTerminal=NO, Elapsed=00:44.
+[2026-12-30 15:49:35 +0000] Status=2, isTerminal=NO, Elapsed=00:52.
 	Waiting on Data Migration
 		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:35 seconds
 
-[2026-12-30 14:47:47 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
+[2026-12-30 15:49:36 +0000] Status=2, isTerminal=NO, Elapsed=00:53.
 	Waiting on Data Migration
-		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:36 seconds
 
-[2026-12-30 14:47:48 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
+[2026-12-30 15:49:37 +0000] Status=2, isTerminal=NO, Elapsed=00:54.
 	Waiting on Data Migration
-		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:37 seconds
+
+[2026-12-30 15:49:38 +0000] Status=2, isTerminal=NO, Elapsed=00:55.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:38 seconds
+
+[2026-12-30 15:49:39 +0000] Status=2, isTerminal=NO, Elapsed=00:56.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:39 seconds
 
-[2026-12-30 14:47:49 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+[2026-12-30 15:49:40 +0000] Status=2, isTerminal=NO, Elapsed=00:57.
 	Waiting on Data Migration
-		Reason:Running plugin com.apple.keyboards.migrator (KeyboardMigrator.migrator)
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
 		Migration Elapsed:00:40 seconds
 
-[2026-12-30 14:47:50 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+[2026-12-30 15:49:41 +0000] Status=2, isTerminal=NO, Elapsed=00:58.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:41 seconds
+
+[2026-12-30 15:49:42 +0000] Status=2, isTerminal=NO, Elapsed=00:59.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:42 seconds
+
+[2026-12-30 15:49:45 +0000] Status=2, isTerminal=NO, Elapsed=01:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:43 seconds
+
+[2026-12-30 15:49:47 +0000] Status=2, isTerminal=NO, Elapsed=01:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:00:45 seconds
+
+[2026-12-30 15:49:49 +0000] Status=2, isTerminal=NO, Elapsed=01:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.PreferencesMigrator (PreferencesMigrator.migrator)
+		Migration Elapsed:00:47 seconds
+
+[2026-12-30 15:49:50 +0000] Status=4, isTerminal=NO, Elapsed=01:08.
 	Waiting on System App
 
-[2026-12-30 14:47:51 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+[2026-12-30 15:49:51 +0000] Status=4, isTerminal=NO, Elapsed=01:08.
 	Waiting on System App
 
-[2026-12-30 14:47:53 +0000] Status=4, isTerminal=NO, Elapsed=00:53.
+[2026-12-30 15:49:53 +0000] Status=4, isTerminal=NO, Elapsed=01:10.
 	Waiting on System App
 
-[2026-12-30 14:47:53 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+[2026-12-30 15:49:53 +0000] Status=4, isTerminal=NO, Elapsed=01:11.
 	Waiting on System App
 
-[2026-12-30 14:47:54 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+[2026-12-30 15:49:54 +0000] Status=4, isTerminal=NO, Elapsed=01:11.
 	Waiting on System App
 
-[2026-12-30 14:47:55 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+[2026-12-30 15:49:56 +0000] Status=4, isTerminal=NO, Elapsed=01:13.
 	Waiting on System App
 
-[2026-12-30 14:47:56 +0000] Status=4, isTerminal=NO, Elapsed=00:57.
+[2026-12-30 15:49:56 +0000] Status=4, isTerminal=NO, Elapsed=01:13.
 	Waiting on System App
 
-[2026-12-30 14:47:57 +0000] Status=4, isTerminal=NO, Elapsed=00:57.
+[2026-12-30 15:49:57 +0000] Status=4, isTerminal=NO, Elapsed=01:14.
 	Waiting on System App
 
-[2026-12-30 14:47:58 +0000] Status=4, isTerminal=NO, Elapsed=00:59.
+[2026-12-30 15:49:58 +0000] Status=4, isTerminal=NO, Elapsed=01:15.
 	Waiting on System App
 
-[2026-12-30 14:48:05 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:05.
+[2026-12-30 15:49:58 +0000] Status=4, isTerminal=NO, Elapsed=01:15.
+	Waiting on System App
+
+[2026-12-30 15:50:04 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:21.
 	Finished
 
-io.github.star-glower.meowersip: 40827
+scripts/ios_screenshots.sh: line 12: 35536 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+launch failed: ipad-setup
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-setup.png
+ipad-setup
+scripts/ios_screenshots.sh: line 12: 39221 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+launch failed: ipad-calls
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-calls.png
+ipad-calls
+scripts/ios_screenshots.sh: line 12: 43208 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+launch failed: ipad-people
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-people.png
+ipad-people
+io.github.star-glower.meowersip: 46825
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-voicemail.png
+ipad-voicemail
+io.github.star-glower.meowersip: 47175
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-settings.png
+ipad-settings
+io.github.star-glower.meowersip: 47787
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-incoming.png
+ipad-incoming
+io.github.star-glower.meowersip: 48435
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 7495985E-C943-409C-8177-43A5A0925AB9 (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/ipad-call.png
+ipad-call
+== iphone E532DC3C-15C7-4959-93EC-4FB8FC0D4585
+Monitoring boot status for iPhone 17 Pro (E532DC3C-15C7-4959-93EC-4FB8FC0D4585).
+[2026-12-30 15:57:01 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:06 seconds
+
+[2026-12-30 15:57:01 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-12-30 15:57:02 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-12-30 15:57:02 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-12-30 15:57:03 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-12-30 15:57:04 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:11 seconds
+
+[2026-12-30 15:57:05 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:12 seconds
+
+[2026-12-30 15:57:07 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:14 seconds
+
+[2026-12-30 15:57:07 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-12-30 15:57:08 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-12-30 15:57:09 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:16 seconds
+
+[2026-12-30 15:57:10 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-12-30 15:57:11 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:18 seconds
+
+[2026-12-30 15:57:12 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:19 seconds
+
+[2026-12-30 15:57:13 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-12-30 15:57:14 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:21 seconds
+
+[2026-12-30 15:57:15 +0000] Status=2, isTerminal=NO, Elapsed=00:27.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:22 seconds
+
+[2026-12-30 15:57:16 +0000] Status=2, isTerminal=NO, Elapsed=00:28.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:23 seconds
+
+[2026-12-30 15:57:17 +0000] Status=2, isTerminal=NO, Elapsed=00:29.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:24 seconds
+
+[2026-12-30 15:57:18 +0000] Status=2, isTerminal=NO, Elapsed=00:30.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:25 seconds
+
+[2026-12-30 15:57:19 +0000] Status=2, isTerminal=NO, Elapsed=00:31.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:26 seconds
+
+[2026-12-30 15:57:20 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:27 seconds
+
+[2026-12-30 15:57:21 +0000] Status=2, isTerminal=NO, Elapsed=00:33.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:28 seconds
+
+[2026-12-30 15:57:22 +0000] Status=2, isTerminal=NO, Elapsed=00:34.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:29 seconds
+
+[2026-12-30 15:57:23 +0000] Status=2, isTerminal=NO, Elapsed=00:35.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:30 seconds
+
+[2026-12-30 15:57:24 +0000] Status=2, isTerminal=NO, Elapsed=00:36.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:31 seconds
+
+[2026-12-30 15:57:25 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:32 seconds
+
+[2026-12-30 15:57:26 +0000] Status=2, isTerminal=NO, Elapsed=00:38.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:33 seconds
+
+[2026-12-30 15:57:27 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:34 seconds
+
+[2026-12-30 15:57:28 +0000] Status=2, isTerminal=NO, Elapsed=00:40.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:35 seconds
+
+[2026-12-30 15:57:29 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:36 seconds
+
+[2026-12-30 15:57:30 +0000] Status=2, isTerminal=NO, Elapsed=00:42.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:37 seconds
+
+[2026-12-30 15:57:31 +0000] Status=2, isTerminal=NO, Elapsed=00:43.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:38 seconds
+
+[2026-12-30 15:57:35 +0000] Status=2, isTerminal=NO, Elapsed=00:47.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:39 seconds
+
+[2026-12-30 15:57:37 +0000] Status=2, isTerminal=NO, Elapsed=00:48.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:43 seconds
+
+[2026-12-30 15:57:38 +0000] Status=2, isTerminal=NO, Elapsed=00:50.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileAsset (MobileAsset.migrator)
+		Migration Elapsed:00:44 seconds
+
+[2026-12-30 15:57:40 +0000] Status=4, isTerminal=NO, Elapsed=00:52.
+	Waiting on System App
+
+[2026-12-30 15:57:41 +0000] Status=4, isTerminal=NO, Elapsed=00:53.
+	Waiting on System App
+
+[2026-12-30 15:57:43 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+	Waiting on System App
+
+[2026-12-30 15:57:47 +0000] Status=4, isTerminal=NO, Elapsed=00:58.
+	Waiting on System App
+
+[2026-12-30 15:57:48 +0000] Status=4, isTerminal=NO, Elapsed=00:59.
+	Waiting on System App
+
+[2026-12-30 15:57:49 +0000] Status=4, isTerminal=NO, Elapsed=01:00.
+	Waiting on System App
+
+[2026-12-30 15:57:50 +0000] Status=4, isTerminal=NO, Elapsed=01:01.
+	Waiting on System App
+
+[2026-12-30 15:57:50 +0000] Status=4, isTerminal=NO, Elapsed=01:02.
+	Waiting on System App
+
+[2026-12-30 15:57:51 +0000] Status=4, isTerminal=NO, Elapsed=01:02.
+	Waiting on System App
+
+[2026-12-30 15:57:52 +0000] Status=4, isTerminal=NO, Elapsed=01:04.
+	Waiting on System App
+
+[2026-12-30 15:57:55 +0000] Status=4, isTerminal=NO, Elapsed=01:06.
+	Waiting on System App
+
+[2026-12-30 15:58:03 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:14.
+	Finished
+
+io.github.star-glower.meowersip: 51688
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-setup.png
 iphone-setup
-io.github.star-glower.meowersip: 41861
+io.github.star-glower.meowersip: 52494
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-calls.png
 iphone-calls
-io.github.star-glower.meowersip: 42515
+io.github.star-glower.meowersip: 52787
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-people.png
 iphone-people
-io.github.star-glower.meowersip: 43178
+io.github.star-glower.meowersip: 53260
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-voicemail.png
 iphone-voicemail
-io.github.star-glower.meowersip: 43252
+io.github.star-glower.meowersip: 53480
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-settings.png
 iphone-settings
-io.github.star-glower.meowersip: 43959
+io.github.star-glower.meowersip: 53760
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-keypad.png
 iphone-keypad
-io.github.star-glower.meowersip: 44396
+io.github.star-glower.meowersip: 54168
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-incoming.png
 iphone-incoming
-io.github.star-glower.meowersip: 44943
+io.github.star-glower.meowersip: 54621
 Detected file type from extension: PNG
-Note: No display specified. Defaulting to display: 5A8B7CD2-408D-4D52-9DB6-B693E6E6C856 (screenID: 1, name: LCD)
+Note: No display specified. Defaulting to display: 4E62D8F3-DD43-4E11-B11F-E1048352C910 (screenID: 1, name: LCD)
 Wrote screenshot to: /Users/runner/work/meower-sip/meower-sip/build/shots/iphone-call.png
 iphone-call
