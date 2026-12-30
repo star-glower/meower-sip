@@ -104,7 +104,7 @@ build_target() {
         -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH
         -DCMAKE_POSITION_INDEPENDENT_CODE=ON
         -DAAUDIO_INCLUDE_DIR="$NDK_BIN/../sysroot/usr/include"
-        -DAAUDIO_LIBRARY=aaudio
+        -DAAUDIO_LIBRARY=-laaudio
       )
       local openssl_target=android-x86_64
       [ "$target" = android-arm64-v8a ] && openssl_target=android-arm64
