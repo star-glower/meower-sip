@@ -14,3 +14,11 @@ DerivedData/
 *.mobileprovision
 config/Signing.xcconfig
 .env
+
+# Android
+.gradle/
+android/local.properties
+android/.kotlin/
+*.apk
+*.jks
+*.keystore

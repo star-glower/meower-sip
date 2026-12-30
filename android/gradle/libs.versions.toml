@@ -1,0 +1,37 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+activity = "1.13.0"
+composeBom = "2026.09.00"
+icons = "1.7.8"
+core = "1.19.1"
+telecom = "1.0.1"
+lifecycle = "2.11.1"
+camera = "1.6.2"
+coroutines = "1.10.2"
+serialization = "1.13.0"
+zxing = "3.5.3"
+backdrop = "2.0.2"
+junit = "4.13.2"
+
+[libraries]
+androidx-core = { module = "androidx.core:core-ktx", version.ref = "core" }
+androidx-telecom = { module = "androidx.core:core-telecom", version.ref = "telecom" }
+androidx-activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
+androidx-camera = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "icons" }
+coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+zxing = { module = "com.google.zxing:core", version.ref = "zxing" }
+backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

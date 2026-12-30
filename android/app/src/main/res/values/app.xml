@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Meower SIP</string>
+    <color name="window">#FFF8F1</color>
+    <color name="icon_background">#E77F3C</color>
+    <style name="Theme.Meower" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:colorAccent">#C2621F</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+        <item name="android:windowSplashScreenBackground">@color/window</item>
+    </style>
+</resources>
