@@ -2,18 +2,21 @@
 
 An open-source iPhone phone app for **FreePBX**, with Apple's Liquid Glass design.
 
-> **Early work in progress.** The app cannot make calls yet.
+> **Early test version.** Expect rough edges.
 
-## What works today
+## What it does
 
-- Five-tab shell and a glass keypad
-- English, German, Russian and Romanian, switchable inside the app
-- Light and dark appearance
-- A GitHub Actions workflow that builds an unsigned IPA
-- A build script for the SIP engine (libre, baresip, OpenSSL, Opus, libg722)
+- Guided setup with a connection check that says what is wrong
+- Calls over TLS with encrypted audio (UDP and TCP where your server needs them)
+- The iPhone's own call screen, mute, speaker, hold, keypad tones, transfer
+- Keypad that suggests extensions as you type
+- Recents, favourites, contacts, voicemail count
+- Company directory from your server ([two-minute setup](companion/README.md))
+- English, German, Russian and Romanian, light and dark
+- A demo mode that needs no server
 
-Calling, the company directory with suggestions, push notifications, screening and
-Live Voicemail are planned. See [PLAN.md](PLAN.md).
+**Calls only ring while Meower is open.** Ringing when the app is closed needs a push
+service and is planned, along with screening and Live Voicemail. See [PLAN.md](PLAN.md).
 
 ## Get the IPA
 
@@ -23,6 +26,16 @@ Live Voicemail are planned. See [PLAN.md](PLAN.md).
    Sideloadly on a Windows PC. Installing through TestFlight is planned.
 
 Requires iOS 26 or newer.
+
+## Set up
+
+You need your server's address, an extension number and its **Secret** (FreePBX:
+Applications → Extensions).
+
+Meower uses TLS by default, which FreePBX does not switch on by itself. Either enable
+it (Settings → Asterisk SIP Settings, with a certificate from Certificate Management),
+or choose UDP in the app under **Advanced**. UDP is not encrypted, so keep it to your
+own network or a VPN.
 
 ## Build your own copy
 
@@ -35,8 +48,10 @@ Do not rely on this app to reach emergency services.
 
 ## Licence and trademarks
 
-Apache-2.0, see [LICENSE](LICENSE). The SIP engine's parts keep their own licences:
-libre, baresip, Opus and libg722 their respective permissive terms, OpenSSL Apache-2.0.
+The app is Apache-2.0, see [LICENSE](LICENSE). The server script in `companion/` is
+AGPL-3.0. Included parts keep their own licences: libre, baresip, Opus and libg722
+their permissive terms, OpenSSL Apache-2.0, and the certificate list
+`App/Resources/cacert.pem` (Mozilla's roots, via certifi) MPL-2.0.
 
 This is an independent project. It is not affiliated with or endorsed by Sangoma or
 the FreePBX project.

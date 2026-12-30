@@ -22,7 +22,7 @@ final class SIPEngine: PhoneEngine {
                 let strings = [
                     account.server, account.username, account.authUsername, password,
                     account.transport.rawValue, certificates,
-                ].map { strdup($0) }
+                ].map { (value: String) in strdup(value) }
                 defer { strings.forEach { free($0) } }
 
                 var settings = meower_settings()

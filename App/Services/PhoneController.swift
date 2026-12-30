@@ -64,6 +64,8 @@ final class PhoneController {
     @ObservationIgnored private var usesSystemScreen = false
     @ObservationIgnored private var hasEarlyMedia = false
     @ObservationIgnored private var check: CheckedContinuation<RegistrationProblem?, Never>?
+    /// True while the setup screens are trying an account; they then handle failures themselves.
+    @ObservationIgnored private var isChecking = false
     /// Counts connection attempts, so an old one never tears down a newer one.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var connectionWork: Task<Void, Never>?
@@ -95,6 +97,8 @@ final class PhoneController {
     /// Used by the setup screens: tries an account and says what is wrong with it.
     func check(account: SIPAccount, password: String) async -> RegistrationProblem? {
         resolveCheck(.other)
+        isChecking = true
+        defer { isChecking = false }
         let mine = await run(SIPEngine(), account: account, password: password)
         guard mine == generation, isRunning else { return .other }
         // The answer may already be in.
@@ -393,11 +397,10 @@ final class PhoneController {
         case .registrationFailed(let reason):
             diagnostics.add("registration failed: \(reason)")
             let problem = RegistrationProblem(reason: reason, transport: store.account?.transport ?? .tls)
-            let checking = check != nil
             status = .failed(problem)
             lastRegistrationError = reason
             resolveCheck(problem)
-            if problem.stopsRetrying, !checking {
+            if problem.stopsRetrying, !isChecking {
                 let failed = generation
                 Task {
                     guard failed == generation else { return }
