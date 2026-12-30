@@ -27,4 +27,10 @@ jobs:
           cmake zlib1g-dev asterisk asterisk-modules php-cli
       - run: engine/build.sh host
       - name: Test calls against Asterisk
-        run: engine/test/run.sh
+        run: |
+          set -o pipefail
+          engine/test/run.sh 2>&1 | tee run.log || {
+            # Shown on the run's page, which needs no sign-in, unlike the log.
+            echo "::error::$(grep -m 1 FAIL run.log || tail -n 1 run.log)"
+            exit 1
+          }
