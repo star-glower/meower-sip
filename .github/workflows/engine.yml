@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          cmake zlib1g-dev asterisk asterisk-modules
+          cmake zlib1g-dev asterisk asterisk-modules php-cli
       - run: engine/build.sh host
       - name: Test calls against Asterisk
         run: engine/test/run.sh

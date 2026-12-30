@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Calls a throw-away local Asterisk with the engine. Run engine/build.sh host first.
-# Needs the asterisk and openssl commands. Nothing outside a temp folder changes.
+# Needs the asterisk, openssl, php and curl commands. Nothing outside a temp folder changes.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -9,12 +9,14 @@ tmp=$(mktemp -d)
 conf="$tmp/etc/asterisk.conf"
 pid=
 alerts_pid=
+php_pid=
 # The engine will not call a loopback address, so use this machine's own one.
 addr=$(hostname -I | awk '{print $1}')
 
 cleanup() {
   [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
   [ -z "$alerts_pid" ] || kill "$alerts_pid" 2>/dev/null || true
+  [ -z "$php_pid" ] || kill "$php_pid" 2>/dev/null || true
   wait 2>/dev/null || true
   rm -rf "$tmp"
 }
@@ -41,6 +43,7 @@ astvarlibdir => /var/lib/asterisk
 EOF
 printf '[modules]\nautoload=yes\nnoload => chan_sip.so\nnoload => app_voicemail_imap.so\nnoload => app_voicemail_odbc.so\n' >"$tmp/etc/modules.conf"
 printf '[general]\n' >"$tmp/etc/asterisk_general.conf"
+printf '[general]\nenabled=yes\nbindaddr=127.0.0.1\nport=15038\n[test]\nsecret=test\nread=all\nwrite=all\n' >"$tmp/etc/manager.conf"
 printf '[general]\nrtpstart=16000\nrtpend=16200\n' >"$tmp/etc/rtp.conf"
 printf '[general]\nformat=wav\n[default]\n110 => 1234,Test\n111 => 1234,Test\n' >"$tmp/etc/voicemail.conf"
 printf '[general]\n[default]\n' >"$tmp/etc/musiconhold.conf"
@@ -146,7 +149,7 @@ done
 for ext in 110 111; do
   box="$tmp/spool/voicemail/default/$ext/INBOX"
   mkdir -p "$box"
-  printf '[message]\norigtime=1700000000\nduration=1\n' >"$box/msg0000.txt"
+  printf '[message]\ncallerid="Ion Rusu" <111>\norigtime=1700000000\nmsg_id=1700000000-0000000%s\nduration=1\n' "${ext: -1}" >"$box/msg0000.txt"
   head -c 3200 /dev/zero >"$box/msg0000.wav"
 done
 
@@ -252,6 +255,67 @@ sleep 9
 expected='/KEY|body=Leaving a voicemail now|call=1|group=Meower|level=timeSensitive|title=Ann, "the" Baker & Co; 100%|url=meower://wake'
 [ "$(cat "$alerts")" = "$expected" ] || { echo "FAIL: unexpected alerts:" >&2; cat "$alerts" >&2; exit 1; }
 echo "ok: live voicemail alerts a closed app, without a missed call after it"
+
+echo "== the voicemail list changes a real mailbox"
+# Stands in for FreePBX: the same send_request its manager connection offers.
+cat >"$tmp/freepbx.conf" <<'PHP'
+<?php
+$astman = new class {
+    private $socket;
+    public function __construct() {
+        $this->socket = fsockopen('127.0.0.1', 15038);
+        fgets($this->socket);
+        $this->send_request('Login', ['Username' => 'test', 'Secret' => 'test', 'Events' => 'off']);
+    }
+    public function send_request($action, $parameters) {
+        $text = "Action: $action\r\n";
+        foreach ($parameters as $name => $value) {
+            $text .= "$name: $value\r\n";
+        }
+        fwrite($this->socket, "$text\r\n");
+        $reply = [];
+        while (($line = fgets($this->socket)) !== false) {
+            if (rtrim($line) === '') {
+                if (isset($reply['Response'])) {
+                    break;
+                }
+                $reply = [];
+                continue;
+            }
+            [$name, $value] = array_pad(explode(': ', rtrim($line), 2), 2, '');
+            $reply[$name] = $value;
+        }
+        return $reply;
+    }
+};
+PHP
+key=$(openssl rand -hex 24)
+echo "110:$key" >"$tmp/voicemail.keys"
+MEOWER_VOICEMAIL_KEYS="$tmp/voicemail.keys" MEOWER_VOICEMAIL_DIR="$tmp/spool/voicemail/default" \
+  FREEPBX_CONF="$tmp/freepbx.conf" php -S 127.0.0.1:15080 -t "$here/../../companion" >"$tmp/php.log" 2>&1 &
+php_pid=$!
+url="http://127.0.0.1:15080/meower-voicemail.php?box=110"
+for _ in $(seq 50); do curl -s -o /dev/null "$url" && break; sleep 0.1; done
+api() { curl -sS --fail-with-body -H "X-Meower-Token: $key" "$@"; }
+# count <folder>: how many messages the list shows in it
+count() { api "$url" | python3 -c 'import json,sys; print(sum(m["folder"] == sys.argv[1] for m in json.load(sys.stdin)["messages"]))' "$1"; }
+newest() { api "$url" | python3 -c 'import json,sys; print([m for m in json.load(sys.stdin)["messages"] if m["folder"] == "INBOX"][0]["id"])'; }
+mwi() { asterisk -C "$conf" -rx 'voicemail show users' | awk '$2 == "110" { print $NF }'; }
+
+[ "$(count INBOX) $(count Old) $(mwi)" = "3 0 3" ] || { echo "FAIL: unexpected start: $(api "$url")" >&2; exit 1; }
+id=$(newest)
+api -o "$tmp/recording.wav" "$url&folder=INBOX&audio=$id"
+[ "$(head -c 4 "$tmp/recording.wav")" = RIFF ] || { echo "FAIL: no recording" >&2; exit 1; }
+echo "ok: a real recording can be played"
+api -d action=heard -d folder=INBOX -d "id=$id" "$url" >/dev/null
+[ "$(count INBOX) $(count Old) $(mwi)" = "2 1 2" ] || { echo "FAIL: not marked heard: $(api "$url")" >&2; exit 1; }
+echo "ok: heard messages leave the new ones"
+api -d action=delete -d folder=Old -d "id=$id" "$url" >/dev/null
+api -d action=delete -d folder=INBOX -d "id=$(newest)" "$url" >/dev/null
+[ "$(count INBOX) $(count Old) $(mwi)" = "1 0 1" ] || { echo "FAIL: not deleted: $(api "$url")" >&2; exit 1; }
+[ "$(cd "$tmp/spool/voicemail/default/110/INBOX" && echo msg*.txt)" = msg0000.txt ] ||
+  { echo "FAIL: numbering has a gap:" >&2; ls "$tmp/spool/voicemail/default/110/INBOX" >&2; exit 1; }
+echo "ok: deleting keeps the mailbox in order"
 
 echo "== a certificate from someone else must be refused"
 "$WORK/host/calltest-badcert" "$addr" 15061 "$tmp/keys/other.pem"
