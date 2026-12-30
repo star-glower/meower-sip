@@ -33,7 +33,10 @@ on() {
   for tab in calls people voicemail settings; do
     shoot "$device" "$short-$tab" -demo YES -tab "$tab"
   done
-  if [ "$short" = iphone ]; then shoot "$device" "$short-keypad" -demo YES -tab keypad; fi
+  if [ "$short" = iphone ]; then
+    shoot "$device" "$short-keypad" -demo YES -tab keypad
+    shoot "$device" "$short-about" -demo YES -tab settings -about YES
+  fi
   shoot "$device" "$short-incoming" -demo YES -call incoming
   shoot "$device" "$short-call" -demo YES -call outgoing -language de
   limit 60 xcrun simctl shutdown "$device"

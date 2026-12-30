@@ -12,6 +12,10 @@ struct SettingsView: View {
     @State private var showDirectory = false
     @State private var showScanner = false
     @State private var confirmRemove = false
+    #if DEBUG
+    /// For the screenshot of that page ("-about YES").
+    @State private var showAbout = UserDefaults.standard.bool(forKey: "about")
+    #endif
 
     private let sourceURL = URL(string: AboutView.project)!
 
@@ -107,6 +111,9 @@ struct SettingsView: View {
             } message: {
                 Text(lang("settings.removeHint"))
             }
+            #if DEBUG
+            .navigationDestination(isPresented: $showAbout) { AboutView() }
+            #endif
         }
     }
 

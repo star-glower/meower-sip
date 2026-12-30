@@ -156,6 +156,12 @@ def demo():
             tap("Ion Rusu")
             time.sleep(1)
             picture("voicemail-open")
+        if tab == "settings":
+            for _ in range(3):
+                shell("input swipe 500 1500 500 400 300")
+            tap("About Meower SIP")
+            time.sleep(2)
+            picture("about")
     start("--ez demo true --es call incoming")
     time.sleep(4)
     picture("incoming")

@@ -50,11 +50,13 @@ struct AboutView: View {
             Section(lang("about.madeBy")) {
                 Link(destination: URL(string: "https://github.com/star-glower")!) {
                     HStack(spacing: 12) {
-                        Image(systemName: "pawprint.fill")
-                            .font(.title3)
-                            .foregroundStyle(.white)
+                        Image("Creator")
+                            .renderingMode(.original)
+                            .resizable()
+                            .scaledToFill()
                             .frame(width: 44, height: 44)
-                            .background(.tint, in: .circle)
+                            .clipShape(.circle)
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("star-glower").font(.headline).foregroundStyle(.primary)
                             Text(lang("about.creator")).font(.footnote).foregroundStyle(.secondary)

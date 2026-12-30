@@ -3,6 +3,7 @@ package io.github.starglower.meowersip.ui.screens
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ContactSupport
 import androidx.compose.material.icons.automirrored.rounded.PhoneCallback
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.People
-import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material.icons.rounded.Voicemail
@@ -41,8 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -300,7 +303,7 @@ fun AboutScreen() {
         item {
             Group(t(R.string.about_madeBy)) {
                 ListRow("star-glower", detail = t(R.string.about_creator), opens = true, onClick = { links.openUri("https://github.com/star-glower") }, leading = {
-                    Icon(Icons.Rounded.Pets, null, Modifier.size(30.dp), tint = palette.accent)
+                    Image(painterResource(R.drawable.creator), null, Modifier.size(44.dp).clip(CircleShape))
                 })
             }
         }

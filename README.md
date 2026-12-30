@@ -258,7 +258,8 @@ Do not rely on this app to reach emergency services.
 The apps are Apache-2.0, see [LICENSE](LICENSE). The server files in `companion/` are
 AGPL-3.0. Included parts keep their own licences, listed in the app under About: libre, baresip,
 Opus and libg722 their permissive terms, OpenSSL and the Android libraries Apache-2.0, and the
-certificate list `App/Resources/cacert.pem` (Mozilla's roots, via certifi) MPL-2.0.
+certificate list `App/Resources/cacert.pem` (Mozilla's roots, via certifi) MPL-2.0. The creator's
+profile picture on the About page is not covered by these licences.
 
 This is an independent project. It is not affiliated with or endorsed by Sangoma, the FreePBX
 project, Apple or Google.
