@@ -4,7 +4,7 @@ name: iOS screenshots
 on:
   push:
     branches-ignore: [main, screenshots]
-    paths: ["App/**", "project.yml", ".github/workflows/screenshots.yml"]
+    paths: ["App/**", "project.yml", "scripts/ios_screenshots.sh", ".github/workflows/screenshots.yml"]
   workflow_dispatch:
 
 # Only to put the pictures on the "screenshots" branch.
