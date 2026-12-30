@@ -1,50 +1,53 @@
-23:30:40 up 2 min,  0 users,  load average: 6.71, 4.02, 1.57
-     drawn after 7.7 s
+23:48:48 up 2 min,  0 users,  load average: 10.02, 5.45, 2.11
+     drawn after 12.6 s
+     Android had asked whether to wait
 picture setup
-     drawn after 8.0 s
+     drawn after 12.9 s
+     Android had asked whether to wait
 picture calls
-     drawn after 7.7 s
+     drawn after 11.8 s
+     Android had asked whether to wait
 picture people
-     drawn after 7.1 s
+     drawn after 8.7 s
 picture keypad
-     drawn after 7.3 s
+     drawn after 7.5 s
 picture voicemail
 picture voicemail-open
-     drawn after 7.6 s
+     drawn after 7.8 s
 picture settings
 picture about
-     drawn after 8.7 s
+     drawn after 10.1 s
 picture incoming
-     drawn after 7.6 s
+     drawn after 10.9 s
 picture screening
-     drawn after 9.0 s
+     drawn after 9.1 s
 picture call
 picture transfer
-     drawn after 6.1 s
+     drawn after 8.0 s
 picture calls-dark-de
-     drawn after 5.5 s
+     drawn after 7.5 s
 picture settings-dark-de
 ok   the demo does not crash
-     drawn after 11.5 s
+     drawn after 11.1 s
 picture real-account
 ok   registers with the server
 picture real-connected
 picture real-calls
-     drawn after 2.1 s
+     drawn after 3.1 s
 ok   a link does not dial by itself
 ok   calls out
-     ['          110-00000000       00:00:06 opus      285       0    0   0.015    285       0    0   0.001   0.000']
+     ['          110-00000000       00:00:06 opus      275       0    0   0.004    275       0    0   0.002   0.000']
 ok   the server hears the app
 picture real-call
 picture real-hold
 ok   hangs up
 ok   rings while open
 picture real-incoming
-     ['          110-00000001       00:00:13 opus      222       0    0   0.007    222       0    0   0.002   0.000']
+     ['          110-00000001       00:00:15 opus      214       0    0   0.009    214       0    0   0.005   0.000']
 ok   answers
 ok   rings in the background
 picture background-incoming
-     ['          110-00000002       00:00:15 opus      411       0    0   0.008    411       0    0   0.001   0.000']
+     ['          110-00000002       00:00:15 opus      396       0    0   0.010    396       0    0   0.002   0.000']
 ok   answers from the banner
 picture background-answered
 ok   rings while asleep
@@ -54,7 +57,7 @@ ok   calls do not crash
   Contact:  <Aor/ContactUri..............................> <Hash....> <Status> <RTT(ms)..>
 ==========================================================================================
 
-  Contact:  110/sip:110@127.0.0.1:42333;x-ast-orig-host=10 9dad69b4d8 NonQual         nan
+  Contact:  110/sip:110@127.0.0.1:45430;x-ast-orig-host=10 4d100d9329 NonQual         nan
 
 Objects found: 1
 
