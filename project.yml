@@ -8,7 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.0.1"
+    # GitHub builds replace both with the run number, so each build installs as an update.
+    MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     # Change this to your own identifier before signing.
     MEOWER_BUNDLE_ID: io.github.star-glower.meowersip
