@@ -1,5 +1,8 @@
 package io.github.starglower.meowersip.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -36,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,8 +50,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -126,11 +132,32 @@ fun App(app: MeowerApp) = BoxWithConstraints(Modifier.fillMaxSize()) {
             call != null, enter = slideInVertically(spring(0.88f, 380f)) { it / 3 } + fadeIn(tween(160)),
             exit = slideOutVertically(tween(260)) { it / 4 } + fadeOut(tween(220)),
         ) {
+            LightSystemIcons()
             (call ?: shown)?.let { MeowerTheme(Palette.call) { InCallScreen(app, it) } }
         }
         Notices(app)
     }
 }
+
+/** The clock and its neighbours turn white, as the call screen is always dark. */
+@Composable
+private fun LightSystemIcons() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = view.context.findActivity()?.window ?: return@DisposableEffect onDispose {}
+        val bars = WindowCompat.getInsetsController(window, view)
+        val before = bars.isAppearanceLightStatusBars to bars.isAppearanceLightNavigationBars
+        bars.isAppearanceLightStatusBars = false
+        bars.isAppearanceLightNavigationBars = false
+        onDispose {
+            bars.isAppearanceLightStatusBars = before.first
+            bars.isAppearanceLightNavigationBars = before.second
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? =
+    this as? Activity ?: (this as? ContextWrapper)?.baseContext?.findActivity()
 
 @Composable
 private fun PageContent(app: MeowerApp, page: Page) = when (page) {

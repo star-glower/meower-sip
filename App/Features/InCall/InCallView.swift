@@ -91,7 +91,8 @@ struct InCallView: View {
                 .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-            if call.name != nil {
+            // A withheld number arrives as "Anonymous" twice.
+            if let name = call.name, name.lowercased() != call.number.lowercased() {
                 Text(call.number).font(.title3).foregroundStyle(.secondary)
             }
             status(call)

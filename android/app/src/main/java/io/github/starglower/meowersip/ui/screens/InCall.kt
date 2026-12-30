@@ -205,7 +205,8 @@ private fun ColumnScope.Who(call: ActiveCall, size: Int) {
         second?.title ?: call.title, style = Type.hero.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center,
         maxLines = 2, overflow = TextOverflow.Ellipsis,
     )
-    if (name != null) Text(number, style = Type.title.copy(fontWeight = FontWeight.Normal).digits, color = palette.secondary)
+    // A withheld number arrives as "Anonymous" twice.
+    if (name != null && !name.equals(number, ignoreCase = true)) Text(number, style = Type.title.copy(fontWeight = FontWeight.Normal).digits, color = palette.secondary)
     Text(
         if (second != null) consultStatus(call, second) else status(call), Modifier.padding(top = 6.dp),
         style = Type.headline.copy(fontWeight = FontWeight.Medium).digits, color = palette.secondary, textAlign = TextAlign.Center,

@@ -68,24 +68,25 @@ def wait(condition, seconds=15):
     return None
 
 
-def nodes():
-    shell("uiautomator dump /sdcard/ui.xml")
+def nodes(windows=False):
+    """What is on screen; with "windows" also what the system shows above the app in front."""
+    shell(f"uiautomator dump {'--windows' if windows else ''} /sdcard/ui.xml")
     try:
         return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml")).iter("node"))
     except ET.ParseError:
         return []
 
 
-def find(text):
-    for node in nodes():
+def find(text, windows=False):
+    for node in nodes(windows):
         if text in (node.get("text"), node.get("content-desc")):
             left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             return (left + right) // 2, (top + bottom) // 2
     return None
 
 
-def tap(text, seconds=15):
-    place = wait(lambda: find(text), seconds)
+def tap(text, seconds=15, windows=False):
+    place = wait(lambda: find(text, windows), seconds)
     if place:
         shell(f"input tap {place[0]} {place[1]}")
         time.sleep(1)
@@ -296,11 +297,17 @@ def calls():
         shell("input keyevent KEYCODE_HOME")
         time.sleep(5)
         ring(asterisk)
-        check("rings in the background", bool(wait(lambda: find("Answer") or find("ANSWER"))))
+        check("rings in the background", bool(wait(lambda: find("Answer", windows=True))))
         picture("background-incoming")
+        tap("Answer", windows=True)
+        time.sleep(8)
+        check("answers from the banner", asterisk.hears())
+        picture("background-answered")
         asterisk.ask("channel request hangup all")
         wait(lambda: not asterisk.calls())
         time.sleep(2)
+        shell("input keyevent KEYCODE_HOME")
+        time.sleep(1)
         shell("input keyevent KEYCODE_SLEEP; dumpsys battery unplug; dumpsys deviceidle force-idle")
         time.sleep(15)
         ring(asterisk)
@@ -319,6 +326,8 @@ def calls():
 adb("install", "-r", "-g", apk, check=True)
 shell(f"dumpsys deviceidle whitelist +{APP}")
 shell("settings put global window_animation_scale 0")
+# Without a graphics card a first picture may take longer than Android likes; "drawn after" tells.
+shell("settings put global hide_error_dialogs 1")
 # Right after its first start the system is still busy with itself.
 wait(lambda: float(shell("cat /proc/loadavg").split()[0] or 9) < 3, 90)
 say(shell("uptime").strip())
