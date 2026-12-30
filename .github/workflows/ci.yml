@@ -331,7 +331,8 @@ jobs:
           scripts/ci_run.sh android/gradlew -p desktop --no-daemon --console=plain \
             -PmeowerVersion="$version" -PmeowerBuild="$GITHUB_RUN_NUMBER" test createDistributable "$TASK"
           mkdir -p build/desktop
-          cp desktop/build/compose/binaries/main/"${FILE##*.}"/*."${FILE##*.}" "build/desktop/$FILE"
+          built=$(echo desktop/build/compose/binaries/main/"${FILE##*.}"/*."${FILE##*.}")
+          if [ "$RUNNER_OS" = Linux ]; then desktop/deb.sh "$built" "build/desktop/$FILE"; else cp "$built" "build/desktop/$FILE"; fi
           cd build/desktop
           if [ "$RUNNER_OS" = macOS ]; then shasum -a 256 "$FILE"; else sha256sum "$FILE"; fi | tr -d '*' > "$FILE.sha256"
           ls -l; cat "$FILE.sha256"
@@ -351,7 +352,7 @@ jobs:
 
       # What people download, not only what it was made from.
       - name: Install it like anyone would
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           FILE: build/desktop/${{ matrix.file }}
         run: |
@@ -359,6 +360,11 @@ jobs:
             Linux)
               sudo apt-get install -y "./$FILE"
               app=$(dpkg -L meower-sip | grep '/bin/Meower SIP$')
+              # The names of libraries differ between systems, so the others only have to accept it.
+              for system in debian:12 debian:13 ubuntu:24.04; do
+                docker run --rm -v "$PWD/build/desktop:/d:ro" "$system" bash -c \
+                  "apt-get update -q >/dev/null && apt-get install -yq --no-install-recommends /d/MeowerSIP-linux.deb >/dev/null && echo installed on $system"
+              done
               ;;
             Windows)
               powershell -Command "exit (Start-Process '$FILE' -ArgumentList '/qn' -Wait -PassThru).ExitCode"

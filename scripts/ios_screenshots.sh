@@ -37,6 +37,10 @@ on() {
   if [ "$short" = iphone ]; then
     shoot "$device" "$short-dark" -demo YES -tab people -appearance dark
     shoot "$device" "$short-keypad" -demo YES -tab keypad
+    sleep 10; limit 30 xcrun simctl io "$device" screenshot "$out/keypad-10s.png"
+    ps -Ao pid,pcpu,time,comm | grep MeowerSIP || true
+    pause=15 shoot "$device" "keypad-again" -demo YES -tab keypad
+    ps -Ao pid,pcpu,time,comm | grep MeowerSIP || true
     shoot "$device" "$short-about" -demo YES -tab settings -about YES
   fi
   shoot "$device" "$short-incoming" -demo YES -call incoming
