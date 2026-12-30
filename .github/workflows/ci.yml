@@ -206,23 +206,10 @@ jobs:
 
       - name: Start the device
         env:
+          KIND: ${{ matrix.kind }}
           IMAGE: ${{ matrix.image }}
           DEVICE: ${{ matrix.device }}
-        run: |
-          sudo chmod a+rw /dev/kvm
-          if [ "$DEVICE" = pixel_8 ]; then
-            sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends asterisk asterisk-modules
-            sudo systemctl stop asterisk || true
-            sudo chmod -R a+rwX /var/lib/asterisk
-          fi
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          yes | "$sdk/sdkmanager" emulator platform-tools "$IMAGE" >/dev/null
-          echo no | "$sdk/avdmanager" create avd -n test -k "$IMAGE" -d "$DEVICE"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 4096 -cores 3 > emulator.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 300 "$ANDROID_HOME/platform-tools/adb" shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          sleep 10
+        run: scripts/ci_run.sh android/device-test/start.sh "$KIND" "$IMAGE" "$DEVICE"
 
       - name: Screenshots and test calls
         env:
