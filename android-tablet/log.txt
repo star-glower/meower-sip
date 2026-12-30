@@ -1,28 +1,26 @@
-16:41:05 up 2 min,  0 users,  load average: 24.82, 12.41, 4.73
-     drawn after 16.6 s
+17:06:12 up 2 min,  0 users,  load average: 14.11, 7.95, 3.07
+     drawn after 14.0 s
 picture setup
-     drawn after 13.1 s
+     drawn after 6.5 s
 picture calls
-     drawn after 11.7 s
+     drawn after 6.4 s
 picture people
-     drawn after 10.6 s
+     drawn after 6.4 s
 picture voicemail
 picture voicemail-open
-     drawn after 7.9 s
+     drawn after 6.4 s
 picture settings
-     drawn after 15.6 s
+     drawn after 17.4 s
 picture incoming
-     drawn after 18.0 s
-     Android had asked whether to wait
+     drawn after 9.3 s
 picture screening
-     drawn after 12.5 s
+     drawn after 9.2 s
 picture call
 picture transfer
-     drawn after 10.6 s
+     drawn after 7.0 s
 picture calls-dark-de
-     drawn after 8.2 s
+     drawn after 5.7 s
 picture settings-dark-de
-     drawn after 11.6 s
-     Android had asked whether to wait
+     drawn after 8.0 s
 picture calls-turned
 ok   the demo does not crash
