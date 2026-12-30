@@ -1,26 +1,28 @@
-16:22:17 up 2 min,  0 users,  load average: 10.97, 7.10, 2.80
-     drawn after 12.6 s
+16:26:33 up 2 min,  0 users,  load average: 16.75, 9.73, 3.79
+     drawn after 14.7 s
 picture setup
-     drawn after 7.3 s
+     drawn after 9.1 s
 picture calls
-     drawn after 6.4 s
+     drawn after 11.2 s
 picture people
-     drawn after 7.8 s
+     drawn after 8.1 s
 picture voicemail
 picture voicemail-open
-     drawn after 5.9 s
+     drawn after 7.9 s
 picture settings
-     drawn after 10.9 s
+     drawn after 10.5 s
 picture incoming
-     drawn after 15.5 s
+     drawn after 13.4 s
 picture screening
-     drawn after 9.4 s
+     drawn after 11.5 s
 picture call
+FAIL button Transfer on screen: ['At a glance', 'Wed, Dec 30', 'Analog', '16:29', '16:29', 'Wednesday, Dec 30, 4:29 PM', 'Folder: Google, 4 or more items', 'Google', 'Calendar schedule', 'Calendar', 'Sign in to view your schedule', 'Sign in', 'Home', 'Google search', 'Google app', 'Voice search', 'Google Lens', 'Gmail', 'Chrome', 'YouTube', 'Photos', 'Messages', 'Meower SIP']
+picture problem-button-Transfer
 picture transfer
-     drawn after 7.1 s
+     drawn after 10.7 s
 picture calls-dark-de
-     drawn after 6.6 s
+     drawn after 8.7 s
 picture settings-dark-de
-     drawn after 7.3 s
+     drawn after 12.0 s
 picture calls-turned
 ok   the demo does not crash
