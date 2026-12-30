@@ -1,6 +1,6 @@
 # Live Voicemail
 
-While a caller is leaving a message, the iPhone rings and shows **Live voicemail**. Tap
+While a caller is leaving a message, the phone rings and shows **Live voicemail**. Tap
 **Listen** to hear them; they cannot hear you. Tap **Pick up** to take the call, or ignore it.
 The message is saved by Asterisk's ordinary voicemail. If you pick up, what was said until
 then stays in the mailbox.
@@ -8,15 +8,27 @@ then stays in the mailbox.
 **Know before you start**
 
 - This works with sound, not with a written transcript.
-- With Meower closed it needs [alerts](alerts.md); without them it works while the app is open.
+- On an iPhone with Meower closed it needs [alerts](alerts.md). Android needs nothing.
 - The extension needs voicemail switched on.
 - Listening to a message while it is left may need the caller to be told. Check the law where
   you are and say it in your greeting, for example: "You have reached my voicemail. I may be
   listening and pick up."
 
-## 1. Add the dialplan
+## On the Meower SIP page
 
-Needs `meower-wake.conf` (step 3 of [alerts.md](alerts.md); the Bark parts are optional).
+Switch on **Live Voicemail** in the extension's row, then **Apply Config**. The extension's No Answer
+and Not Reachable destinations now lead to it, and go back to what they were when it is switched off.
+**Busy** stays as it is, so that declining a call does not ring again.
+
+Then make the test calls below.
+
+## By hand
+
+Only for a server without [the Meower SIP page](freepbx-page.md).
+
+### 1. Add the dialplan
+
+Needs `meower-wake.conf` ("By hand" in [alerts.md](alerts.md); Bark itself is optional).
 
 ```sh
 mkdir -p /etc/asterisk/meower
@@ -30,7 +42,7 @@ chown -R asterisk:asterisk /etc/asterisk/meower
 fwconsole reload
 ```
 
-## 2. Send unanswered calls to it
+### 2. Send unanswered calls to it
 
 In FreePBX:
 
@@ -44,15 +56,15 @@ In FreePBX:
 To change the words of the alert while the app is closed:
 `asterisk -rx 'database put meower-live-text 110 "Spricht auf die Mailbox"'`
 
-## 3. Test
+## Test
 
 1. Call 110 and do not answer.
-2. When the greeting starts, the iPhone rings again, marked Live voicemail.
-3. Tap Listen, speak on the calling phone after the beep: you hear it on the iPhone.
+2. When the greeting starts, the phone rings again, marked Live voicemail.
+3. Tap Listen, speak on the calling phone after the beep: you hear it on your phone.
 4. Tap Pick up: both sides hear each other.
 5. Call again and ignore it: the message is in the mailbox (`*97`).
 
-## Remove
+## Remove (by hand)
 
 Set both Optional Destinations back to *Unset*, delete the Custom Destination, then:
 

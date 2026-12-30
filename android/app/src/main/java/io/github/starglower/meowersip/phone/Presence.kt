@@ -1,6 +1,7 @@
 package io.github.starglower.meowersip.phone
 
 import android.app.AlarmManager
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -73,7 +74,10 @@ class Presence(
 
     private fun startService() {
         // Android refuses this from the background unless the app is exempt. It works again on the next visit.
-        runCatching { ContextCompat.startForegroundService(context, Intent(context, PhoneService::class.java)) }
+        try {
+            ContextCompat.startForegroundService(context, Intent(context, PhoneService::class.java))
+        } catch (_: ForegroundServiceStartNotAllowedException) {
+        }
     }
 
     /** The first answer is the network that is there already. */

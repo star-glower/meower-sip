@@ -34,6 +34,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -223,7 +224,7 @@ private fun AppearanceRow() {
     val context = LocalContext.current
     // Android remembers the choice but does not tell, so it is noted here as well.
     val notes = remember { context.getSharedPreferences("look", Context.MODE_PRIVATE) }
-    var chosen by remember { mutableStateOf(notes.getInt("night", UiModeManager.MODE_NIGHT_AUTO)) }
+    var chosen by remember { mutableIntStateOf(notes.getInt("night", UiModeManager.MODE_NIGHT_AUTO)) }
     var isOpen by remember { mutableStateOf(false) }
     ListRow(t(R.string.settings_appearance), onClick = { isOpen = true }) {
         Value(t(appearances.first { it.first == chosen }.second))

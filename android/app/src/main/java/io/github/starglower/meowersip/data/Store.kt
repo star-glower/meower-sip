@@ -10,6 +10,7 @@ import io.github.starglower.meowersip.core.ContactBook
 import io.github.starglower.meowersip.core.DirectoryPayload
 import io.github.starglower.meowersip.core.SipAccount
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -170,7 +171,11 @@ class Store(private val context: Context) {
         runCatching { json.decodeFromString<T>(file(name).readFully().decodeToString()) }.getOrNull()
 
     private inline fun <reified T> write(name: String, value: T) {
-        runCatching { file(name).writeText(json.encodeToString(value)) }
+        try {
+            file(name).writeText(json.encodeToString(value))
+        } catch (_: IOException) {
+            // No space left: the app goes on with what it has in memory.
+        }
     }
 
     private companion object {

@@ -1,25 +1,32 @@
 ---
 name: meower-sip-setup
-description: Set up the server side of the Meower SIP iPhone app on a FreePBX system - the company directory, ringing while the app is closed, Live Voicemail, Ask Reason for Calling and the voicemail list. Use when someone asks to install, check, change or remove any of these on their FreePBX or Asterisk server.
+description: Set up the server side of the Meower SIP phone app (iPhone, iPad, Android) on a FreePBX system - the Meower SIP page that manages everything, the company directory, voicemail list, Live Voicemail, Ask Reason for Calling, and ringing while the iPhone app is closed. Use when someone asks to install, check, change, repair or remove any of these on their FreePBX or Asterisk server.
 ---
 
 # Meower SIP server setup
 
-[Meower SIP](https://github.com/star-glower/meower-sip) is an open-source iPhone phone app for
-FreePBX. The app works with a stock server. These five optional features need a few files on it.
+[Meower SIP](https://github.com/star-glower/meower-sip) is an open-source phone app for FreePBX.
+The app works with a stock server. Its optional features are managed on the **Meower SIP page**, a
+FreePBX module: every feature is a switch, and a QR code sets up a phone.
 
-| Feature | What the person gets | Guide | Needs |
+**On FreePBX 17 always use the page.** Start with [freepbx-page.md](references/freepbx-page.md). It
+installs the files, writes the settings and takes over anything that was set up by hand before.
+
+| Feature | What the person gets | On the page | Guide |
 |---|---|---|---|
-| Company directory | Typing `1` suggests `110 Anna` | [directory.md](references/directory.md) | — |
-| Ringing when closed | An alert rings the iPhone; tapping it takes the call | [alerts.md](references/alerts.md) | — |
-| Live Voicemail | Hear a message while it is being left, and pick up | [live-voicemail.md](references/live-voicemail.md) | the `meower-wake.conf` file |
-| Ask Reason for Calling | A button on ringing calls: hear why before talking | [screening.md](references/screening.md) | the `meower-wake.conf` file |
-| Voicemail list | See, play and delete messages in the app | [voicemail-list.md](references/voicemail-list.md) | — |
+| Company directory | Typing `1` suggests `110 Anna` | For everyone | [directory.md](references/directory.md) |
+| Ask Reason for Calling | A button on ringing calls: hear why before talking | For everyone; Outside lines | [screening.md](references/screening.md) |
+| Voicemail list | See, play and delete messages in the app | per extension | [voicemail-list.md](references/voicemail-list.md) |
+| Live Voicemail | Hear a message while it is being left, and pick up | per extension | [live-voicemail.md](references/live-voicemail.md) |
+| Rings when closed | iPhone only: an alert rings, tapping it takes the call | per extension, after Bark is set up | [alerts.md](references/alerts.md) |
 
-Read the guide for a feature completely before changing anything for it. When installing several,
-use the order of the table.
+Android phones ring by themselves while the app is closed; they need nothing on the server.
 
-The files the guides install are in the repository's `companion/` folder:
+The "By hand" part of each guide is for FreePBX 16 or a server where the page cannot be installed.
+**Never mix the two:** once the page is installed, do not edit `/etc/asterisk/meower/`, the
+`meower-…` files or their lines in `extensions_custom.conf` yourself. The page writes them again.
+
+## Get the files
 
 ```sh
 git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
@@ -27,44 +34,36 @@ git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
 
 ## Rules
 
-- **Ask first** for anything you cannot find out: which extension(s), which inbound route (only
-  for automatic Ask Reason for Calling; the button needs none), and the server name the iPhone uses.
+- **Ask first** for anything you cannot find out: which extension(s), and the server name phones use.
 - **Back up before the first change** (`fwconsole backup` if the Backup module is set up,
   otherwise copy `/etc/asterisk` and dump the `asterisk` database). Say where the backup is.
-- Change only the extensions and routes the person named.
-- Never edit files that FreePBX generates. Custom dialplan is included from
-  `/etc/asterisk/extensions_custom.conf`.
+- Change only what the person asked for. The switches on the page are theirs: tell them which to
+  press instead of writing to the database.
+- Never edit files that FreePBX generates.
 - Never expose the FreePBX web page to the internet. Ask before opening any firewall port.
-- Do not print SIP secrets, database passwords or private keys. The person does need their own
-  alert address and access keys; give those once, at the end.
-- Prefer the FreePBX web page's settings. If you have no access to it, tell the person the exact
-  clicks instead of editing the database, unless a guide gives a database fallback.
-- Apply with `fwconsole reload`, then check the log for errors.
-- Do not say something works until a real test call showed it. If you cannot place a call, ask
-  the person to make the test and describe what should happen.
+- Do not print SIP secrets, database passwords or private keys. A setup code contains the
+  extension's secret: do not read it out of the page or paste it anywhere.
+- After a change apply it with `fwconsole reload`, then check the log for errors.
+- Do not say something works until the page's Check or a real test call showed it. If you cannot
+  place a call, ask the person to make the test and describe what should happen.
 
 ## Before you start
 
 ```sh
-fwconsole -V                       # FreePBX 17 is what these guides were written for
+fwconsole -V        # 17 for the page
 asterisk -V
 asterisk -rx "pjsip show endpoints" | head -40
-for a in Originate ChanSpy Bridge Read Record SoftHangup VoiceMail; do
-  asterisk -rx "core show application $a" | head -1
-done
-for f in CURL URIENCODE PJSIP_DIAL_CONTACTS STRREPLACE STAT DB_EXISTS CHANNELS; do
-  asterisk -rx "core show function $f" | head -1
-done
+asterisk -rx "pjsip show transports"
+fwconsole ma list | grep -i meower          # is the page there already?
+grep -n meower /etc/asterisk/extensions_custom.conf   # set up by hand before?
 ```
 
-A "not registered" answer means a module is missing. Load or enable it before going on, and say so.
-
-The guides were tested with plain Asterisk 20 and written from FreePBX 17's source code. They
-have not yet run on every FreePBX installation: check each step, and report anything that differs.
+The features were tested on FreePBX 17 with Asterisk 20, on a test system. Report anything that
+behaves differently.
 
 ## At the end, report
 
-1. What to enter on the iPhone, if anything.
-2. Every file, setting and database entry you added or changed.
+1. What to press on the page and what to do on the phone.
+2. Everything you added or changed.
 3. What you tested and what you could not test.
-4. How to undo it (each guide has a "Remove" section).
+4. How to undo it.

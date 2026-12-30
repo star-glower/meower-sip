@@ -7,7 +7,18 @@ mailbox.
 Each mailbox has its **own** key. A key opens that one mailbox and nothing else. Never reuse the
 directory key, and never use the SIP password.
 
-## Install
+## On the Meower SIP page
+
+1. Switch on **Voicemail list** in the extension's row. It is greyed out while the extension has no
+   voicemail: Applications → Extensions → Voicemail.
+2. Press **Set up phone** in the same row and scan the code in the app. The code brings the key
+   along. Phones that are set up already scan it again.
+
+Switching it off and on again makes a new key for this extension.
+
+## By hand
+
+Only for a server without [the Meower SIP page](freepbx-page.md).
 
 Log in to the FreePBX server with SSH as root. Replace `110` with the extension.
 
@@ -26,7 +37,7 @@ The last line prints the mailbox and its key; the key is the part after the colo
 extension, add one more line the same way. The extension needs voicemail switched on
 (**Applications → Extensions → Voicemail**).
 
-## In the app
+### In the app
 
 **Voicemail** tab → **Show my messages here**:
 
@@ -52,7 +63,7 @@ on a desk phone, or `asterisk -rx "voicemail show users"`, shows the same count 
 - Messages list but delete fails: look for `meower-voicemail` in the Apache error log.
 - To change a key, replace its line and enter the new one in the app.
 
-## Remove
+## Remove (by hand)
 
 ```sh
 rm /var/www/html/meower/meower-voicemail.php /etc/asterisk/meower-voicemail.keys

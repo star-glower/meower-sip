@@ -1,4 +1,6 @@
-# Ringing when the app is closed
+# Ringing when the app is closed (iPhone)
+
+Android does not need this: with *Stay reachable* on in its settings, the app rings by itself.
 
 iPhone apps may not stay connected in the background, and Apple's call notifications need a paid
 developer account. This free route uses [Bark](https://github.com/Finb/Bark), an open-source
@@ -73,7 +75,21 @@ the port can register a device of their own, so do not open it wider than you ne
 3. Copy the test address Bark shows. It looks like `https://pbx.example.org:8090/AbCdEf123`.
    Your **alert address** is that, without anything after the key.
 
-## 3. Add the dialplan
+## 3. On the Meower SIP page
+
+1. Switch on **Rings when closed** in the extension's row.
+2. Paste the alert address. Choose whether it may ring on silent, and change the texts if you like.
+3. **Send a test**: the iPhone should ring.
+4. **Switch on**, then **Apply Config**.
+
+Set the extension's **Ring Time** (Applications → Extensions → Advanced) to 45 seconds, so there is
+time to tap the alert.
+
+## By hand
+
+Only for a server without [the Meower SIP page](freepbx-page.md). In place of step 3:
+
+### Add the dialplan
 
 ```sh
 mkdir -p /etc/asterisk/meower
@@ -93,7 +109,7 @@ asterisk -rx 'database put meower-push-text 110 "Zum Annehmen tippen"'
 asterisk -rx 'database put meower-push-missed 110 "Verpasster Anruf"'
 ```
 
-## 4. Send the extension through it
+### Send the extension through it
 
 In FreePBX: **Applications → Extensions → 110 → Advanced**
 
@@ -113,7 +129,7 @@ mysql asterisk -e "UPDATE devices SET dial='Local/110@meower-wake' WHERE id='110
 fwconsole reload
 ```
 
-## 5. Test
+## Test
 
 1. Close Meower on the iPhone (swipe it away).
 2. Call 110 from another phone. The iPhone should ring with a Bark alert.
@@ -124,6 +140,8 @@ Nothing happens? `asterisk -rx "database show meower-push"`, then watch
 `tail -f /var/log/asterisk/full` during a call and look for `meower-wake`.
 
 ## Remove
+
+On the page, switch **Rings when closed** off, then `systemctl disable --now bark-server`. By hand:
 
 Set **Dial** back to `PJSIP/110`, clear Hint Override, then:
 

@@ -6,7 +6,18 @@ so typing `1` suggests `110 Anna`.
 It is read-only. It returns extension numbers and display names, nothing else, and only
 to someone who has the access key.
 
-## Install (about two minutes)
+## On the Meower SIP page
+
+1. Under **For everyone**, switch on **Company directory**.
+2. Press **Set up phone** next to the extension and scan the code in the app. The code brings the
+   access key along. Phones that are set up already scan it again.
+3. **Check now** says whether phones can read the directory.
+
+Switching it off and on again makes a new key; every phone then scans its code once more.
+
+## By hand
+
+Only for a server without [the Meower SIP page](freepbx-page.md).
 
 Log in to the FreePBX server with SSH as root, then run:
 
@@ -22,7 +33,7 @@ cat /etc/asterisk/meower-directory.key
 
 The last line prints your access key.
 
-## In the app
+### In the app
 
 Settings → Add the phone directory:
 
@@ -41,7 +52,7 @@ Pull down on **People** to sync again. The app also syncs by itself when you ope
 - "The server refused the access key": the key differs. "The answer was not a directory":
   check that the key file exists and belongs to the user Apache runs as (normally `asterisk`).
 
-## Remove
+## Remove (by hand)
 
 ```sh
 rm -r /var/www/html/meower /etc/asterisk/meower-directory.key
