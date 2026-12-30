@@ -7,11 +7,14 @@ final class AppModel {
     let store = Store()
     let diagnostics = Diagnostics()
     let phone: PhoneController
+    let voicemail: VoicemailBox
     /// True while the first-run screens are showing.
     var isOnboarding = false
 
     init() {
         phone = PhoneController(store: store, diagnostics: diagnostics)
+        voicemail = VoicemailBox(store: store, diagnostics: diagnostics)
+        phone.onCallStarted = { [voicemail] in voicemail.player.stop() }
         isOnboarding = !store.isSetUp
     }
 

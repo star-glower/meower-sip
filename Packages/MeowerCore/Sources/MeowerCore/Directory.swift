@@ -5,7 +5,7 @@ public enum DirectoryAddress {
 
     /// "pbx.example.org" becomes "https://pbx.example.org/meower/meower-directory.php".
     /// A full address is used as written. Returns nil for anything else.
-    public static func url(from input: String) -> URL? {
+    public static func url(from input: String, defaultPath: String = defaultPath) -> URL? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !text.contains(" ") else { return nil }
         if !text.contains("://") { text = "https://" + text }

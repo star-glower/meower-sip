@@ -1,12 +1,12 @@
 ---
 name: meower-sip-setup
-description: Set up the server side of the Meower SIP iPhone app on a FreePBX system - the company directory, ringing while the app is closed, Live Voicemail and Ask Reason for Calling. Use when someone asks to install, check, change or remove any of these on their FreePBX or Asterisk server.
+description: Set up the server side of the Meower SIP iPhone app on a FreePBX system - the company directory, ringing while the app is closed, Live Voicemail, Ask Reason for Calling and the voicemail list. Use when someone asks to install, check, change or remove any of these on their FreePBX or Asterisk server.
 ---
 
 # Meower SIP server setup
 
 [Meower SIP](https://github.com/star-glower/meower-sip) is an open-source iPhone phone app for
-FreePBX. The app works with a stock server. These four optional features need a few files on it.
+FreePBX. The app works with a stock server. These five optional features need a few files on it.
 
 | Feature | What the person gets | Guide | Needs |
 |---|---|---|---|
@@ -14,6 +14,7 @@ FreePBX. The app works with a stock server. These four optional features need a 
 | Ringing when closed | An alert rings the iPhone; tapping it takes the call | [alerts.md](references/alerts.md) | — |
 | Live Voicemail | Hear a message while it is being left, and pick up | [live-voicemail.md](references/live-voicemail.md) | the `meower-wake.conf` file |
 | Ask Reason for Calling | Hear why someone is calling before talking to them | [screening.md](references/screening.md) | the `meower-wake.conf` file |
+| Voicemail list | See, play and delete messages in the app | [voicemail-list.md](references/voicemail-list.md) | — |
 
 Read the guide for a feature completely before changing anything for it. When installing several,
 use the order of the table.
@@ -23,6 +24,8 @@ The files the guides install are in the repository's `companion/` folder:
 ```sh
 git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
 ```
+
+The voicemail list is still a preview: add `--branch claude/next-preview` to get its file.
 
 ## Rules
 
@@ -35,7 +38,7 @@ git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
   `/etc/asterisk/extensions_custom.conf`.
 - Never expose the FreePBX web page to the internet. Ask before opening any firewall port.
 - Do not print SIP secrets, database passwords or private keys. The person does need their own
-  alert address and directory key; give those once, at the end.
+  alert address and access keys; give those once, at the end.
 - Prefer the FreePBX web page's settings. If you have no access to it, tell the person the exact
   clicks instead of editing the database, unless a guide gives a database fallback.
 - Apply with `fwconsole reload`, then check the log for errors.

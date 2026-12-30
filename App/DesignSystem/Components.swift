@@ -210,6 +210,16 @@ extension AppLanguage {
         case .response: lang("directory.error.response")
         }
     }
+
+    /// The same trouble, worded for the message list.
+    func voicemailText(for failure: DirectorySync.Failure) -> String {
+        let lang = self
+        return switch failure {
+        case .notFound: lang("voicemail.error.notFound")
+        case .response: lang("voicemail.error.response")
+        case .address, .token, .certificate, .unreachable: lang.text(for: failure)
+        }
+    }
 }
 
 private struct PhoneAlerts: ViewModifier {

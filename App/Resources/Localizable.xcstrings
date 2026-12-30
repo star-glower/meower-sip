@@ -6090,6 +6090,566 @@
           }
         }
       }
+    },
+    "voicemail.unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown caller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Anrufer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестный абонент"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelant necunoscut"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelant necunoscut"
+          }
+        }
+      }
+    },
+    "voicemail.isNew" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nou"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nou"
+          }
+        }
+      }
+    },
+    "voicemail.play" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abspielen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушать"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redă"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redă"
+          }
+        }
+      }
+    },
+    "voicemail.pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauză"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauză"
+          }
+        }
+      }
+    },
+    "voicemail.callBack" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call back"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückrufen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезвонить"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sună înapoi"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sună înapoi"
+          }
+        }
+      }
+    },
+    "voicemail.delete.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this message?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nachricht löschen?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить это сообщение?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ștergi acest mesaj?"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ștergi acest mesaj?"
+          }
+        }
+      }
+    },
+    "voicemail.delete.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is removed from your phone system too."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie wird auch in der Telefonanlage gelöscht."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оно будет удалено и на телефонной станции."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va fi șters și din centrala telefonică."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va fi șters și din centrala telefonică."
+          }
+        }
+      }
+    },
+    "voicemail.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No messages"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Nachrichten"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет сообщений"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niciun mesaj"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niciun mesaj"
+          }
+        }
+      }
+    },
+    "voicemail.position" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position in the message"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position in der Nachricht"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позиция в сообщении"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziția în mesaj"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziția în mesaj"
+          }
+        }
+      }
+    },
+    "voicemail.setup.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message list"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichtenliste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список сообщений"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista mesajelor"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista mesajelor"
+          }
+        }
+      }
+    },
+    "voicemail.setup.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my messages here"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten hier anzeigen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать сообщения здесь"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arată mesajele aici"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arată mesajele aici"
+          }
+        }
+      }
+    },
+    "voicemail.setup.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See who called and listen without ringing your mailbox. Your server needs a small script and your own access key; the guide explains how."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh, wer angerufen hat, und höre Nachrichten ab, ohne die Mailbox anzurufen. Dein Server braucht dafür ein kleines Skript und deinen eigenen Zugangsschlüssel; die Anleitung erklärt es."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрите, кто звонил, и слушайте сообщения без звонка в голосовую почту. На сервере нужен небольшой скрипт и ваш личный ключ доступа; подробности в инструкции."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezi cine a sunat și ascultă fără să apelezi mesageria. Serverul are nevoie de un mic script și de cheia ta de acces; ghidul explică pașii."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezi cine a sunat și ascultă fără să apelezi mesageria. Serverul are nevoie de un mic script și de cheia ta de acces; ghidul explică pașii."
+          }
+        }
+      }
+    },
+    "voicemail.setup.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectează"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectează"
+          }
+        }
+      }
+    },
+    "voicemail.setup.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove message list"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichtenliste entfernen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать список сообщений"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimină lista mesajelor"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimină lista mesajelor"
+          }
+        }
+      }
+    },
+    "voicemail.error.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no voicemail script at this address."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dieser Adresse gibt es kein Voicemail-Skript."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По этому адресу нет скрипта голосовой почты."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La această adresă nu există scriptul de mesagerie."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La această adresă nu există scriptul de mesagerie."
+          }
+        }
+      }
+    },
+    "voicemail.error.response" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your server could not provide the messages."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server konnte die Nachrichten nicht liefern."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не смог передать сообщения."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverul nu a putut furniza mesajele."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverul nu a putut furniza mesajele."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

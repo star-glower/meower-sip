@@ -77,6 +77,11 @@ final class CallAudio {
             let fade = min(1, Double(min(index, rate - index)) / 80)
             return Int16(sin(2 * .pi * 425 * Double(index) / Double(rate)) * 5000 * fade)
         }
+        return wav(samples, rate: rate)
+    }()
+
+    /// Mono 16-bit samples with the header a player needs.
+    static func wav(_ samples: [Int16], rate: Int) -> Data {
         var data = Data()
         func text(_ value: String) { data.append(contentsOf: value.utf8) }
         func number<T: FixedWidthInteger>(_ value: T) {
@@ -89,5 +94,5 @@ final class CallAudio {
         text("data"); number(size)
         samples.forEach { number($0) }
         return data
-    }()
+    }
 }

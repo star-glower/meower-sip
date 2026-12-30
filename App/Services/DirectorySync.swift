@@ -7,11 +7,8 @@ enum DirectorySync {
         case address, token, notFound, certificate, unreachable, response
     }
 
-    static func fetch(address: String, token: String) async throws(Failure) -> [DirectoryPayload.User] {
-        guard let url = DirectoryAddress.url(from: address) else { throw .address }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        request.setValue(token, forHTTPHeaderField: "X-Meower-Token")
-
+    /// Sends a request to one of the Meower scripts and explains what went wrong.
+    static func send(_ request: URLRequest) async throws(Failure) -> Data {
         let data: Data
         let response: URLResponse
         do {
@@ -34,6 +31,15 @@ enum DirectorySync {
         case 404: throw .notFound
         default: throw .response
         }
+        return data
+    }
+
+    static func fetch(address: String, token: String) async throws(Failure) -> [DirectoryPayload.User] {
+        guard let url = DirectoryAddress.url(from: address) else { throw .address }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.setValue(token, forHTTPHeaderField: "X-Meower-Token")
+
+        let data = try await send(request)
         guard data.count < 2_000_000,
               let payload = try? JSONDecoder().decode(DirectoryPayload.self, from: data),
               payload.version == 1

@@ -13,6 +13,7 @@ struct MeowerApp: App {
                 .environment(model)
                 .environment(model.store)
                 .environment(model.phone)
+                .environment(model.voicemail)
                 .environment(model.diagnostics)
                 .environment(\.appLanguage, language)
                 .environment(\.locale, language.locale)

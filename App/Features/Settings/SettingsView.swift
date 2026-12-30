@@ -42,6 +42,9 @@ struct SettingsView: View {
                             Label(guide.title, systemImage: guide.icon)
                         }
                     }
+                    Link(destination: VoicemailFormView.guide) {
+                        Label(lang("voicemail.setup.title"), systemImage: "recordingtape")
+                    }
                 } header: {
                     Text(lang("settings.server"))
                 } footer: {

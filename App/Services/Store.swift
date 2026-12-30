@@ -11,6 +11,7 @@ final class Store {
     private(set) var history: [CallRecord] = []
     private(set) var directoryAddress = ""
     private(set) var lastSync: Date?
+    private(set) var voicemailAddress = ""
 
     var showsCallsInPhoneApp: Bool {
         didSet { defaults.set(showsCallsInPhoneApp, forKey: "showsCallsInPhoneApp") }
@@ -22,6 +23,7 @@ final class Store {
 
     var password: String? { Keychain.get("sip-password") }
     var directoryToken: String? { Keychain.get("directory-token") }
+    var voicemailToken: String? { Keychain.get("voicemail-token") }
     var isSetUp: Bool { isDemo || account != nil }
 
     init() {
@@ -33,6 +35,7 @@ final class Store {
         account = defaults.data(forKey: "account").flatMap { try? JSONDecoder().decode(SIPAccount.self, from: $0) }
         directoryAddress = defaults.string(forKey: "directoryAddress") ?? ""
         lastSync = defaults.object(forKey: "lastSync") as? Date
+        voicemailAddress = defaults.string(forKey: "voicemailAddress") ?? ""
         contacts = read("contacts.json") ?? []
         history = read("history.json") ?? []
     }
@@ -48,7 +51,9 @@ final class Store {
     func removeAccount() {
         Keychain.remove("sip-password")
         Keychain.remove("directory-token")
-        for key in ["account", "directoryAddress", "lastSync"] { defaults.removeObject(forKey: key) }
+        Keychain.remove("voicemail-token")
+        for key in ["account", "directoryAddress", "lastSync", "voicemailAddress"] { defaults.removeObject(forKey: key) }
+        voicemailAddress = ""
         account = nil
         directoryAddress = ""
         lastSync = nil
@@ -79,6 +84,20 @@ final class Store {
         lastSync = .now
         defaults.set(lastSync, forKey: "lastSync")
         persistContacts()
+    }
+
+    // MARK: Voicemail list
+
+    func saveVoicemail(address: String, token: String) {
+        voicemailAddress = address
+        defaults.set(address, forKey: "voicemailAddress")
+        Keychain.set(token, for: "voicemail-token")
+    }
+
+    func removeVoicemail() {
+        Keychain.remove("voicemail-token")
+        defaults.removeObject(forKey: "voicemailAddress")
+        voicemailAddress = ""
     }
 
     // MARK: Contacts and history

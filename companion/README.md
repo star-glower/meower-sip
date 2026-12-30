@@ -7,6 +7,7 @@ What goes on the FreePBX server. Setup guides and copy-paste prompts are in the
 | File | Feature |
 |---|---|
 | `meower-directory.php` | Company directory |
+| `meower-voicemail.php` | Voicemail list |
 | `wake/meower-wake.conf` | Ringing when the app is closed |
 | `live-voicemail/meower-live.conf` | Live Voicemail |
 | `screening/meower-screen.conf` | Ask Reason for Calling |

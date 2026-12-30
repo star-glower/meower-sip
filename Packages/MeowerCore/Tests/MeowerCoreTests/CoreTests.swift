@@ -170,3 +170,37 @@ private func record(_ number: String, at seconds: TimeInterval, name: String? = 
     let many = (200..<300).map { Contact(name: "", number: String($0)) }
     #expect(LineWatch.numbers(contacts: many, history: [], ownNumber: "100").count == LineWatch.limit)
 }
+
+/// A 16-bit mono WAV file holding these samples.
+private func wav(_ samples: [Int16]) -> Data {
+    var data = Data()
+    func text(_ value: String) { data.append(contentsOf: value.utf8) }
+    func number(_ value: Int, _ length: Int) {
+        for byte in 0..<length { data.append(UInt8(truncatingIfNeeded: value >> (8 * byte))) }
+    }
+    text("RIFF"); number(36 + samples.count * 2, 4); text("WAVE")
+    text("fmt "); number(16, 4); number(1, 2); number(1, 2); number(8000, 4); number(16000, 4); number(2, 2); number(16, 2)
+    text("data"); number(samples.count * 2, 4)
+    samples.forEach { number(Int($0), 2) }
+    return data
+}
+
+@Test func waveformShowsHowLoudEachPartIs() {
+    let peaks = Waveform.peaks(wav: wav([0, 0, -8000, 100, 4000, 0]), count: 3)
+    #expect(peaks == [0, 1, 0.5])
+    #expect(Waveform.peaks(wav: wav([10, 10]), count: 2) == [0.005, 0.005])
+    #expect(Waveform.peaks(wav: Data("not a recording".utf8), count: 3).isEmpty)
+    #expect(Waveform.peaks(wav: wav([]), count: 3).isEmpty)
+    #expect(Waveform.peaks(wav: wav([1, 2, 3]).prefix(30), count: 3).isEmpty)
+}
+
+@Test func voicemailListAndAddress() throws {
+    let json = Data(#"{"version":1,"messages":[{"id":"1-2","folder":"INBOX","from":"111","name":"","date":5,"seconds":7}]}"#.utf8)
+    let message = try #require(try JSONDecoder().decode(VoicemailPayload.self, from: json).messages.first)
+    #expect(message.isNew && message.seconds == 7)
+
+    let expected = "https://pbx.example.org/meower/meower-voicemail.php"
+    #expect(VoicemailAddress.url(from: "pbx.example.org")?.absoluteString == expected)
+    #expect(VoicemailAddress.url(from: "https://pbx.example.org/meower/meower-directory.php")?.absoluteString == expected)
+    #expect(VoicemailAddress.url(from: "ftp://pbx.example.org") == nil)
+}

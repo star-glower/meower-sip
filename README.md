@@ -13,6 +13,7 @@ An open-source iPhone phone app for **FreePBX**, with Apple's Liquid Glass desig
 - Keypad that suggests extensions as you type
 - See who is free, busy or ringing before you call
 - Recents, favourites, contacts, voicemail count
+- [Voicemail list](#voicemail-list): see who left a message, play it, delete it
 - [Company directory](#company-directory) from your server
 - [Rings when the app is closed](#ringing-when-the-app-is-closed), for free, without a paid Apple account
 - [Live Voicemail](#live-voicemail): hear a message while it is left, and pick up
@@ -57,8 +58,8 @@ My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org
 For Ask Reason for Calling, use the inbound route ⟨number or name⟩ (or skip that feature).
 
 Get the instructions with:
-git clone https://github.com/star-glower/meower-sip
-Read skills/meower-sip-setup/SKILL.md, then all four guides in references/: directory, alerts, live-voicemail and screening, in that order, and follow them exactly.
+git clone --branch claude/next-preview https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then all five guides in references/: directory, alerts, live-voicemail, screening and voicemail-list, in that order, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
 FreePBX web page to the internet, and ask me before opening any firewall port. Test what
@@ -142,6 +143,27 @@ My extension is ⟨110⟩. Use it on the inbound route ⟨number or name⟩.
 Get the instructions with:
 git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then references/screening.md, and follow them exactly.
+
+Back up before changing anything. Only change what I named above. Do not expose the
+FreePBX web page to the internet, and ask me before opening any firewall port. Test what
+you can, and at the end tell me what to do on my iPhone, everything you changed, what
+is still untested, and how to undo it.
+```
+
+### Voicemail list
+
+See who left a message, play it and delete it, right in the Voicemail tab. Each extension has its
+own key.
+[Steps by hand](skills/meower-sip-setup/references/voicemail-list.md)
+
+```text
+You can run commands on my FreePBX server (over SSH). Set up Meower SIP's voicemail list.
+
+My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org⟩.
+
+Get the instructions with:
+git clone --branch claude/next-preview https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then references/voicemail-list.md, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
 FreePBX web page to the internet, and ask me before opening any firewall port. Test what

@@ -64,7 +64,11 @@ final class PhoneController {
     }
 
     private(set) var status: Status = .off
-    private(set) var call: ActiveCall?
+    private(set) var call: ActiveCall? {
+        didSet { if oldValue == nil, call != nil { onCallStarted?() } }
+    }
+    /// Lets other sound, such as a voicemail being played, get out of the way.
+    @ObservationIgnored var onCallStarted: (@MainActor () -> Void)?
     private(set) var voicemailCount = 0
     /// What other extensions are doing. Missing means the server has not said.
     private(set) var lines: [String: LineState] = [:]
