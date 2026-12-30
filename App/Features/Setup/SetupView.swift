@@ -73,9 +73,10 @@ struct SetupView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: 440)
+        // On an iPad the buttons stay near the logo instead of sinking to the far end.
+        .frame(maxWidth: 440, maxHeight: 760)
         .padding(24)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .toolbar {
             Menu {
                 Picker(lang("settings.language"), selection: $language) {

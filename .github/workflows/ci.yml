@@ -155,7 +155,7 @@ jobs:
           unset KEYSTORE
           scripts/ci_run.sh android/gradlew -p android --no-daemon --console=plain --continue \
             -PmeowerVersion="$version" -PmeowerBuild="$GITHUB_RUN_NUMBER" \
-            testReleaseUnitTest lintRelease assembleRelease
+            testDebugUnitTest lintRelease assembleRelease
 
       - name: Inspect and checksum
         run: |
@@ -173,6 +173,57 @@ jobs:
           name: MeowerSIP-apk
           path: build/apk
           if-no-files-found: error
+
+  # The demo's screens on both sizes, and real calls against a throwaway Asterisk.
+  android-device:
+    name: Try on Android (${{ matrix.kind }})
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # for the "screenshots" branch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest version the app runs on, and a newer one.
+          - { kind: phone, image: "system-images;android-34;google_apis;x86_64", device: pixel_8 }
+          - { kind: tablet, image: "system-images;android-36;google_apis;x86_64", device: pixel_tablet }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: MeowerSIP-apk
+          path: build/apk
+
+      - name: Start the device
+        env:
+          IMAGE: ${{ matrix.image }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          sudo chmod a+rw /dev/kvm
+          if [ "$DEVICE" = pixel_8 ]; then
+            sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends asterisk asterisk-modules
+            sudo systemctl stop asterisk || true
+            sudo chmod -R a+rwX /var/lib/asterisk
+          fi
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$sdk/sdkmanager" emulator platform-tools "$IMAGE" >/dev/null
+          echo no | "$sdk/avdmanager" create avd -n test -k "$IMAGE" -d "$DEVICE"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 -cores 3 > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 10
+
+      - name: Screenshots and test calls
+        env:
+          KIND: ${{ matrix.kind }}
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" scripts/ci_run.sh python3 android/device-test/run.py "$KIND" build/apk/MeowerSIP.apk build/shots
+
+      - name: Publish on the "screenshots" branch
+        if: always() && github.event_name != 'pull_request' && github.ref_type == 'branch'
+        run: scripts/publish_screenshots.sh "android-${{ matrix.kind }}" build/shots
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

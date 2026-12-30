@@ -269,7 +269,24 @@ private struct PhoneAlerts: ViewModifier {
     }
 }
 
+/// On an iPad the bar at the top already names the tab, and a large title would not line up with
+/// the narrower content.
+private struct TabTitle: ViewModifier {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    let title: String
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
+    }
+}
+
 extension View {
+    func tabTitle(_ title: String) -> some View {
+        modifier(TabTitle(title: title))
+    }
+
     func readableWidth() -> some View {
         modifier(ReadableWidth())
     }

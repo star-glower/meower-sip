@@ -23,7 +23,7 @@ struct VoicemailView: View {
             Group {
                 if box.isSetUp { list } else { count }
             }
-            .navigationTitle(lang("tab.voicemail"))
+            .tabTitle(lang("tab.voicemail"))
             .toolbar {
                 if box.isSetUp {
                     if !store.isDemo {
@@ -78,7 +78,6 @@ struct VoicemailView: View {
                 }
             }
         }
-        .listStyle(.plain)
         .readableWidth()
         .overlay {
             if box.messages.isEmpty, box.failure == nil {

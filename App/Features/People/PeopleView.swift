@@ -57,7 +57,7 @@ struct PeopleView: View {
                     list
                 }
             }
-            .navigationTitle(lang("tab.people"))
+            .tabTitle(lang("tab.people"))
             .toolbar {
                 Button(lang("people.add"), systemImage: "plus") { editing = Contact(name: "", number: "") }
             }

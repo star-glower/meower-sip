@@ -1,8 +1,8 @@
 package io.github.starglower.meowersip.data
 
 import android.content.Context
+import android.util.AtomicFile
 import androidx.core.content.edit
-import androidx.core.util.AtomicFile
 import androidx.core.util.writeText
 import io.github.starglower.meowersip.core.CallRecord
 import io.github.starglower.meowersip.core.Contact

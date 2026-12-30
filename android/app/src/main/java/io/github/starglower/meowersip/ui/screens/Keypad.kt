@@ -165,11 +165,13 @@ private fun DialerContent(app: MeowerApp, hasPaste: Boolean) = BoxWithConstraint
     val store by app.store.state.collectAsStateWithLifecycle()
     val lines by app.phone.lines.collectAsStateWithLifecycle()
     val number = nav.number
-    val suggestions = remember(number, store.contacts, store.history) {
-        Suggestion.matching(number, store.contacts, store.history, if (maxHeight > 620.dp) 4 else 3)
+    val rows = if (maxHeight > 620.dp) 4 else 3
+    val suggestions = remember(number, store.contacts, store.history, rows) {
+        Suggestion.matching(number, store.contacts, store.history, rows)
     }
     // Keys shrink on short screens rather than being cut off.
     val keySize = ((maxHeight - 250.dp) / 5.6f).coerceIn(56.dp, 82.dp)
+    val above = (maxHeight - keySize * 5.6f - 74.dp).coerceAtLeast(132.dp)
     fun call(target: String) = withMicrophone {
         app.phone.place(target)
         nav.number = ""
@@ -181,7 +183,7 @@ private fun DialerContent(app: MeowerApp, hasPaste: Boolean) = BoxWithConstraint
     ) {
         // Always takes the same height, so the keys never jump while typing.
         Column(
-            Modifier.widthIn(max = 360.dp).fillMaxWidth().height((maxHeight - keySize * 5.6f - 74.dp).coerceAtLeast(132.dp)),
+            Modifier.widthIn(max = 360.dp).fillMaxWidth().height(above),
             verticalArrangement = Arrangement.Bottom,
         ) {
             suggestions.forEach { SuggestionRow(it, number, lines[it.number], { nav.number = it.number }) { call(it.number) } }

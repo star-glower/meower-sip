@@ -72,7 +72,7 @@ struct SettingsView: View {
                 }
             }
             .readableWidth()
-            .navigationTitle(lang("tab.settings"))
+            .tabTitle(lang("tab.settings"))
             .sheet(isPresented: $showScanner) { ScanView() }
             .sheet(isPresented: $showAccount) {
                 NavigationStack {
