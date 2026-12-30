@@ -126,7 +126,7 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: engine/build/jniLibs
-          key: engine-android-${{ hashFiles('engine/build.sh', 'engine/versions.lock', 'engine/bridge/**', 'engine/include/**', 'engine/android/**') }}
+          key: engine-android-${{ hashFiles('engine/build.sh', 'engine/versions.lock', 'engine/bridge/**', 'engine/include/**', 'engine/jni/**') }}
 
       - name: Build the SIP engine
         if: steps.engine.outputs.cache-hit != 'true'
@@ -222,9 +222,146 @@ jobs:
         if: always() && github.event_name != 'pull_request' && github.ref_type == 'branch'
         run: scripts/publish_screenshots.sh "android-${{ matrix.kind }}" build/shots
 
+  # Built on Ubuntu, because the engine's own build does not run on Windows.
+  engine-windows:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore built engine library
+        id: engine
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: engine/build/desktop
+          key: engine-windows-${{ hashFiles('engine/build.sh', 'engine/versions.lock', 'engine/bridge/**', 'engine/include/**', 'engine/jni/**') }}
+
+      - name: Build the SIP engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+          JAVA_HOME=$JAVA_HOME_21_X64 scripts/ci_run.sh engine/build.sh windows
+
+      - name: Keep built engine library
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: engine/build/desktop
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engine-windows
+          path: engine/build/desktop/windows/meowersip.dll
+          retention-days: 1
+          if-no-files-found: error
+
+  desktop:
+    name: desktop (${{ matrix.kind }})
+    needs: [checks, engine-windows]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: write # for the "screenshots" branch
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: windows, runner: windows-2025, task: packageExe, file: MeowerSIP-windows.exe }
+          # The oldest Ubuntu there is, so that the app also runs on older systems.
+          - { kind: linux, runner: ubuntu-22.04, task: packageDeb, file: MeowerSIP-linux.deb }
+          - { kind: macos, runner: macos-26, task: packageDmg, file: MeowerSIP-mac.dmg }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Choose Java
+        run: |
+          home=${JAVA_HOME_21_X64:-}
+          if [ "$RUNNER_ARCH" = ARM64 ]; then home=$JAVA_HOME_21_arm64; fi
+          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+
+      - name: Install tools
+        if: matrix.kind == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpulse-dev fakeroot xvfb
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: matrix.kind == 'windows'
+        with:
+          name: engine-windows
+          path: engine/build/desktop/windows
+
+      - name: Restore built engine library
+        if: matrix.kind != 'windows'
+        id: engine
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: engine/build/desktop
+          key: engine-${{ matrix.runner }}-${{ hashFiles('engine/build.sh', 'engine/versions.lock', 'engine/bridge/**', 'engine/include/**', 'engine/jni/**') }}
+
+      - name: Build the SIP engine
+        if: matrix.kind != 'windows' && steps.engine.outputs.cache-hit != 'true'
+        run: scripts/ci_run.sh engine/build.sh desktop
+
+      - name: Keep built engine library
+        if: matrix.kind != 'windows' && steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: engine/build/desktop
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+
+      - name: Keep downloaded libraries
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-desktop-${{ matrix.kind }}-${{ hashFiles('android/gradle/libs.versions.toml', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Build and test the app
+        env:
+          TASK: ${{ matrix.task }}
+          FILE: ${{ matrix.file }}
+        run: |
+          version="2.0.$GITHUB_RUN_NUMBER"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; fi
+          scripts/ci_run.sh android/gradlew -p desktop --no-daemon --console=plain \
+            -PmeowerVersion="$version" -PmeowerBuild="$GITHUB_RUN_NUMBER" test createDistributable "$TASK"
+          mkdir -p build/desktop
+          cp desktop/build/compose/binaries/main/"${FILE##*.}"/*."${FILE##*.}" "build/desktop/$FILE"
+          cd build/desktop
+          if [ "$RUNNER_OS" = macOS ]; then shasum -a 256 "$FILE"; else sha256sum "$FILE"; fi | tr -d '*' > "$FILE.sha256"
+          ls -l; cat "$FILE.sha256"
+
+      - name: Look inside the Mac app
+        if: matrix.kind == 'macos'
+        run: |
+          app="desktop/build/compose/binaries/main/app/Meower SIP.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          plutil -p "$app/Contents/Info.plist"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MeowerSIP-${{ matrix.kind }}
+          path: build/desktop
+          if-no-files-found: error
+
+      - name: Start it and take pictures
+        run: |
+          run=()
+          if [ "$RUNNER_OS" = Linux ]; then run=(xvfb-run -a -s "-screen 0 1400x1000x24"); fi
+          scripts/ci_run.sh "${run[@]}" desktop/smoke.sh build/shots
+
+      - name: Publish on the "screenshots" branch
+        if: always() && github.event_name != 'pull_request' && github.ref_type == 'branch'
+        run: scripts/publish_screenshots.sh "desktop-${{ matrix.kind }}" build/shots
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [checks, ipa, android]
+    needs: [checks, ipa, android, desktop]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -232,6 +369,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: files
+          pattern: MeowerSIP-*
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -242,5 +380,5 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" files/* \
               --repo "$GITHUB_REPOSITORY" --title "Meower SIP ${GITHUB_REF_NAME#v}" \
-              --notes "iPhone and iPad: MeowerSIP-unsigned.ipa, to be signed with AltStore or Sideloadly. Android 14 and later: MeowerSIP.apk. FreePBX page: meowersip.tgz."
+              --notes "iPhone and iPad: MeowerSIP-unsigned.ipa, to be signed with AltStore or Sideloadly. Android 14 and later: MeowerSIP.apk. Windows 10 and later: MeowerSIP-windows.exe. Mac with Apple chip: MeowerSIP-mac.dmg. Debian and Ubuntu: MeowerSIP-linux.deb. FreePBX page: meowersip.tgz."
           fi

@@ -27,7 +27,7 @@ abstract class ShareResources @Inject constructor(private val exec: ExecOperatio
 
 val shareResources = tasks.register<ShareResources>("shareResources") {
     shared = rootProject.file("../App/Resources")
-    overrides = file("strings.json")
+    overrides = rootProject.file("../shared/strings.json")
     script = rootProject.file("../scripts/android_resources.py")
 }
 
@@ -78,6 +78,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // Everything that the desktop app does the same way.
+    sourceSets["main"].kotlin.directories.add("../../shared/src")
+    sourceSets["test"].kotlin.directories.add("../../shared/test")
 
     // Built by engine/build.sh android.
     sourceSets["main"].jniLibs.directories.add("../../engine/build/jniLibs")

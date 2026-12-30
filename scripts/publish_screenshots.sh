@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Replaces one folder on the "screenshots" branch, which holds nothing but pictures.
-#   scripts/publish_screenshots.sh <ios|android-phone|android-tablet> <folder with .png files>
+#   scripts/publish_screenshots.sh <ios|android-phone|android-tablet|desktop-…> <folder with .png files>
 set -euo pipefail
 
 name=$1 from=$(cd "$2" && pwd)

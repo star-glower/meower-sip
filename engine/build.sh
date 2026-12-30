@@ -7,6 +7,9 @@
 #                                 (MEOWER_ENGINE_SDKS=iphoneos builds for real iPhones only)
 #   engine/build.sh android       needs the Android NDK in ANDROID_NDK_HOME
 #                                 (MEOWER_ENGINE_ABIS="arm64-v8a" builds for real devices only)
+#   engine/build.sh desktop       the library for the desktop app on this machine; needs a JDK in JAVA_HOME
+#                                 and on Linux libpulse-dev
+#   engine/build.sh windows       the same for Windows, built on Linux with mingw-w64
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -16,6 +19,8 @@ source "$here/versions.lock"
 WORK=${MEOWER_ENGINE_WORK:-$here/build}
 IOS_MIN=26.0
 ANDROID_API=34
+MACOS_MIN=12.0
+MINGW=x86_64-w64-mingw32
 JOBS=$( (command -v nproc >/dev/null && nproc) || sysctl -n hw.ncpu )
 
 # audiounit is Apple's audio driver, so it is only added for iOS.
@@ -66,6 +71,16 @@ patch_sources() {
   local main="$WORK/src/re/src/main/main.c"
   sed -i.orig 's/mutex_alloc_tp(&re->mutex, mtx_recursive)/mutex_alloc_tp(\&re->mutex, mtx_plain | mtx_recursive)/' "$main"
   grep -q 'mtx_plain | mtx_recursive' "$main" || { echo "lock patch did not apply" >&2; exit 1; }
+
+  # baresip 4.14.0, wasapi module: tells Windows that this is a phone call. That is what
+  # makes it take the echo of the speakers out of the microphone, where it can.
+  local file call='IAudioClient2 *c2; AudioClientProperties p = {0}; p.cbSize = sizeof(p); p.eCategory = AudioCategory_Communications;'
+  for file in src play; do
+    file="$WORK/src/baresip/modules/wasapi/$file.c"
+    sed -i.orig "s/^\thr = IAudioClient_GetMixFormat(client, &format);/\t{ $call if (SUCCEEDED(IAudioClient_QueryInterface(client, \&IID_IAudioClient2, (void **)\&c2))) { IAudioClient2_SetClientProperties(c2, \&p); IAudioClient2_Release(c2); } }\\
+&/" "$file"
+    grep -q AudioCategory_Communications "$file" || { echo "wasapi patch did not apply" >&2; exit 1; }
+  done
 }
 
 # configure <log file> <cmake arguments...>: quiet when it works, shows everything when it fails.
@@ -98,6 +113,28 @@ build_target() {
 
   case $target in
     host) modules="$modules netroam ausine aufile" ;; # test tone in, WAV file out
+    linux) modules="pulse $modules netroam"; cmake_args+=(-DCMAKE_POSITION_INDEPENDENT_CODE=ON) ;;
+    macos)
+      modules="coreaudio $modules netroam"
+      cmake_args+=(-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOS_MIN")
+      openssl_args=(darwin64-arm64-cc "-mmacosx-version-min=$MACOS_MIN" "${openssl_args[@]}")
+      ;;
+    windows)
+      modules="wasapi $modules netroam"
+      cmake_args+=(
+        -DCMAKE_SYSTEM_NAME=Windows
+        -DCMAKE_SYSTEM_PROCESSOR=x86_64
+        -DCMAKE_C_COMPILER="$MINGW-gcc"
+        -DCMAKE_CXX_COMPILER="$MINGW-g++"
+        -DCMAKE_RC_COMPILER="$MINGW-windres"
+        -DCMAKE_FIND_ROOT_PATH="$prefix;/usr/x86_64-w64-mingw32"
+        -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER
+        -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY
+        -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY
+        -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY
+      )
+      openssl_args=(mingw64 --cross-compile-prefix=x86_64-w64-mingw32- "${openssl_args[@]}")
+      ;;
     android-*)
       modules="aaudio $modules"
       cmake_args+=(
@@ -217,6 +254,9 @@ build_bridge() {
     iphoneos) compiler=(xcrun -sdk iphoneos clang -arch arm64 "-miphoneos-version-min=$IOS_MIN") ;;
     iphonesimulator) compiler=(xcrun -sdk iphonesimulator clang -arch arm64 "-mios-simulator-version-min=$IOS_MIN") ;;
     android-*) compiler=("$(android_clang "$target")" -fPIC) ;;
+    linux) compiler+=(-fPIC) ;;
+    macos) compiler=(clang -arch arm64 "-mmacosx-version-min=$MACOS_MIN") ;;
+    windows) compiler=("$MINGW-gcc" -DWIN32 -D_WIN32_WINNT=0x0A00) ;;
   esac
   echo "== bridge ($target)"
   "${compiler[@]}" -std=c11 -O2 -Wall -Wextra -Werror -DHAVE_INET6 \
@@ -279,7 +319,7 @@ android() {
     mkdir -p "$out/$abi"
     # 16 KB pages: newer devices refuse anything smaller.
     "$(android_clang "android-$abi")" -shared -s -std=c11 -O2 -Wall -Wextra -Werror -fPIC -fvisibility=hidden \
-      -I"$here/include" "$here/android/jni.c" -o "$out/$abi/libmeowersip.so" \
+      -I"$here/include" "$here/jni/jni.c" -o "$out/$abi/libmeowersip.so" \
       -Wl,--no-undefined -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384 \
       "$prefix/lib/libmeowerbridge.a" "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a" \
       "$prefix/lib/libssl.a" "$prefix/lib/libcrypto.a" "$prefix/lib/libopus.a" \
@@ -288,9 +328,48 @@ android() {
   done
 }
 
+# desktop <linux|macos|windows>: one library with everything inside and only JNI visible.
+desktop() {
+  local system=$1 prefix="$WORK/$1/prefix" out="$WORK/desktop/$1"
+  : "${JAVA_HOME:=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")}"
+  build_target "$system"
+  mkdir -p "$out"
+  local sources=("$here/jni/jni.c" "$here/jni/desktop.c")
+  local libraries=(
+    "$prefix/lib/libmeowerbridge.a" "$prefix/lib/libbaresip.a" "$prefix/lib/libre.a"
+    "$prefix/lib/libssl.a" "$prefix/lib/libcrypto.a" "$prefix/lib/libopus.a" "$prefix/lib/libg722.a"
+  )
+  local flags=(-shared -std=c11 -O2 -Wall -Wextra -Werror -I"$here/include" -I"$JAVA_HOME/include")
+  case $system in
+    linux)
+      cc "${flags[@]}" -D_GNU_SOURCE -s -fPIC -fvisibility=hidden -I"$JAVA_HOME/include/linux" \
+        "${sources[@]}" "$here/jni/devices_linux.c" -o "$out/libmeowersip.so" \
+        -Wl,--no-undefined -Wl,--exclude-libs,ALL "${libraries[@]}" -lpulse -lz -lpthread -ldl -lm -lresolv
+      ;;
+    macos)
+      clang "${flags[@]}" -arch arm64 "-mmacosx-version-min=$MACOS_MIN" -I"$JAVA_HOME/include/darwin" \
+        "${sources[@]}" "$here/jni/devices_macos.c" -o "$out/libmeowersip.dylib" \
+        -Wl,-exported_symbol,_JNI_OnLoad -Wl,-exported_symbol,'_Java_*' "${libraries[@]}" -lz -lresolv \
+        -framework CoreFoundation -framework CoreAudio -framework AudioToolbox -framework SystemConfiguration
+      ;;
+    windows)
+      # Java's own header for Windows only differs in how a function is made visible.
+      "$MINGW-gcc" "${flags[@]}" -s '-DJNIEXPORT=__declspec(dllexport)' -I"$JAVA_HOME/include/linux" \
+        "${sources[@]}" "$here/jni/devices_windows.c" -o "$out/meowersip.dll" \
+        -static "${libraries[@]}" -lole32 -lwinmm -lws2_32 -liphlpapi -lcrypt32 -ldbghelp -lqwave -ldwmapi -lpthread
+      ;;
+  esac
+  ls -l "$out"
+}
+
 case ${1:-} in
   host) fetch_all; build_target host; smoke_test ;;
   xcframework) fetch_all; xcframework ;;
   android) fetch_all; android ;;
-  *) echo "usage: $0 host|xcframework|android" >&2; exit 2 ;;
+  desktop)
+    fetch_all
+    if [ "$(uname)" = Darwin ]; then desktop macos; else desktop linux; fi
+    ;;
+  windows) fetch_all; desktop windows ;;
+  *) echo "usage: $0 host|xcframework|android|desktop|windows" >&2; exit 2 ;;
 esac

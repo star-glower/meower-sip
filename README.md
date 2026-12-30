@@ -1,12 +1,16 @@
 # Meower SIP
 
-An open-source phone app for **FreePBX**, on iPhone, iPad and Android phones and tablets.
+An open-source phone app for **FreePBX**, on iPhone, iPad, Android phones and tablets,
+and on computers with Windows, macOS or Linux.
 
 <p>
   <img src="docs/images/iphone-calls.png" width="23%" alt="Calls on an iPhone">
   <img src="docs/images/android-keypad.png" width="23%" alt="The keypad on an Android phone">
   <img src="docs/images/android-call.png" width="23%" alt="A call on an Android phone">
   <img src="docs/images/iphone-incoming.png" width="23%" alt="An incoming call on an iPhone">
+</p>
+<p>
+  <img src="docs/images/desktop-calls.png" width="94%" alt="Calls and the keypad on a computer">
 </p>
 
 ## What it does
@@ -22,16 +26,17 @@ An open-source phone app for **FreePBX**, on iPhone, iPad and Android phones and
 - [Rings when the app is closed](#ringing-when-the-app-is-closed)
 - [Live Voicemail](#live-voicemail): hear a message while it is left, and pick up
 - [Ask Reason for Calling](#ask-reason-for-calling): press a button and hear why before you talk
-- Tablet layouts with the keypad next to your calls
+- Tablets and computers show the keypad next to your calls
+- On a computer: just type a number and press Enter, pick your headset, and click `tel:` links
 - English, German, Russian and Romanian, light and dark
 - A demo mode that needs no server
 
-| | iPhone and iPad | Android |
-|---|---|---|
-| Needs | iOS 26 | Android 14 |
-| Look | Apple's Liquid Glass | Its own glass, bent and blurred live |
-| Call screen when locked | The iPhone's own | The app's |
-| Rings when closed | Through [Bark](#ringing-when-the-app-is-closed) | By itself |
+| | iPhone and iPad | Android | Computer |
+|---|---|---|---|
+| Needs | iOS 26 | Android 14 | Windows 10, macOS 12 (Apple chip), or Ubuntu 22.04 / Debian 12 |
+| Look | Apple's Liquid Glass | Its own glass, bent and blurred live | The same as Android |
+| Incoming call | The iPhone's own screen | The app's screen, also when locked | A small window in the corner |
+| Rings when closed | Through [Bark](#ringing-when-the-app-is-closed) | By itself | While it runs next to the clock |
 
 ## Get the app
 
@@ -43,6 +48,17 @@ or Sideloadly on a Windows PC.
 **Android:** download **MeowerSIP.apk** on the phone and open it. Android asks once whether your
 browser may install apps. Then allow what the app asks for on its first page: without it, calls
 cannot ring.
+
+**Windows:** download and open **MeowerSIP-windows.exe**. Windows warns about an unknown publisher,
+because a certificate for that costs money every year: choose *More info*, then *Run anyway*.
+
+**Mac:** open **MeowerSIP-mac.dmg** and drag the app into Applications. macOS blocks the first start:
+go to System Settings → Privacy & Security and choose *Open Anyway*. Then allow the microphone.
+
+**Linux:** `sudo apt install ./MeowerSIP-linux.deb`
+
+On a computer, choose *Use a setup code* and paste the link that *Copy as link* on the FreePBX page
+gives you. A headset is best: with speakers, the other side may hear an echo.
 
 ## Set up your phone system
 
@@ -181,6 +197,10 @@ tell me what to choose on the page, what you changed, and how to undo it.
 **Android** does this by itself: leave *Stay reachable* on in the app's settings and allow what
 it asks for.
 
+**Computers** ring as long as the app runs. Leave *Keep running in the background* on, so that closing the
+window only puts it next to the clock, and switch on *Start when I log in*. Some Linux desktops
+have no place next to the clock; there the window is minimised instead.
+
 **iPhone:** your server sends a loud alert through your own
 [Bark](https://github.com/Finb/Bark) server; tap it and Meower takes the call. It is a
 notification, not the iPhone's call screen, and it is free: no paid Apple account.
@@ -257,9 +277,11 @@ Do not rely on this app to reach emergency services.
 
 The apps are Apache-2.0, see [LICENSE](LICENSE). The server files in `companion/` are
 AGPL-3.0. Included parts keep their own licences, listed in the app under About: libre, baresip,
-Opus and libg722 their permissive terms, OpenSSL and the Android libraries Apache-2.0, and the
-certificate list `App/Resources/cacert.pem` (Mozilla's roots, via certifi) MPL-2.0. The creator's
+Opus and libg722 their permissive terms, OpenSSL and the Android libraries Apache-2.0, Skia BSD-3-Clause, and the
+certificate list `App/Resources/cacert.pem` (Mozilla's roots, via certifi) MPL-2.0. The
+computer apps come with an unmodified OpenJDK runtime (Eclipse Temurin, GPL-2.0 with the Classpath
+Exception), which is separate from the app. The creator's
 profile picture on the About page is not covered by these licences.
 
 This is an independent project. It is not affiliated with or endorsed by Sangoma, the FreePBX
-project, Apple or Google.
+project, Apple, Google or Microsoft.

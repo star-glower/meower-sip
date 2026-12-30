@@ -1,0 +1,19 @@
+{
+  "reach.title": {"en": "Keep running in the background", "de": "Im Hintergrund weiterlaufen", "ru": "Работать в фоне", "ro": "Rulează în fundal"},
+  "reach.hint": {"en": "Closing the window leaves Meower next to the clock, so calls still ring.", "de": "Schließt du das Fenster, bleibt Meower neben der Uhr und Anrufe klingeln weiter.", "ru": "Если закрыть окно, Meower останется рядом с часами и звонки будут поступать.", "ro": "Dacă închizi fereastra, Meower rămâne lângă ceas și apelurile sună în continuare."},
+  "calls.openOnly": {"en": "Calls only ring while the window is open, because “Keep running in the background” is off in Settings.", "de": "Anrufe klingeln nur bei offenem Fenster, weil „Im Hintergrund weiterlaufen“ in den Einstellungen aus ist.", "ru": "Звонки поступают только при открытом окне, потому что в настройках выключено «Работать в фоне».", "ro": "Apelurile sună doar cu fereastra deschisă, pentru că „Rulează în fundal” este oprit în Setări."},
+  "desktop.login": {"en": "Start when I log in", "de": "Beim Anmelden starten", "ru": "Запускать при входе в систему", "ro": "Pornește la autentificare"},
+  "desktop.microphone": {"en": "Microphone", "de": "Mikrofon", "ru": "Микрофон", "ro": "Microfon"},
+  "desktop.speaker": {"en": "Speaker or headset", "de": "Lautsprecher oder Headset", "ru": "Динамик или гарнитура", "ro": "Difuzor sau căști"},
+  "desktop.sound.hint": {"en": "A headset sounds best: with speakers, the other side may hear an echo.", "de": "Am besten klingt ein Headset: Über Lautsprecher hört die andere Seite vielleicht ein Echo.", "ru": "Лучше всего использовать гарнитуру: через динамики собеседник может слышать эхо.", "ro": "Căștile sună cel mai bine: cu difuzoare, cealaltă parte poate auzi un ecou."},
+  "desktop.open": {"en": "Open Meower", "de": "Meower öffnen", "ru": "Открыть Meower", "ro": "Deschide Meower"},
+  "desktop.quit": {"en": "Quit", "de": "Beenden", "ru": "Выйти", "ro": "Ieșire"},
+  "desktop.copied": {"en": "Copied. Paste it wherever you need it.", "de": "Kopiert. Du kannst es jetzt einfügen, wo du willst.", "ru": "Скопировано. Вставьте, куда нужно.", "ro": "Copiat. Lipește-l unde ai nevoie."},
+  "alert.microphone": {"en": "No microphone was found. Connect one, or allow apps to use it in the system's privacy settings.", "de": "Es wurde kein Mikrofon gefunden. Schließe eines an oder erlaube Apps den Zugriff in den Datenschutzeinstellungen des Systems.", "ru": "Микрофон не найден. Подключите его или разрешите приложениям доступ в настройках конфиденциальности системы.", "ro": "Nu a fost găsit niciun microfon. Conectează unul sau permite aplicațiilor accesul din setările de confidențialitate ale sistemului."},
+  "setup.scan": {"en": "Use a setup code", "de": "Einrichtungscode verwenden", "ru": "Использовать код настройки", "ro": "Folosește un cod de configurare"},
+  "desktop.code.title": {"en": "Paste the setup code", "de": "Einrichtungscode einfügen", "ru": "Вставьте код настройки", "ro": "Lipește codul de configurare"},
+  "desktop.code.text": {"en": "On the FreePBX page, press “Set up phone” next to your name, then “Copy as link”. A picture of the QR code works too.", "de": "Klicke auf der FreePBX-Seite neben deinem Namen auf „Telefon einrichten“, dann auf „Als Link kopieren“. Ein Bild des QR-Codes geht auch.", "ru": "На странице FreePBX нажмите «Настроить телефон» рядом со своим именем, затем «Скопировать ссылку». Подойдёт и изображение QR-кода.", "ro": "Pe pagina FreePBX apasă „Configurează telefonul” lângă numele tău, apoi „Copiază ca link”. Merge și o imagine cu codul QR."},
+  "desktop.code.file": {"en": "Choose a picture", "de": "Bild auswählen", "ru": "Выбрать изображение", "ro": "Alege o imagine"},
+  "about.role.java": {"en": "Runs the app", "de": "Führt die App aus", "ru": "Среда выполнения", "ro": "Rulează aplicația"},
+  "about.role.drawing": {"en": "Drawing", "de": "Darstellung", "ru": "Отрисовка", "ro": "Desenare"}
+}

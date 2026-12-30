@@ -6,7 +6,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 SIZE = 1024
 S = 4  # supersampling
-OUT = Path(__file__).resolve().parent.parent / "App/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "App/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"
+DESKTOP = ROOT / "desktop/icons"
 
 
 def px(value):
@@ -47,6 +49,23 @@ def paw_mask():
     return mask
 
 
+def desktop_icons(icon):
+    """Computers do not round the corners themselves. A Mac also wants room around the icon."""
+    def rounded(size, margin, radius):
+        inner = icon.resize((size - 2 * margin,) * 2, Image.LANCZOS)
+        mask = Image.new("L", (inner.width * S, inner.height * S), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, mask.width - 1, mask.height - 1], radius * S, fill=255)
+        out = Image.new("RGBA", (size, size))
+        out.paste(inner, (margin, margin), mask.resize(inner.size, Image.LANCZOS))
+        return out
+
+    DESKTOP.mkdir(parents=True, exist_ok=True)
+    plain = rounded(1024, 32, 220)
+    plain.resize((256, 256), Image.LANCZOS).save(DESKTOP / "meower.png", optimize=True)
+    plain.save(DESKTOP / "meower.ico", sizes=[(n, n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
+    rounded(1024, 100, 185).save(DESKTOP / "meower.icns")
+
+
 def main():
     image = background()
     image.paste((255, 247, 236), (0, 0), paw_mask())
@@ -55,8 +74,10 @@ def main():
         box = [px(706 - radius), px(318 - radius), px(706 + radius), px(318 + radius)]
         draw.arc(box, start=282, end=352, fill=(255, 247, 236), width=px(34))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    image.resize((SIZE, SIZE), Image.LANCZOS).save(OUT)
-    print(OUT)
+    icon = image.resize((SIZE, SIZE), Image.LANCZOS)
+    icon.save(OUT)
+    desktop_icons(icon)
+    print(OUT, DESKTOP)
 
 
 if __name__ == "__main__":

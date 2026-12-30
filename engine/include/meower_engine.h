@@ -112,6 +112,8 @@ void meower_watch(const char *numbers);
 
 /* Reopens microphone and speaker, after iOS activates the audio session. */
 void meower_audio_restart(void);
+/* Changes both for this and later calls: "module,device", or NULL for the system's. */
+void meower_set_audio(const char *source, const char *player);
 /* Re-opens the network connection and registers again. */
 void meower_reconnect(void);
 /* Runs whatever became due while the device slept (Android). */

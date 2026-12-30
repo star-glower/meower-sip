@@ -11,6 +11,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+
 #include <re.h>
 #include <baresip.h>
 
@@ -30,8 +34,16 @@ enum {
 #define SYSTEM_CONFIG "ausrc_channels\t1\nauplay_channels\t1\n"
 #else
 #define REGISTER_PARAMS "regint=300"
-#define SYSTEM_AUDIO "audiounit,"
 #define SYSTEM_CONFIG ""
+#if defined(_WIN32)
+#define SYSTEM_AUDIO "wasapi,default"
+#elif defined(__linux__)
+#define SYSTEM_AUDIO "pulse,"
+#elif defined(__APPLE__) && !TARGET_OS_IPHONE
+#define SYSTEM_AUDIO "coreaudio,"
+#else
+#define SYSTEM_AUDIO "audiounit,"
+#endif
 #endif
 
 enum command_type {
@@ -43,6 +55,7 @@ enum command_type {
 	CMD_DTMF,
 	CMD_TRANSFER,
 	CMD_AUDIO_RESTART,
+	CMD_SET_AUDIO,
 	CMD_RECONNECT,
 	CMD_WATCH,
 	CMD_CONSULT,
@@ -609,30 +622,45 @@ static void finish(void *arg)
 	re_cancel();
 }
 
+/* Splits "module,device". Device names may contain anything, even spaces. */
+static void split_audio(const char *text, char *module, size_t module_size,
+			char *device, size_t device_size)
+{
+	const char *comma = strchr(text, ',');
+
+	str_ncpy(module, text, module_size);
+	str_ncpy(device, comma ? comma + 1 : "", device_size);
+	module[strcspn(module, ",")] = '\0';
+}
+
+/* What new calls use. Not through the text above: that ends at a space. */
+static void apply_audio(void)
+{
+	struct config_audio *audio = &conf_config()->audio;
+
+	split_audio(settings.audio_source, audio->src_mod,
+		    sizeof(audio->src_mod), audio->src_dev,
+		    sizeof(audio->src_dev));
+	split_audio(settings.audio_player, audio->play_mod,
+		    sizeof(audio->play_mod), audio->play_dev,
+		    sizeof(audio->play_dev));
+	str_ncpy(audio->alert_mod, audio->play_mod, sizeof(audio->alert_mod));
+	str_ncpy(audio->alert_dev, audio->play_dev, sizeof(audio->alert_dev));
+}
+
 static void restart_audio(void)
 {
 	struct call *active = consult ? consult : current;
 	struct audio *au = active ? call_audio(active) : NULL;
-	char module[1100];
-	char *device;
+	const struct config_audio *audio = &conf_config()->audio;
 
 	if (!au)
 		return;
 
-	if (audio_codec(au, true)) {
-		str_ncpy(module, settings.audio_source, sizeof(module));
-		device = strchr(module, ',');
-		if (device)
-			*device++ = '\0';
-		(void)audio_set_source(au, module, device ? device : "");
-	}
-	if (audio_codec(au, false)) {
-		str_ncpy(module, settings.audio_player, sizeof(module));
-		device = strchr(module, ',');
-		if (device)
-			*device++ = '\0';
-		(void)audio_set_player(au, module, device ? device : "");
-	}
+	if (audio_codec(au, true))
+		(void)audio_set_source(au, audio->src_mod, audio->src_dev);
+	if (audio_codec(au, false))
+		(void)audio_set_player(au, audio->play_mod, audio->play_dev);
 }
 
 static void on_command(int type, void *data, void *arg)
@@ -758,6 +786,19 @@ static void on_command(int type, void *data, void *arg)
 		restart_audio();
 		break;
 
+	case CMD_SET_AUDIO: {
+		char *player = strchr(cmd->list, '\n');
+
+		*player++ = '\0';
+		str_ncpy(settings.audio_source, cmd->list,
+			 sizeof(settings.audio_source));
+		str_ncpy(settings.audio_player, player,
+			 sizeof(settings.audio_player));
+		apply_audio();
+		restart_audio();
+		break;
+	}
+
 	case CMD_RECONNECT:
 		(void)uag_reset_transp(true, current != NULL);
 		break;
@@ -866,23 +907,22 @@ static int setup(void)
 			SYSTEM_CONFIG
 			"call_max_calls\t2\n" /* one more, for asking first */
 			"call_accept\tyes\n" /* ring on incoming calls */
-			"sip_verify_server\t%s\n"
-			"%s%s%s"
-			"audio_player\t%s\n"
-			"audio_source\t%s\n"
-			"audio_alert\t%s\n",
-			settings.verify_tls ? "yes" : "no",
-			settings.ca_file[0] ? "sip_cafile\t" : "",
-			settings.ca_file,
-			settings.ca_file[0] ? "\n" : "",
-			settings.audio_player, settings.audio_source,
-			settings.audio_player);
+			"sip_verify_server\t%s\n",
+			settings.verify_tls ? "yes" : "no");
 	if (n < 0)
 		return EINVAL;
 
 	err = conf_configure_buf((const uint8_t *)conf, (size_t)n);
 	if (err)
 		return err;
+
+	/* Set directly: in the text above, a value ends at the first space. */
+	if (settings.ca_file[0]) {
+		str_ncpy(conf_config()->sip.cafile, settings.ca_file,
+			 sizeof(conf_config()->sip.cafile));
+		conf_config()->sip.capath[0] = '\0';
+	}
+	apply_audio();
 
 	err = baresip_init(conf_config());
 	if (err)
@@ -1042,7 +1082,9 @@ int meower_start(const meower_settings *in, meower_event_handler event_handler,
 	handler_context = context;
 	stopping = false;
 	start_done = false;
+#ifdef SIGPIPE
 	(void)signal(SIGPIPE, SIG_IGN);
+#endif
 
 	err = pthread_create(&thread, NULL, engine_main, NULL);
 	if (!err) {
@@ -1180,6 +1222,26 @@ void meower_complete_transfer(int call)
 void meower_audio_restart(void)
 {
 	(void)post(CMD_AUDIO_RESTART, 0, 0, NULL);
+}
+
+void meower_set_audio(const char *source, const char *player)
+{
+	struct command *cmd = calloc(1, sizeof(*cmd));
+	bool sent = false;
+
+	if (!cmd)
+		return;
+	(void)snprintf(cmd->list, sizeof(cmd->list), "%s\n%s",
+		       source && source[0] ? source : SYSTEM_AUDIO,
+		       player && player[0] ? player : SYSTEM_AUDIO);
+
+	pthread_mutex_lock(&lock);
+	if (queue)
+		sent = mqueue_push(queue, CMD_SET_AUDIO, cmd) == 0;
+	pthread_mutex_unlock(&lock);
+
+	if (!sent)
+		free(cmd);
 }
 
 void meower_reconnect(void)
