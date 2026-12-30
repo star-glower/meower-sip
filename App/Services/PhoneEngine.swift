@@ -33,6 +33,10 @@ protocol PhoneEngine: AnyObject {
     func setMute(_ call: Int32, _ mute: Bool)
     func sendDigit(_ call: Int32, _ digit: Character)
     func transfer(_ call: Int32, to number: String)
+    /// Holds "call" and dials a colleague. Returns the id of that second call.
+    func consult(_ call: Int32, with number: String) -> Int32?
+    /// Joins the caller and the colleague, and leaves.
+    func completeTransfer(_ call: Int32)
     func restartAudio()
     /// Reports what these extensions are doing, replacing any earlier list.
     func watch(_ numbers: [String])

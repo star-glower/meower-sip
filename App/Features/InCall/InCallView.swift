@@ -45,7 +45,15 @@ struct InCallView: View {
         .ignoresSafeArea()
     }
 
-    private func content(_ call: ActiveCall) -> some View {
+    @ViewBuilder private func content(_ call: ActiveCall) -> some View {
+        if let second = call.consult, !call.isOver {
+            consulting(call, second)
+        } else {
+            single(call)
+        }
+    }
+
+    private func single(_ call: ActiveCall) -> some View {
         VStack(spacing: 10) {
             if call.isSecure {
                 Label(lang("call.encrypted"), systemImage: "lock.fill")
@@ -117,6 +125,81 @@ struct InCallView: View {
             case .ended(let failure): Text(lang.text(for: failure))
             }
         }
+    }
+
+    /// Asking a colleague: who is waiting stays in view at the top.
+    private func consulting(_ call: ActiveCall, _ second: Consultation) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                Avatar(name: call.name, number: call.number, size: 40)
+                    .saturation(0.3)
+                Text(String(format: lang("consult.waiting"), call.title))
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(2)
+                Image(systemName: "pause.fill").foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 10)
+            .padding(.horizontal, 16)
+            .glassEffect(.regular, in: .capsule)
+            .accessibilityElement(children: .combine)
+
+            Spacer(minLength: 12)
+            ZStack {
+                if second.connectedSince == nil { RingingRings() }
+                Avatar(name: second.name, number: second.number, size: 120)
+            }
+            .frame(height: 180)
+            Text(second.title)
+                .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+            if second.name != nil {
+                Text(second.number).font(.title3).foregroundStyle(.secondary)
+            }
+            Group {
+                if call.isTransferring {
+                    Text(lang("call.transferring"))
+                } else if let since = second.connectedSince {
+                    TimelineView(.periodic(from: since, by: 1)) { context in
+                        Text(CallDuration.text(context.date.timeIntervalSince(since)))
+                    }
+                } else {
+                    Text(second.isRinging ? lang("call.ringing") : lang("call.calling"))
+                }
+            }
+            .font(.title3.monospacedDigit())
+            .foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+
+            GlassEffectContainer(spacing: 16) {
+                HStack(spacing: 24) {
+                    RoundButton(title: lang("call.mute"), icon: "mic.slash.fill", isOn: call.isMuted) {
+                        phone.toggleMute()
+                    }
+                    RoundButton(title: lang("tab.keypad"), icon: "circle.grid.3x3.fill") { showKeypad = true }
+                        .disabled(second.connectedSince == nil)
+                    RoundButton(title: lang("call.speaker"), icon: "speaker.wave.3.fill", isOn: call.isSpeaker) {
+                        phone.toggleSpeaker()
+                    }
+                }
+            }
+            .padding(.bottom, 18)
+            GlassEffectContainer(spacing: 16) {
+                HStack(spacing: 40) {
+                    RoundButton(title: lang("consult.back"), icon: "arrow.uturn.backward", tint: .red) {
+                        phone.cancelConsult()
+                    }
+                    RoundButton(title: lang("consult.handOver"), icon: "arrow.triangle.merge", tint: .green) {
+                        phone.handOver()
+                    }
+                    .disabled(second.connectedSince == nil)
+                    .opacity(second.connectedSince == nil ? 0.4 : 1)
+                }
+            }
+            .disabled(call.isTransferring)
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 20)
     }
 
     private func incomingButtons(_ call: ActiveCall) -> some View {
@@ -274,10 +357,18 @@ private struct TransferSheet: View {
     @Environment(\.appLanguage) private var lang
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @AppStorage("askBeforeTransfer") private var askFirst = true
 
     var body: some View {
         NavigationStack {
             List {
+                Picker(lang("call.transfer"), selection: $askFirst) {
+                    Text(lang("transfer.askFirst")).tag(true)
+                    Text(lang("transfer.now")).tag(false)
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+
                 let typed = DialString.clean(query)
                 if !typed.isEmpty, !store.contacts.contains(where: { $0.number == typed }) {
                     Button { transfer(to: typed) } label: {
@@ -304,7 +395,11 @@ private struct TransferSheet: View {
     }
 
     private func transfer(to number: String) {
-        phone.transfer(to: number)
+        if askFirst {
+            phone.consult(number)
+        } else {
+            phone.transfer(to: number)
+        }
         dismiss()
     }
 }

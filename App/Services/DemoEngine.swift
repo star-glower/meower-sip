@@ -8,13 +8,17 @@ final class DemoEngine: PhoneEngine {
 
     private var nextCall: Int32 = 1
     private var liveCall: Int32 = 0
+    private var consultCall: Int32 = 0
 
     func start(account: SIPAccount, password: String) async -> Bool {
         later(0.4, call: nil, [.registered, .voicemail(count: 2)])
         return true
     }
 
-    func stop() async { liveCall = 0 }
+    func stop() async {
+        liveCall = 0
+        consultCall = 0
+    }
 
     func dial(_ number: String) -> Int32? {
         let call = newCall()
@@ -34,7 +38,14 @@ final class DemoEngine: PhoneEngine {
     }
 
     func answer(_ call: Int32) { later(0.3, call: call, [.connected(call: call)]) }
-    func hangUp(_ call: Int32) { if call == liveCall { liveCall = 0 } }
+    func hangUp(_ call: Int32) {
+        if call == liveCall {
+            liveCall = 0
+            consultCall = 0
+        } else if call == consultCall {
+            later(0.2, call: call, [.closed(call: call, code: 0, reason: "")])
+        }
+    }
     func setHold(_ call: Int32, _ hold: Bool) {}
     func setMute(_ call: Int32, _ mute: Bool) {}
     func sendDigit(_ call: Int32, _ digit: Character) {}
@@ -51,6 +62,20 @@ final class DemoEngine: PhoneEngine {
         later(1.0, call: call, [.closed(call: call, code: 0, reason: "")])
     }
 
+    func consult(_ call: Int32, with number: String) -> Int32? {
+        nextCall += 1
+        consultCall = nextCall
+        later(0.6, call: consultCall, [.ringing(call: consultCall)])
+        later(2.5, call: consultCall, [.connected(call: consultCall)])
+        return consultCall
+    }
+
+    func completeTransfer(_ call: Int32) {
+        later(0.8, call: call, [
+            .closed(call: consultCall, code: 0, reason: ""), .closed(call: call, code: 0, reason: ""),
+        ])
+    }
+
     private func newCall() -> Int32 {
         nextCall += 1
         liveCall = nextCall
@@ -61,7 +86,7 @@ final class DemoEngine: PhoneEngine {
     private func later(_ seconds: Double, call: Int32?, _ events: [EngineEvent]) {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
-            guard let self, call == nil || call == self.liveCall else { return }
+            guard let self, call == nil || call == self.liveCall || call == self.consultCall else { return }
             events.forEach { self.onEvent?($0) }
         }
     }

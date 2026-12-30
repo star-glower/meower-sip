@@ -117,6 +117,9 @@ exten => 607,1,Ringing()
  same => n,Wait(1)
  same => n,Answer()
  same => n,Wait(30)
+exten => 611,1,Answer()
+ same => n,Wait(5)
+ same => n,Hangup()
 ; Lines to watch, switched with "devstate change" by watch.c.
 exten => 700,hint,Custom:700
 exten => 701,hint,Custom:701
@@ -170,6 +173,9 @@ watch() {
 
 run "UDP, audio in clear" 110 15060 udp 0 -
 run "TCP, encryption optional, server without it" 110 15060 tcp 1 -
+echo "== asking a colleague before a transfer"
+"$WORK/host/transfer" "$addr" "$conf" "$tmp/transfer.wav" ||
+  { echo "--- asterisk log"; tail -n 80 "$tmp/log/console.log"; exit 1; }
 # From here on the server records every SIP message, to prove none travels in clear.
 asterisk -C "$conf" -rx 'pjsip set logger on' >/dev/null
 run "TLS with checked certificate, encrypted audio required" 111 15061 tls 2 "$tmp/keys/server.pem"

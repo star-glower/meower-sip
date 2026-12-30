@@ -4,7 +4,8 @@
  *
  * The engine runs on its own thread. Every function here may be called from
  * any thread, but start and stop must not be called at the same time.
- * One account and one call at a time; a second incoming call gets "busy".
+ * One account and one call at a time, plus a second one to a colleague while
+ * asking them before a transfer; a second incoming call gets "busy".
  */
 #pragma once
 
@@ -90,6 +91,16 @@ void meower_hold(int call, bool hold);
 void meower_mute(int call, bool mute);
 void meower_dtmf(int call, char key);
 void meower_transfer(int call, const char *number);
+
+/*
+ * Asking first: puts "call" on hold and dials "number". Returns the id of this
+ * second call, which reports RINGING, CONNECTED and CLOSED like any other.
+ * When it closes, "call" is taken off hold again. If "call" is the one that
+ * closes, the second call carries on as the only one.
+ */
+int meower_consult(int call, const char *number);
+/* Joins the two once the second call is connected; both then close. */
+void meower_complete_transfer(int call);
 
 /*
  * Asks the server to report what these extensions are doing ("110 111 205").

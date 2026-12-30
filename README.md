@@ -8,7 +8,8 @@ An open-source iPhone phone app for **FreePBX**, with Apple's Liquid Glass desig
 
 - Guided setup with a connection check that says what is wrong
 - Calls over TLS with encrypted audio (UDP and TCP where your server needs them)
-- The iPhone's own call screen, mute, speaker, hold, keypad tones, transfer
+- The iPhone's own call screen, mute, speaker, hold, keypad tones
+- Transfer right away, or ask your colleague first and then hand over
 - Keypad that suggests extensions as you type
 - See who is free, busy or ringing before you call
 - Recents, favourites, contacts, voicemail count

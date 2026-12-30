@@ -239,6 +239,7 @@ private struct PhoneAlerts: ViewModifier {
         case .microphone: lang("alert.microphone")
         case .notConnected: lang("alert.notConnected")
         case .transferFailed: lang("alert.transferFailed")
+        case .colleagueUnavailable: lang("alert.colleague")
         case nil: ""
         }
     }

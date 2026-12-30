@@ -99,6 +99,14 @@ final class SystemCalls: NSObject, @preconcurrency CXProviderDelegate {
         provider.reportOutgoingCall(with: uuid, startedConnectingAt: nil)
     }
 
+    /// The person on the other end has changed; show who it is now.
+    func reportPeer(_ uuid: UUID, number: String, name: String?) {
+        let update = CXCallUpdate()
+        update.remoteHandle = CXHandle(type: .generic, value: number)
+        update.localizedCallerName = name ?? number
+        provider.reportCall(with: uuid, updated: update)
+    }
+
     func reportConnected(_ uuid: UUID) {
         provider.reportOutgoingCall(with: uuid, connectedAt: nil)
     }

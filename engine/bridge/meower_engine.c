@@ -18,6 +18,7 @@
 
 enum {
 	STOP_TIMEOUT_MS = 2500,
+	LEFTOVER_MS = 5000,
 	DTMF_MS = 160,
 };
 
@@ -32,6 +33,8 @@ enum command_type {
 	CMD_AUDIO_RESTART,
 	CMD_RECONNECT,
 	CMD_WATCH,
+	CMD_CONSULT,
+	CMD_COMPLETE,
 	CMD_STOP,
 };
 
@@ -82,8 +85,17 @@ static struct ua *ua;
 static struct call *current;
 static int current_id;
 static bool current_secure;
+/* The second call, to a colleague, while "current" waits on hold. */
+static struct call *consult;
+static int consult_id;
+static bool consult_secure;
+static bool completing; /* a transfer has been asked for */
+static bool ending;     /* both calls are being hung up on purpose */
+static struct tmr leftover_timer;
+static int leftover_id;
 static bool stopping;
 static char pending_digit;
+static int digit_call;
 static struct tmr stop_timer;
 static struct tmr dtmf_timer;
 static struct list watches;
@@ -356,8 +368,78 @@ static void forget_call(void)
 	current = NULL;
 	current_id = 0;
 	current_secure = false;
+	completing = false;
 	pending_digit = 0;
 	tmr_cancel(&dtmf_timer);
+}
+
+static void forget_consult(void)
+{
+	consult = NULL;
+	consult_id = 0;
+	consult_secure = false;
+}
+
+/* 0 for a call that is neither of the two. */
+static int id_of(const struct call *call)
+{
+	if (call && call == current)
+		return current_id;
+	if (call && call == consult)
+		return consult_id;
+	return 0;
+}
+
+static struct call *call_of(int id)
+{
+	if (current && id == current_id)
+		return current;
+	if (consult && id == consult_id)
+		return consult;
+	return NULL;
+}
+
+/* A held call must neither use the microphone nor be heard. */
+static void set_aside(struct call *call)
+{
+	call_set_media_direction(call, SDP_INACTIVE, SDP_INACTIVE);
+	(void)call_hold(call, true);
+	audio_stop(call_audio(call));
+}
+
+static void take_back(struct call *call)
+{
+	call_set_media_direction(call, SDP_SENDRECV, SDP_INACTIVE);
+	(void)call_hold(call, false);
+}
+
+/* After a transfer the server ends the second call; this is in case it does not. */
+static void drop_leftover(void *arg)
+{
+	(void)arg;
+	if (current && current_id == leftover_id)
+		ua_hangup(ua, current, 0, NULL);
+}
+
+/* The call that was waiting has gone, so the second one is now the only one. */
+static void promote_consult(void)
+{
+	current = consult;
+	current_id = consult_id;
+	current_secure = consult_secure;
+	forget_consult();
+}
+
+static void end_both(void)
+{
+	ending = true;
+	if (consult)
+		ua_hangup(ua, consult, 0, NULL);
+	if (current)
+		ua_hangup(ua, current,
+			  call_state(current) == CALL_STATE_INCOMING ? 486 : 0,
+			  NULL);
+	ending = false;
 }
 
 static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
@@ -409,46 +491,68 @@ static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
 	}
 
 	case BEVENT_CALL_RINGING:
-		if (call == current)
-			emit(MEOWER_EV_RINGING, current_id, 0, NULL);
+		if (id_of(call))
+			emit(MEOWER_EV_RINGING, id_of(call), 0, NULL);
 		break;
 
 	case BEVENT_CALL_PROGRESS:
-		if (call == current)
-			emit(MEOWER_EV_EARLY_MEDIA, current_id, 0, NULL);
+		if (id_of(call))
+			emit(MEOWER_EV_EARLY_MEDIA, id_of(call), 0, NULL);
 		break;
 
 	case BEVENT_CALL_ESTABLISHED:
-		if (call == current)
-			emit(MEOWER_EV_CONNECTED, current_id, 0, NULL);
+		if (id_of(call))
+			emit(MEOWER_EV_CONNECTED, id_of(call), 0, NULL);
 		break;
 
 	case BEVENT_CALL_RTPESTAB:
-		if (call == current)
-			emit(MEOWER_EV_AUDIO_FLOWING, current_id, 0, NULL);
+		if (id_of(call))
+			emit(MEOWER_EV_AUDIO_FLOWING, id_of(call), 0, NULL);
 		break;
 
 	case BEVENT_CALL_MENC:
 		/* "<event>,<stream>,..." where event 0 means secure */
-		if (call == current && text && text[0] == '0') {
-			current_secure = true;
-			emit(MEOWER_EV_SECURE, current_id, 0, text);
+		if (id_of(call) && text && text[0] == '0') {
+			if (call == current)
+				current_secure = true;
+			else
+				consult_secure = true;
+			emit(MEOWER_EV_SECURE, id_of(call), 0, text);
 		}
 		break;
 
 	case BEVENT_CALL_TRANSFER_FAILED:
-		if (call == current)
+		if (call == current) {
+			completing = false;
 			emit(MEOWER_EV_TRANSFER_FAILED, current_id,
 			     text ? (int)strtol(text, NULL, 10) : 0, text);
+		}
 		break;
 
 	case BEVENT_CALL_CLOSED:
-		if (call == current) {
+		if (call && call == consult) {
+			int id = consult_id;
+
+			emit(MEOWER_EV_CLOSED, id, call_scode(call), text);
+			forget_consult();
+			if (current && !completing && !ending)
+				take_back(current);
+		}
+		else if (call && call == current) {
 			int id = current_id;
 			int scode = call_scode(call);
+			bool transferred = completing;
 
 			emit(MEOWER_EV_CLOSED, id, scode, text);
 			forget_call();
+			if (consult) {
+				promote_consult();
+				if (transferred) {
+					leftover_id = current_id;
+					tmr_start(&leftover_timer, LEFTOVER_MS,
+						  drop_leftover, NULL);
+				}
+			}
 		}
 		break;
 
@@ -481,8 +585,8 @@ static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
 static void send_release(void *arg)
 {
 	(void)arg;
-	if (current && pending_digit)
-		(void)call_send_digit(current, KEYCODE_REL);
+	if (call_of(digit_call) && pending_digit)
+		(void)call_send_digit(call_of(digit_call), KEYCODE_REL);
 	pending_digit = 0;
 }
 
@@ -494,7 +598,8 @@ static void finish(void *arg)
 
 static void restart_audio(void)
 {
-	struct audio *au = current ? call_audio(current) : NULL;
+	struct call *active = consult ? consult : current;
+	struct audio *au = active ? call_audio(active) : NULL;
 	char module[1100];
 	char *device;
 
@@ -521,6 +626,7 @@ static void on_command(int type, void *data, void *arg)
 {
 	struct command *cmd = data;
 	bool mine = cmd && current && cmd->call == current_id;
+	struct call *target = cmd ? call_of(cmd->call) : NULL;
 	char uri[512];
 	(void)arg;
 
@@ -554,30 +660,71 @@ static void on_command(int type, void *data, void *arg)
 		break;
 
 	case CMD_HANGUP:
+		/* Ending the main call ends everything; ending the second one
+		 * goes back to the first. */
 		if (mine)
-			ua_hangup(ua, current,
-				  call_state(current) == CALL_STATE_INCOMING
-					  ? 486 : 0,
-				  NULL);
+			end_both();
+		else if (target)
+			ua_hangup(ua, target, 0, NULL);
 		break;
 
 	case CMD_HOLD:
-		if (mine)
-			(void)call_hold(current, cmd->value != 0);
+		if (target && !(mine && consult))
+			(void)call_hold(target, cmd->value != 0);
 		break;
 
 	case CMD_MUTE:
-		if (mine)
-			audio_mute(call_audio(current), cmd->value != 0);
+		if (target)
+			audio_mute(call_audio(target), cmd->value != 0);
 		break;
 
 	case CMD_DTMF:
-		if (mine) {
+		if (target) {
 			send_release(NULL);
-			if (!call_send_digit(current, (char)cmd->value)) {
+			if (!call_send_digit(target, (char)cmd->value)) {
 				pending_digit = (char)cmd->value;
+				digit_call = cmd->call;
 				tmr_start(&dtmf_timer, DTMF_MS, send_release,
 					  NULL);
+			}
+		}
+		break;
+
+	case CMD_CONSULT: {
+		struct call *call = NULL;
+		int err = EINVAL;
+
+		if (mine && !consult && !completing &&
+		    call_state(current) == CALL_STATE_ESTABLISHED &&
+		    build_uri(uri, sizeof(uri), cmd->number)) {
+			set_aside(current);
+			err = ua_connect(ua, &call, NULL, uri, VIDMODE_OFF);
+			if (err)
+				take_back(current);
+		}
+
+		if (err) {
+			emit(MEOWER_EV_CLOSED, cmd->value, 0, strerror(err));
+			break;
+		}
+		consult = call;
+		consult_id = cmd->value;
+		break;
+	}
+
+	case CMD_COMPLETE:
+		if (mine) {
+			int err = EINVAL;
+
+			if (consult &&
+			    call_state(consult) == CALL_STATE_ESTABLISHED) {
+				completing = true;
+				err = call_replace_transfer(current, consult);
+			}
+			if (err) {
+				completing = false;
+				emit(MEOWER_EV_TRANSFER_FAILED, current_id, 0,
+				     strerror(err));
 			}
 		}
 		break;
@@ -615,8 +762,7 @@ static void on_command(int type, void *data, void *arg)
 		list_flush(&watches);
 		/* Unregistering needs a reply; do not wait forever for it. */
 		tmr_start(&stop_timer, STOP_TIMEOUT_MS, finish, NULL);
-		if (current)
-			ua_hangup(ua, current, 0, NULL);
+		end_both();
 		ua = NULL;
 		ua_stop_all(false);
 		break;
@@ -697,7 +843,7 @@ static int setup(void)
 
 	n = re_snprintf(conf, sizeof(conf),
 			"dns_getaddrinfo\tyes\n"
-			"call_max_calls\t1\n"
+			"call_max_calls\t2\n" /* one more, for asking first */
 			"call_accept\tyes\n" /* ring on incoming calls */
 			"sip_verify_server\t%s\n"
 			"%s%s%s"
@@ -749,8 +895,10 @@ static void teardown(void)
 {
 	tmr_cancel(&stop_timer);
 	tmr_cancel(&dtmf_timer);
+	tmr_cancel(&leftover_timer);
 	bevent_unregister(on_event);
 	forget_call();
+	forget_consult();
 	list_flush(&watches);
 	registered = false;
 	ua = NULL;
@@ -774,6 +922,7 @@ static void *engine_main(void *arg)
 		log_register_handler(&log_hook);
 		tmr_init(&stop_timer);
 		tmr_init(&dtmf_timer);
+		tmr_init(&leftover_timer);
 		(void)re_thread_async_init(2);
 		err = mqueue_alloc(&mq, on_command, NULL);
 		if (!err)
@@ -989,6 +1138,22 @@ void meower_watch(const char *numbers)
 
 	if (!sent)
 		free(cmd);
+}
+
+int meower_consult(int call, const char *number)
+{
+	int id;
+
+	if (!number || !number[0] || strlen(number) >= 128)
+		return -EINVAL;
+
+	id = atomic_fetch_add(&next_call, 1);
+	return post(CMD_CONSULT, call, id, number) ? id : -ENOTCONN;
+}
+
+void meower_complete_transfer(int call)
+{
+	(void)post(CMD_COMPLETE, call, 0, NULL);
 }
 
 void meower_audio_restart(void)

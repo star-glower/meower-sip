@@ -71,6 +71,13 @@ final class SIPEngine: PhoneEngine {
     }
 
     func transfer(_ call: Int32, to number: String) { meower_transfer(call, number) }
+
+    func consult(_ call: Int32, with number: String) -> Int32? {
+        let id = meower_consult(call, number)
+        return id > 0 ? id : nil
+    }
+
+    func completeTransfer(_ call: Int32) { meower_complete_transfer(call) }
     func restartAudio() { meower_audio_restart() }
     func watch(_ numbers: [String]) { meower_watch(numbers.joined(separator: " ")) }
 }

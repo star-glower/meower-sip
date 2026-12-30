@@ -28,15 +28,28 @@ struct ActiveCall: Identifiable, Equatable {
     var isSecure = false
     var isTransferring = false
     var startedAt = Date.now
+    /// Set while asking a colleague, with the first person on hold.
+    var consult: Consultation?
 
     var title: String { name ?? (number.isEmpty ? "?" : number) }
     var isOver: Bool { if case .ended = phase { true } else { false } }
     var connectedSince: Date? { if case .connected(let since) = phase { since } else { nil } }
 }
 
+/// The second call, made before handing the first one over.
+struct Consultation: Equatable {
+    var engineID: Int32
+    var number: String
+    var name: String?
+    var isRinging = false
+    var connectedSince: Date?
+
+    var title: String { name ?? number }
+}
+
 /// A one-off message for the person, shown as an alert.
 enum PhoneNotice: String, Identifiable {
-    case microphone, notConnected, transferFailed
+    case microphone, notConnected, transferFailed, colleagueUnavailable
     var id: String { rawValue }
 }
 
@@ -308,7 +321,8 @@ final class PhoneController {
     /// Also reached from the keypad of Apple's call screen, so the server features react there too.
     func send(digit: Character) {
         guard let current = call, let id = current.engineID, current.connectedSince != nil else { return }
-        engine.sendDigit(id, digit)
+        engine.sendDigit(current.consult?.engineID ?? id, digit)
+        guard current.consult == nil else { return }
         switch current.purpose {
         case .liveVoicemail where digit == "1":
             call?.purpose = .ordinary
@@ -337,6 +351,91 @@ final class PhoneController {
         case .ordinary:
             break
         }
+    }
+
+    /// Asks a colleague first: the caller waits, and nothing is handed over yet.
+    func consult(_ input: String) {
+        let number = DialString.clean(input)
+        guard !number.isEmpty, let current = call, let id = current.engineID, current.connectedSince != nil,
+              current.consult == nil, !current.isTransferring, current.purpose == .ordinary,
+              let second = engine.consult(id, with: number)
+        else { return }
+        call?.isOnHold = false
+        call?.consult = Consultation(engineID: second, number: number, name: store.name(for: number))
+        if current.isMuted { engine.setMute(second, true) }
+    }
+
+    /// Back to the person who is waiting.
+    func cancelConsult() {
+        if let second = call?.consult?.engineID { engine.hangUp(second) }
+    }
+
+    /// Joins the two and leaves them talking.
+    func handOver() {
+        guard let id = call?.engineID, call?.consult?.connectedSince != nil, call?.isTransferring == false
+        else { return }
+        call?.isTransferring = true
+        engine.completeTransfer(id)
+    }
+
+    /// Events of the second call. Returns false for anything else.
+    private func handleConsult(_ event: EngineEvent) -> Bool {
+        guard let current = call, let second = current.consult, !current.isOver else { return false }
+        switch event {
+        case .ringing(second.engineID):
+            call?.consult?.isRinging = true
+            if !hasEarlyMedia, !store.isDemo { audio.startRingback() }
+        case .earlyMedia(second.engineID):
+            hasEarlyMedia = true
+            audio.stopRingback()
+        case .connected(second.engineID):
+            audio.stopRingback()
+            call?.consult?.connectedSince = .now
+        case .secured(second.engineID):
+            break
+        case .closed(second.engineID, let code, let reason):
+            diagnostics.add("second call ended: \(code) \(reason)")
+            audio.stopRingback()
+            call?.consult = nil
+            // The engine has taken the first call off hold.
+            if let id = current.engineID, !current.isTransferring {
+                engine.setMute(id, current.isMuted)
+                if second.connectedSince == nil, CallFailure(sipCode: code, reason: reason) != nil {
+                    notice = .colleagueUnavailable
+                }
+            }
+        case .closed(current.engineID ?? -1, _, _) where !current.isTransferring:
+            continueWithColleague(second)
+        default:
+            return false
+        }
+        return true
+    }
+
+    /// The caller hung up while the colleague was being asked: that conversation carries on.
+    private func continueWithColleague(_ second: Consultation) {
+        guard let current = call else { return }
+        store.add(CallRecord(
+            number: current.number,
+            name: current.name,
+            direction: current.direction,
+            outcome: .answered,
+            date: current.startedAt,
+            duration: current.connectedSince.map { Date.now.timeIntervalSince($0) } ?? 0
+        ))
+        call?.engineID = second.engineID
+        call?.number = second.number
+        call?.name = second.name
+        call?.direction = .outgoing
+        call?.startedAt = .now
+        call?.consult = nil
+        call?.isOnHold = false
+        if let since = second.connectedSince {
+            call?.phase = .connected(since: since)
+        } else {
+            call?.phase = second.isRinging ? .ringing : .dialing
+        }
+        if usesSystemScreen { system.reportPeer(current.id, number: second.number, name: second.name) }
     }
 
     func transfer(to input: String) {
@@ -382,13 +481,13 @@ final class PhoneController {
     }
 
     private func setMute(_ uuid: UUID, _ mute: Bool) {
-        guard call?.id == uuid, let id = call?.engineID else { return }
+        guard call?.id == uuid, let id = call?.consult?.engineID ?? call?.engineID else { return }
         call?.isMuted = mute
         engine.setMute(id, mute)
     }
 
     private func setHold(_ uuid: UUID, _ hold: Bool) {
-        guard call?.id == uuid, let id = call?.engineID else { return }
+        guard call?.id == uuid, call?.consult == nil, let id = call?.engineID else { return }
         call?.isOnHold = hold
         engine.setHold(id, hold)
     }
@@ -425,6 +524,7 @@ final class PhoneController {
 
         audio.stopRingback()
         audio.setProximity(false)
+        call?.consult = nil
         if usesSystemScreen {
             if !byUser { system.reportEnded(uuid, failure: failure) }
         } else if !store.isDemo {
@@ -443,6 +543,7 @@ final class PhoneController {
     // MARK: Engine events
 
     private func handle(_ event: EngineEvent) {
+        if handleConsult(event) { return }
         switch event {
         case .registering:
             if status != .ready { status = .connecting }
