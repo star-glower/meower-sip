@@ -7210,6 +7210,111 @@
           }
         }
       }
+    },
+    "ask.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask reason for calling"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anrufgrund erfragen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спросить причину звонка"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Întreabă motivul apelului"
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Întreabă motivul apelului"
+          }
+        }
+      }
+    },
+    "ask.asking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking why they’re calling. Your iPhone will ring again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Anrufgrund wird erfragt. Dein iPhone klingelt gleich wieder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спрашиваем, зачем звонят. iPhone зазвонит снова."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se întreabă motivul apelului. iPhone-ul va suna din nou."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se întreabă motivul apelului. iPhone-ul va suna din nou."
+          }
+        }
+      }
+    },
+    "alert.askReason" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server couldn’t ask them. You are connected to your caller."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server konnte nicht nachfragen. Du bist mit dem Anrufer verbunden."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не смог спросить. Вы на связи со звонящим."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverul nu a putut întreba. Ești conectat cu apelantul."
+          }
+        },
+        "ro-MD" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serverul nu a putut întreba. Ești conectat cu apelantul."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

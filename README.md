@@ -17,7 +17,7 @@ An open-source iPhone phone app for **FreePBX**, with Apple's Liquid Glass desig
 - [Company directory](#company-directory) from your server
 - [Rings when the app is closed](#ringing-when-the-app-is-closed), for free, without a paid Apple account
 - [Live Voicemail](#live-voicemail): hear a message while it is left, and pick up
-- [Ask Reason for Calling](#ask-reason-for-calling): hear why before you talk
+- [Ask Reason for Calling](#ask-reason-for-calling): press a button and hear why before you talk
 - English, German, Russian and Romanian, light and dark
 - A demo mode that needs no server
 
@@ -55,7 +55,8 @@ the steps.
 You can run commands on my FreePBX server (over SSH). Set up all of Meower SIP's server features.
 
 My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org⟩.
-For Ask Reason for Calling, use the inbound route ⟨number or name⟩ (or skip that feature).
+For Ask Reason for Calling I want the app's button, plus automatic asking on the inbound route
+⟨number, name, or "none"⟩.
 
 Get the instructions with:
 git clone https://github.com/star-glower/meower-sip
@@ -131,14 +132,16 @@ is still untested, and how to undo it.
 
 ### Ask Reason for Calling
 
-Callers on the lines you choose say why they are calling; you hear it, then accept, send to
-voicemail or decline.
+While a call rings, press **Ask reason for calling**: the caller says why, your iPhone rings
+again, you hear it, then accept, send to voicemail or decline. It can also ask every caller on
+outside lines you choose. The button appears in the app once your server is set up.
 [Steps by hand](skills/meower-sip-setup/references/screening.md)
 
 ```text
 You can run commands on my FreePBX server (over SSH). Set up Meower SIP's Ask Reason for Calling.
 
-My extension is ⟨110⟩. Use it on the inbound route ⟨number or name⟩.
+My extension is ⟨110⟩. I want the app's button. Also ask every caller automatically on the
+inbound route ⟨number, name, or "none"⟩.
 
 Get the instructions with:
 git clone https://github.com/star-glower/meower-sip

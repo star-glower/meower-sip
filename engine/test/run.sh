@@ -126,6 +126,11 @@ exten => 611,1,Answer()
 ; Lines to watch, switched with "devstate change" by watch.c.
 exten => 700,hint,Custom:700
 exten => 701,hint,Custom:701
+include => meower-ask
+
+; Where FreePBX 17 lets a phone hand a call to: numbers and star codes only.
+[xfer-dest]
+exten => _*X.,1,Dial(Local/${EXTEN}@test/n)
 
 ; Test callers for the features in companion/. Their name is deliberately awkward.
 [callers]
@@ -133,6 +138,11 @@ exten => closed,1,Gosub(who,s,1)
  same => n,Dial(Local/110@meower-wake,50)
 exten => screened,1,Gosub(who,s,1)
  same => n,Goto(meower-screen,110,1)
+; An ordinary call, noting what the caller gets to hear.
+exten => direct,1,Gosub(who,s,1)
+ same => n,Set(__TRANSFER_CONTEXT=xfer-dest)
+ same => n,MixMonitor(,t(${MW_HEARD}))
+ same => n,Dial(Local/110@meower-wake,30)
 exten => live,1,Gosub(who,s,1)
  same => n,Goto(meower-live,110,1)
 

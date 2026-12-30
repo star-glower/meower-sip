@@ -54,12 +54,19 @@ final class DemoEngine: PhoneEngine {
     func watch(_ numbers: [String]) {
         let states: [String: LineState] = [
             "110": .free, "111": .busy, "112": .ringing, "120": .offline, "121": .free, "200": .busy,
+            AskReason.line: .free,
         ]
         later(0.6, call: nil, numbers.map { .line(number: $0, state: states[$0]) })
     }
 
     func transfer(_ call: Int32, to number: String) {
         later(1.0, call: call, [.closed(call: call, code: 0, reason: "")])
+        guard number.hasPrefix(AskReason.line) else { return }
+        // As the server would: ring again once the caller has said why.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(6))
+            self?.simulateIncoming(.screening)
+        }
     }
 
     func consult(_ call: Int32, with number: String) -> Int32? {

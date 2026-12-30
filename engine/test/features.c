@@ -12,7 +12,7 @@
 
 #include "meower_engine.h"
 
-static volatile int incoming, connected, closed;
+static volatile int incoming, connected, closed, ask_line;
 static char caller[128];
 static const char *conf, *rx;
 
@@ -27,6 +27,8 @@ static void on_event(const meower_event *ev, void *context)
 		connected = ev->call;
 	if (ev->type == MEOWER_EV_CLOSED)
 		closed = ev->call;
+	if (ev->type == MEOWER_EV_LINE && !strcmp(ev->peer_user, "*275"))
+		ask_line = ev->count != MEOWER_LINE_UNKNOWN;
 }
 
 static void asterisk(const char *command, const char *redirect)
@@ -86,10 +88,10 @@ static long recorded(void)
 	return size > 44 ? size : 44;
 }
 
-/* Loudest sample the app received from this position in the recording on. */
-static int loudness(long from)
+/* Loudest sample in a recording from this position on. */
+static int loudest(const char *path, long from)
 {
-	FILE *f = fopen(rx, "rb");
+	FILE *f = fopen(path, "rb");
 	int peak = 0;
 	short sample;
 
@@ -103,6 +105,24 @@ static int loudness(long from)
 	}
 	fclose(f);
 	return peak;
+}
+
+/* Loudest sample the app received from this position in the recording on. */
+static int loudness(long from)
+{
+	return loudest(rx, from);
+}
+
+static long size_of(const char *path)
+{
+	FILE *f = fopen(path, "rb");
+	long size = 0;
+
+	if (f && !fseek(f, 0, SEEK_END))
+		size = ftell(f);
+	if (f)
+		fclose(f);
+	return size;
 }
 
 static bool dialplan_is_running(const char *application)
@@ -209,6 +229,34 @@ int main(int argc, char *argv[])
 	sleep(1);
 	hang_up_everything();
 	asterisk("database del meower-live 110", ">/dev/null");
+
+	printf("== the Ask reason button\n");
+	meower_watch("*275");
+	CHECK(wait_for(&ask_line, 10), "the server says the button can work");
+	char heard[1200], command[1300];
+	snprintf(heard, sizeof(heard), "%s.heard.wav", rx);
+	snprintf(command, sizeof(command), "dialplan set global MW_HEARD %s", heard);
+	asterisk(command, ">/dev/null");
+	call_in("direct", "Milliwatt");
+	CHECK(wait_for(&incoming, 10), "an ordinary call rings");
+	meower_mute(incoming, true); /* before answering, as the app does */
+	answer_and_listen();
+	sleep(2);
+	CHECK(size_of(heard) > 8000 && loudest(heard, 44) < 500, "the caller hears nothing from the phone");
+	int first = connected;
+	incoming = closed = 0;
+	meower_transfer(first, "*275110");
+	CHECK(wait_for(&closed, 10), "the call is handed to the server");
+	CHECK(wait_for(&incoming, 30), "and rings again once the caller has said why");
+	CHECK(!strcmp(caller, "[meower-screen] Ann, \"the\" Baker & Co; 100%"), "marked for the app");
+	connected = closed = 0;
+	remove(rx);
+	answer_and_listen();
+	sleep(8);
+	CHECK(!closed && loudness(44) > 3000, "the reason is played, then the two are connected");
+	meower_hangup(connected);
+	sleep(1);
+	hang_up_everything();
 
 	printf("== live voicemail\n");
 	call_in("live", "Milliwatt");

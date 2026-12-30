@@ -27,6 +27,8 @@ struct ActiveCall: Identifiable, Equatable {
     var isSpeaker = false
     var isSecure = false
     var isTransferring = false
+    /// The "Ask reason" button was pressed: the server asks the caller, then rings again.
+    var isAskingReason = false
     var startedAt = Date.now
     /// Set while asking a colleague, with the first person on hold.
     var consult: Consultation?
@@ -49,7 +51,7 @@ struct Consultation: Equatable {
 
 /// A one-off message for the person, shown as an alert.
 enum PhoneNotice: String, Identifiable {
-    case microphone, notConnected, transferFailed, colleagueUnavailable
+    case microphone, notConnected, transferFailed, colleagueUnavailable, askReasonFailed
     var id: String { rawValue }
 }
 
@@ -72,6 +74,8 @@ final class PhoneController {
     private(set) var voicemailCount = 0
     /// What other extensions are doing. Missing means the server has not said.
     private(set) var lines: [String: LineState] = [:]
+    /// True once the server has shown that it can ask callers why they call.
+    var canAskReason: Bool { lines[AskReason.line] != nil }
     private(set) var lastRegistrationError = ""
     var notice: PhoneNotice?
 
@@ -197,9 +201,9 @@ final class PhoneController {
 
     private func watchLines() {
         guard isRunning else { return }
-        let numbers = LineWatch.numbers(
+        let numbers = [AskReason.line] + LineWatch.numbers(
             contacts: store.contacts, history: store.history, ownNumber: store.account?.username ?? ""
-        )
+        ).prefix(LineWatch.limit - 1)
         lines = lines.filter { numbers.contains($0.key) }
         engine.watch(numbers)
     }
@@ -264,7 +268,16 @@ final class PhoneController {
         }
     }
 
-    func answer() {
+    func answer() { answer(askingReason: false) }
+
+    /// Picks up with the mic off and hands the call to the server, which asks the caller
+    /// and rings again with what they said.
+    func askReason() {
+        guard canAskReason, call?.purpose == .ordinary else { return }
+        answer(askingReason: true)
+    }
+
+    private func answer(askingReason: Bool) {
         guard let call, call.phase == .incoming else { return }
         Task {
             if !store.isDemo {
@@ -272,6 +285,10 @@ final class PhoneController {
                     notice = .microphone
                     return
                 }
+            }
+            if askingReason, self.call?.id == call.id, let id = call.engineID {
+                self.call?.isAskingReason = true
+                engine.setMute(id, true)
             }
             if usesSystemScreen {
                 system.requestAnswer(call.id) { [weak self] in
@@ -529,6 +546,8 @@ final class PhoneController {
         audio.stopRingback()
         audio.setProximity(false)
         call?.consult = nil
+        // Hanging up yourself also ends the question.
+        if byUser { call?.isAskingReason = false }
         if usesSystemScreen {
             if !byUser { system.reportEnded(uuid, failure: failure) }
         } else if !store.isDemo {
@@ -536,9 +555,10 @@ final class PhoneController {
         }
         call?.phase = .ended(failure)
 
-        // Leave the reason on screen for a moment.
+        // Leave the reason on screen for a moment, and longer to say that it will ring again.
+        let pause = failure != nil ? 2.5 : current.isAskingReason && !byUser ? 4 : 0.8
         Task {
-            try? await Task.sleep(for: .seconds(failure == nil ? 0.8 : 2.5))
+            try? await Task.sleep(for: .seconds(pause))
             if call?.id == uuid { call = nil }
             if isInBackground, !hasLiveCall { await disconnect() }
         }
@@ -593,6 +613,10 @@ final class PhoneController {
             call?.phase = .connected(since: .now)
             if usesSystemScreen, current.direction == .outgoing { system.reportConnected(current.id) }
             startPurpose(current.id)
+            if current.isAskingReason {
+                call?.isTransferring = true
+                engine.transfer(engineID, to: AskReason.destination(for: store.account?.username ?? ""))
+            }
 
         case .closed(let engineID, let code, let reason):
             guard let current = call, current.engineID == engineID else { return }
@@ -600,9 +624,16 @@ final class PhoneController {
             finish(current.id, failure: CallFailure(sipCode: code, reason: reason), byUser: false)
 
         case .transferFailed(let engineID):
-            guard call?.engineID == engineID else { return }
+            guard let current = call, current.engineID == engineID else { return }
             call?.isTransferring = false
-            notice = .transferFailed
+            if current.isAskingReason {
+                // The caller is still there: open the mic and say what happened.
+                call?.isAskingReason = false
+                engine.setMute(engineID, current.isMuted)
+                notice = .askReasonFailed
+            } else {
+                notice = .transferFailed
+            }
 
         case .secured(let engineID):
             if call?.engineID == engineID { call?.isSecure = true }

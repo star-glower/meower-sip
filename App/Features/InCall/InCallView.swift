@@ -74,7 +74,12 @@ struct InCallView: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 12)
             if call.phase == .incoming {
+                if phone.canAskReason, call.purpose == .ordinary { askReasonButton }
                 incomingButtons(call)
+            } else if call.isAskingReason {
+                // Nothing to press while the server takes over.
+                RoundButton(title: lang("call.end"), icon: "phone.down.fill", tint: .red) { phone.hangUp() }
+                    .opacity(call.isOver ? 0 : 1)
             } else if call.purpose == .liveVoicemail {
                 listeningControls(call)
             } else if call.purpose == .screening, call.connectedSince != nil {
@@ -97,7 +102,9 @@ struct InCallView: View {
     }
 
     @ViewBuilder private func status(_ call: ActiveCall) -> some View {
-        if call.isTransferring, !call.isOver {
+        if call.isAskingReason, call.phase != .incoming {
+            Text(lang("ask.asking")).multilineTextAlignment(.center)
+        } else if call.isTransferring, !call.isOver {
             Text(lang("call.transferring"))
         } else {
             switch call.phase {
@@ -200,6 +207,21 @@ struct InCallView: View {
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 20)
+    }
+
+    /// Like the system's own: have the caller say why before you take the call.
+    private var askReasonButton: some View {
+        Button {
+            phone.askReason()
+        } label: {
+            Label(lang("ask.button"), systemImage: "person.fill.questionmark")
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+        }
+        .buttonStyle(.glass)
+        .controlSize(.large)
+        .padding(.bottom, 14)
     }
 
     private func incomingButtons(_ call: ActiveCall) -> some View {

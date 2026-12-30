@@ -252,6 +252,7 @@ private struct PhoneAlerts: ViewModifier {
         case .notConnected: lang("alert.notConnected")
         case .transferFailed: lang("alert.transferFailed")
         case .colleagueUnavailable: lang("alert.colleague")
+        case .askReasonFailed: lang("alert.askReason")
         case nil: ""
         }
     }

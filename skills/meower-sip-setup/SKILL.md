@@ -13,7 +13,7 @@ FreePBX. The app works with a stock server. These five optional features need a 
 | Company directory | Typing `1` suggests `110 Anna` | [directory.md](references/directory.md) | — |
 | Ringing when closed | An alert rings the iPhone; tapping it takes the call | [alerts.md](references/alerts.md) | — |
 | Live Voicemail | Hear a message while it is being left, and pick up | [live-voicemail.md](references/live-voicemail.md) | the `meower-wake.conf` file |
-| Ask Reason for Calling | Hear why someone is calling before talking to them | [screening.md](references/screening.md) | the `meower-wake.conf` file |
+| Ask Reason for Calling | A button on ringing calls: hear why before talking | [screening.md](references/screening.md) | the `meower-wake.conf` file |
 | Voicemail list | See, play and delete messages in the app | [voicemail-list.md](references/voicemail-list.md) | — |
 
 Read the guide for a feature completely before changing anything for it. When installing several,
@@ -28,7 +28,7 @@ git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
 ## Rules
 
 - **Ask first** for anything you cannot find out: which extension(s), which inbound route (only
-  for Ask Reason for Calling), and the server name the iPhone uses.
+  for automatic Ask Reason for Calling; the button needs none), and the server name the iPhone uses.
 - **Back up before the first change** (`fwconsole backup` if the Backup module is set up,
   otherwise copy `/etc/asterisk` and dump the `asterisk` database). Say where the backup is.
 - Change only the extensions and routes the person named.

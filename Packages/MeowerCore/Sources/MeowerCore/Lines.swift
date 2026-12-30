@@ -5,6 +5,15 @@ public enum LineState: String, Sendable, Equatable {
     case free, ringing, busy, offline
 }
 
+/// The "Ask reason" button: the server entry in companion/screening/meower-screen.conf.
+public enum AskReason {
+    /// Watched like an extension. An answer means the server can do it.
+    public static let line = "*275"
+
+    /// Where a phone hands a ringing call so its caller is asked and the phone rings again.
+    public static func destination(for extensionNumber: String) -> String { line + extensionNumber }
+}
+
 public enum LineWatch {
     /// The server is asked about each one separately, so the list is kept short.
     public static let limit = 60

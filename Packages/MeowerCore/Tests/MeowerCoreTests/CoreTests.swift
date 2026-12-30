@@ -209,3 +209,8 @@ private func wav(_ samples: [Int16]) -> Data {
     let text = "Copyright (c) Someone\nAll rights reserved.\n\n\n1. Keep the\n   notice.\n2. No\n   warranty.\n"
     #expect(LicenseText.reflow(text) == "Copyright (c) Someone All rights reserved.\n\n1. Keep the notice.\n\n2. No warranty.")
 }
+
+@Test func askReasonDestination() {
+    #expect(AskReason.destination(for: "110") == "*275110")
+    #expect(DialString.clean(AskReason.destination(for: "110")) == "*275110")
+}
