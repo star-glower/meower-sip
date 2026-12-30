@@ -1,0 +1,6 @@
+Mac OS X 26.7.3 aarch64
+out	coreaudio,Apple Virtual Sound Device	Apple Virtual Sound Device
+in	coreaudio,Apple Virtual Sound Device	Apple Virtual Sound Device
+in	coreaudio,Null Audio Device	Null Audio Device
+out	coreaudio,Null Audio Device	Null Audio Device
+
