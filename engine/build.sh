@@ -60,6 +60,12 @@ patch_sources() {
 	clock_id = CLOCK_BOOTTIME;\
 #elif defined(CLOCK_MONOTONIC_RAW)/' "$tmr"
   grep -q 'CLOCK_BOOTTIME' "$tmr" || { echo "clock patch did not apply" >&2; exit 1; }
+
+  # libre 4.14.0 asks for a lock that is only "recursive". Android insists on "plain" as well
+  # and refuses otherwise, so that nothing starts. Elsewhere "plain" is zero.
+  local main="$WORK/src/re/src/main/main.c"
+  sed -i.orig 's/mutex_alloc_tp(&re->mutex, mtx_recursive)/mutex_alloc_tp(\&re->mutex, mtx_plain | mtx_recursive)/' "$main"
+  grep -q 'mtx_plain | mtx_recursive' "$main" || { echo "lock patch did not apply" >&2; exit 1; }
 }
 
 # configure <log file> <cmake arguments...>: quiet when it works, shows everything when it fails.

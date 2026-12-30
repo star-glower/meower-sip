@@ -24,3 +24,4 @@ android/.kotlin/
 *.keystore
 emulator.log
 sdk.log
+__pycache__/

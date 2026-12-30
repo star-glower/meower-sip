@@ -95,10 +95,33 @@ def tap(text, seconds=15):
     return bool(place)
 
 
+def is_drawn():
+    """The app's background is a gradient; before it there is one plain colour."""
+    pixels = adb("exec-out", "screencap")[16:]
+    return len({pixels[i:i + 3] for i in range(0, len(pixels) - 4, 4 * 4999)}) > 12
+
+
 def start(extras="", stop=True):
     if stop:
         shell(f"am force-stop {APP}")
+    begin = time.time()
     shell(f"am start -W -n {APP}/.ui.MainActivity {extras}")
+    # The emulator draws without a graphics card, so the glass takes a while.
+    if not wait(is_drawn, 6):
+        # Writes down what every thread is doing, see save_traces.
+        shell(f"kill -3 $(pidof {APP})")
+    drawn = wait(is_drawn, 40)
+    say(f"     {'drawn' if drawn else 'NOT drawn'} after {time.time() - begin:.1f} s")
+
+
+def save_traces():
+    """What the app was doing when it was too slow, for the first few times."""
+    adb("root")
+    adb("wait-for-device")
+    for number, name in enumerate(shell("ls -tr /data/anr").split()[:4]):
+        text = shell(f"cat /data/anr/{name}")
+        if APP in text:
+            (out / f"slow-{number}.txt").write_text(text[:400_000])
 
 
 def crashed():
@@ -108,7 +131,7 @@ def crashed():
 
 def demo():
     start()
-    time.sleep(5)
+    time.sleep(2)
     picture("setup")
     for tab in ["calls", "people", "keypad", "voicemail", "settings"]:
         if tab == "keypad" and kind == "tablet":
@@ -197,8 +220,9 @@ remove_existing=yes
 exten => 600,1,Answer()
  same => n,Echo()
 """)
+        server = open(out / "asterisk.txt", "w")
         self.process = subprocess.Popen(
-            ["asterisk", "-C", str(self.home / "etc/asterisk.conf"), "-f"], stdout=log, stderr=log)
+            ["asterisk", "-C", str(self.home / "etc/asterisk.conf"), "-f"], stdout=server, stderr=server)
 
     def write(self, name, text):
         (self.home / "etc" / name).write_text(text)
@@ -295,10 +319,14 @@ def calls():
 adb("install", "-r", "-g", apk, check=True)
 shell(f"dumpsys deviceidle whitelist +{APP}")
 shell("settings put global window_animation_scale 0")
+# Right after its first start the system is still busy with itself.
+wait(lambda: float(shell("cat /proc/loadavg").split()[0] or 9) < 3, 90)
+say(shell("uptime").strip())
 demo()
 if kind == "phone":
     calls()
-(out / "logcat.txt").write_bytes(adb("logcat", "-d", "-v", "time", "-t", "3000"))
+(out / "logcat.txt").write_bytes(adb("logcat", "-d", "-v", "time", "-t", "20000"))
+save_traces()
 for problem in problems:
     print(f"::error::Android {kind}: {problem}")
 sys.exit(1 if problems else 0)

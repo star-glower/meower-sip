@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,12 +67,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -137,20 +140,19 @@ fun Frame(
     content: @Composable (PaddingValues) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val layer = rememberLayerBackdrop()
-    val window = palette.window
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val below = maxOf(WindowInsets.navigationBars.union(WindowInsets.ime).asPaddingValues().calculateBottomPadding(), LocalBarHeight.current)
     val side = maxOf(16.dp, (maxWidth - 680.dp) / 2)
 
     Box(
-        Modifier.fillMaxSize().layerBackdrop(layer).drawWithContent {
+        Modifier.fillMaxSize().layerBackdrop(layer).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
             drawContent()
             // Text fades out before it gets under the clock.
             val height = (top + 58.dp).toPx()
             drawRect(
-                Brush.verticalGradient(0f to window, 0.45f to window.copy(alpha = 0.75f), 1f to window.copy(alpha = 0f), endY = height),
+                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.05f), 0.45f to Color.Black.copy(alpha = 0.25f), 1f to Color.Black, endY = height),
                 size = Size(size.width, height),
-                alpha = 0.92f,
+                blendMode = BlendMode.DstIn,
             )
         },
     ) {
