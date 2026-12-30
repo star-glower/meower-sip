@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Where to read the extension list from. See companion/README.md.
+/// Where to read the extension list from. See the README's "Company directory".
 struct DirectoryFormView: View {
     /// Set during setup: called after a successful sync or when skipped.
     var onDone: (() -> Void)?
@@ -16,7 +16,7 @@ struct DirectoryFormView: View {
     @State private var isBusy = false
     @State private var loaded = false
 
-    private let guide = URL(string: "https://github.com/star-glower/meower-sip/blob/claude/initial-app/companion/README.md")!
+    private let guide = URL(string: "https://github.com/star-glower/meower-sip/blob/claude/initial-app/README.md#company-directory")!
 
     var body: some View {
         Form {

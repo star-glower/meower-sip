@@ -50,6 +50,24 @@ public enum CallDuration {
     }
 }
 
+/// What a call is for. The server features in companion/ say so with a mark before the caller's name.
+public enum CallPurpose: Sendable, Equatable {
+    case ordinary
+    /// The caller recorded why they are calling; it is played when the call is answered.
+    case screening
+    /// Someone is leaving a voicemail, and answering only listens.
+    case liveVoicemail
+
+    /// Splits the name the server sent into the purpose and the caller's own name.
+    public static func read(_ serverName: String) -> (purpose: CallPurpose, name: String) {
+        for (mark, purpose) in [("[meower-screen]", CallPurpose.screening), ("[meower-live]", .liveVoicemail)]
+        where serverName.hasPrefix(mark) {
+            return (purpose, serverName.dropFirst(mark.count).trimmingCharacters(in: .whitespaces))
+        }
+        return (.ordinary, serverName)
+    }
+}
+
 /// Why a call ended without (or during) a conversation, in terms a person understands.
 public enum CallFailure: String, Sendable {
     case busy, declined, notFound, unavailable, noAnswer, incompatible, forbidden, server, network

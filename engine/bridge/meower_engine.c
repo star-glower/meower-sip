@@ -77,6 +77,19 @@ static char pending_digit;
 static struct tmr stop_timer;
 static struct tmr dtmf_timer;
 
+/* SIP writes a quote inside a display name as \" and a backslash as \\. */
+static void copy_display_name(char *out, size_t size, const char *name)
+{
+	size_t n = 0;
+
+	for (const char *p = name ? name : ""; *p && n + 1 < size; p++) {
+		if (*p == '\\' && p[1])
+			p++;
+		out[n++] = *p;
+	}
+	out[n] = '\0';
+}
+
 static void emit(enum meower_event_type type, int call, int scode,
 		 const char *text)
 {
@@ -200,6 +213,7 @@ static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
 
 	case BEVENT_CALL_INCOMING: {
 		char user[128];
+		char name[256];
 		meower_event out = {.type = MEOWER_EV_INCOMING, .text = ""};
 
 		if (current && current != call) {
@@ -211,7 +225,8 @@ static void on_event(enum bevent_ev ev, struct bevent *event, void *arg)
 		copy_peer(user, sizeof(user), call_peeruri(call));
 		out.call = current_id;
 		out.peer_user = user;
-		out.peer_name = call_peername(call) ? call_peername(call) : "";
+		copy_display_name(name, sizeof(name), call_peername(call));
+		out.peer_name = name;
 		if (handler)
 			handler(&out, handler_context);
 		break;

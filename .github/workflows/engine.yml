@@ -3,9 +3,9 @@ name: SIP engine
 
 on:
   push:
-    paths: ["engine/**", ".github/workflows/engine.yml"]
+    paths: ["engine/**", "companion/**", ".github/workflows/engine.yml"]
   pull_request:
-    paths: ["engine/**", ".github/workflows/engine.yml"]
+    paths: ["engine/**", "companion/**", ".github/workflows/engine.yml"]
   workflow_dispatch:
 
 permissions:

@@ -14,6 +14,16 @@ struct SettingsView: View {
 
     private let sourceURL = URL(string: "https://github.com/star-glower/meower-sip")!
 
+    /// The server features, each with the part of the README that sets it up.
+    private var guides: [(title: String, icon: String, anchor: String)] {
+        [
+            (lang("settings.guide.alerts"), "bell.badge", "#ringing-when-the-app-is-closed"),
+            (lang("live.title"), "waveform", "#live-voicemail"),
+            (lang("settings.guide.screening"), "person.fill.questionmark", "#ask-reason-for-calling"),
+            (lang("directory.title"), "person.2", "#company-directory"),
+        ]
+    }
+
     private var version: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "?"
@@ -25,6 +35,18 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 if store.isDemo { demoSection } else { accountSections }
+
+                Section {
+                    ForEach(guides, id: \.anchor) { guide in
+                        Link(destination: URL(string: sourceURL.absoluteString + "/blob/claude/initial-app/README.md" + guide.anchor)!) {
+                            Label(guide.title, systemImage: guide.icon)
+                        }
+                    }
+                } header: {
+                    Text(lang("settings.server"))
+                } footer: {
+                    Text(lang("settings.server.hint"))
+                }
 
                 Section {
                     Picker(lang("settings.language"), selection: $language) {
@@ -117,6 +139,10 @@ struct SettingsView: View {
     private var demoSection: some View {
         Section {
             Button(lang("demo.incoming"), systemImage: "phone.arrow.down.left") { phone.simulateIncoming() }
+            Button(lang("demo.screened"), systemImage: "person.fill.questionmark") {
+                phone.simulateIncoming(.screening)
+            }
+            Button(lang("demo.live"), systemImage: "waveform") { phone.simulateIncoming(.liveVoicemail) }
             Button(lang("demo.leave"), role: .destructive) {
                 Task {
                     await phone.disconnect()

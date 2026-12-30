@@ -147,3 +147,11 @@ private func record(_ number: String, at seconds: TimeInterval, name: String? = 
     #expect(DirectoryAddress.url(from: "https://user:pass@pbx") == nil)
     #expect(DirectoryAddress.url(from: "") == nil)
 }
+
+@Test func serverMarksSayWhatACallIsFor() {
+    #expect(CallPurpose.read("Ann Baker") == (.ordinary, "Ann Baker"))
+    #expect(CallPurpose.read("[meower-screen] Ann") == (.screening, "Ann"))
+    #expect(CallPurpose.read("[meower-live] Ann") == (.liveVoicemail, "Ann"))
+    #expect(CallPurpose.read("[meower-live] ") == (.liveVoicemail, ""))
+    #expect(CallPurpose.read("Ann [meower-live]") == (.ordinary, "Ann [meower-live]"))
+}

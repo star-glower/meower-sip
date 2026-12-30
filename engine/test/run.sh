@@ -8,11 +8,13 @@ WORK=${MEOWER_ENGINE_WORK:-$here/../build}
 tmp=$(mktemp -d)
 conf="$tmp/etc/asterisk.conf"
 pid=
+alerts_pid=
 # The engine will not call a loopback address, so use this machine's own one.
 addr=$(hostname -I | awk '{print $1}')
 
 cleanup() {
   [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+  [ -z "$alerts_pid" ] || kill "$alerts_pid" 2>/dev/null || true
   wait 2>/dev/null || true
   rm -rf "$tmp"
 }
@@ -37,7 +39,7 @@ astspooldir => $tmp/spool
 astdatadir => /usr/share/asterisk
 astvarlibdir => /var/lib/asterisk
 EOF
-printf '[modules]\nautoload=yes\nnoload => chan_sip.so\n' >"$tmp/etc/modules.conf"
+printf '[modules]\nautoload=yes\nnoload => chan_sip.so\nnoload => app_voicemail_imap.so\nnoload => app_voicemail_odbc.so\n' >"$tmp/etc/modules.conf"
 printf '[general]\n' >"$tmp/etc/asterisk_general.conf"
 printf '[general]\nrtpstart=16000\nrtpend=16200\n' >"$tmp/etc/rtp.conf"
 printf '[general]\nformat=wav\n[default]\n110 => 1234,Test\n111 => 1234,Test\n' >"$tmp/etc/voicemail.conf"
@@ -115,7 +117,24 @@ exten => 607,1,Ringing()
  same => n,Wait(1)
  same => n,Answer()
  same => n,Wait(30)
+
+; Test callers for the features in companion/. Their name is deliberately awkward.
+[callers]
+exten => closed,1,Gosub(who,s,1)
+ same => n,Dial(Local/110@meower-wake,50)
+exten => screened,1,Gosub(who,s,1)
+ same => n,Goto(meower-screen,110,1)
+exten => live,1,Gosub(who,s,1)
+ same => n,Goto(meower-live,110,1)
+
+[who]
+exten => s,1,Set(CALLERID(num)=111)
+ same => n,Set(CALLERID(name)=${BASE64_DECODE(QW5uLCAidGhlIiAoQmFrZXIpICYgQ287IDEwMCU=)})
+ same => n,Return()
 EOF
+for part in wake/meower-wake screening/meower-screen live-voicemail/meower-live; do
+  printf '#include "%s"\n' "$here/../../companion/$part.conf" >>"$tmp/etc/extensions.conf"
+done
 
 # One unheard voicemail for each extension.
 for ext in 110 111; do
@@ -152,6 +171,70 @@ if grep -a -E 'Received SIP (request|response).* from (UDP|TCP):' "$tmp/log/sip.
   exit 1
 fi
 echo "ok: with TLS selected, nothing was sent in clear"
+
+# A stand-in for the Bark server: writes down every alert.
+alerts="$tmp/alerts"
+touch "$alerts"
+python3 -u - "$alerts" >"$tmp/alerts.port" <<'PY' &
+import http.server, sys, urllib.parse
+
+class Alerts(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        fields = dict(urllib.parse.parse_qsl(body))
+        fields.pop("id", None)
+        with open(sys.argv[1], "a") as out:
+            print(self.path, *(f"{k}={fields[k]}" for k in sorted(fields)), sep="|", file=out)
+        self.send_response(200)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+server = http.server.HTTPServer(("127.0.0.1", 0), Alerts)
+print(server.server_port)
+server.serve_forever()
+PY
+alerts_pid=$!
+for _ in $(seq 50); do [ -s "$tmp/alerts.port" ] && break; sleep 0.1; done
+asterisk -C "$conf" -rx "database put meower-push 110 http://127.0.0.1:$(cat "$tmp/alerts.port")/KEY" >/dev/null
+
+"$WORK/host/features" "$addr" "$conf" "$tmp/features.wav" ||
+  { echo "--- asterisk log"; tail -n 60 "$tmp/log/console.log"; exit 1; }
+ring='/KEY|body=Tap to answer|call=1|group=Meower|level=timeSensitive|title=Ann, "the" Baker & Co; 100%|url=meower://wake'
+[ "$(cat "$alerts")" = "$ring" ] || { echo "FAIL: unexpected alerts:" >&2; cat "$alerts" >&2; exit 1; }
+echo "ok: the closed app got exactly one alert"
+if compgen -G "$tmp/spool/tmp/meower-reason-*" >/dev/null; then
+  echo "FAIL: a recorded reason was left behind" >&2
+  exit 1
+fi
+echo "ok: recorded reasons are deleted"
+# Two messages were left: after pressing 2, and before picking up.
+[ "$(ls "$tmp"/spool/voicemail/default/110/INBOX/msg*.txt | wc -l)" = 3 ] ||
+  { echo "FAIL: unexpected voicemails:" >&2; ls "$tmp"/spool/voicemail/default/110/INBOX >&2; exit 1; }
+echo "ok: what was said before picking up is kept as a voicemail"
+if asterisk -C "$conf" -rx 'database show meower-call' | grep -q /meower-call/; then
+  echo "FAIL: call notes were left behind" >&2
+  exit 1
+fi
+echo "ok: nothing is left in the database"
+
+# Nobody opens the app, and the caller gives up.
+: >"$alerts"
+asterisk -C "$conf" -rx 'channel originate Local/closed@callers application Echo' >/dev/null 2>&1 &
+sleep 3
+asterisk -C "$conf" -rx 'channel request hangup all' >/dev/null
+sleep 2
+grep -q 'body=Missed call|group=Meower|title=Ann, ' "$alerts" ||
+  { echo "FAIL: no missed call alert:" >&2; cat "$alerts" >&2; exit 1; }
+echo "ok: a missed call replaces the alert"
+
+: >"$alerts"
+asterisk -C "$conf" -rx 'channel originate Local/live@callers application Wait 6' >/dev/null 2>&1 &
+sleep 9
+expected='/KEY|body=Leaving a voicemail now|call=1|group=Meower|level=timeSensitive|title=Ann, "the" Baker & Co; 100%|url=meower://wake'
+[ "$(cat "$alerts")" = "$expected" ] || { echo "FAIL: unexpected alerts:" >&2; cat "$alerts" >&2; exit 1; }
+echo "ok: live voicemail alerts a closed app, without a missed call after it"
 
 echo "== a certificate from someone else must be refused"
 "$WORK/host/calltest-badcert" "$addr" 15061 "$tmp/keys/other.pem"

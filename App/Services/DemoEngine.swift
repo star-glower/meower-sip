@@ -23,9 +23,14 @@ final class DemoEngine: PhoneEngine {
         return call
     }
 
-    func simulateIncoming() {
+    func simulateIncoming(_ purpose: CallPurpose) {
         let call = newCall()
-        later(0.1, call: call, [.incoming(call: call, number: "111", name: "Ion Rusu")])
+        let mark = switch purpose {
+        case .ordinary: ""
+        case .screening: "[meower-screen] "
+        case .liveVoicemail: "[meower-live] "
+        }
+        later(0.1, call: call, [.incoming(call: call, number: "111", name: mark + "Ion Rusu")])
     }
 
     func answer(_ call: Int32) { later(0.3, call: call, [.connected(call: call)]) }

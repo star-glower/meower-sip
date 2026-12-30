@@ -11,12 +11,15 @@ An open-source iPhone phone app for **FreePBX**, with Apple's Liquid Glass desig
 - The iPhone's own call screen, mute, speaker, hold, keypad tones, transfer
 - Keypad that suggests extensions as you type
 - Recents, favourites, contacts, voicemail count
-- Company directory from your server ([two-minute setup](companion/README.md))
+- [Company directory](#company-directory) from your server
+- [Rings when the app is closed](#ringing-when-the-app-is-closed), for free, without a paid Apple account
+- [Live Voicemail](#live-voicemail): hear a message while it is left, and pick up
+- [Ask Reason for Calling](#ask-reason-for-calling): hear why before you talk
 - English, German, Russian and Romanian, light and dark
 - A demo mode that needs no server
 
-**Calls only ring while Meower is open.** Ringing when the app is closed needs a push
-service and is planned, along with screening and Live Voicemail. See [PLAN.md](PLAN.md).
+Out of the box, calls ring while Meower is open. The last three features above are set up
+on your server, see [below](#set-up-your-phone-system).
 
 ## Get the IPA
 
@@ -27,7 +30,7 @@ service and is planned, along with screening and Live Voicemail. See [PLAN.md](P
 
 Requires iOS 26 or newer.
 
-## Set up
+## Set up the app
 
 You need your server's address, an extension number and its **Secret** (FreePBX:
 Applications → Extensions).
@@ -36,6 +39,119 @@ Meower uses TLS by default, which FreePBX does not switch on by itself. Either e
 it (Settings → Asterisk SIP Settings, with a certificate from Certificate Management),
 or choose UDP in the app under **Advanced**. UDP is not encrypted, so keep it to your
 own network or a VPN.
+
+## Set up your phone system
+
+These prompts are for an AI assistant that can work on your server, such as ChatGPT Codex or
+Claude Code. Fill in the ⟨…⟩ parts and paste. Prefer to do it by hand? Each section links to
+the steps.
+
+### Everything at once
+
+```text
+You can run commands on my FreePBX server (over SSH). Set up all of Meower SIP's server features.
+
+My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org⟩.
+For Ask Reason for Calling, use the inbound route ⟨number or name⟩ (or skip that feature).
+
+Get the instructions with:
+git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then all four guides in references/: directory, alerts, live-voicemail and screening, in that order, and follow them exactly.
+
+Back up before changing anything. Only change what I named above. Do not expose the
+FreePBX web page to the internet, and ask me before opening any firewall port. Test what
+you can, and at the end tell me what to do on my iPhone, everything you changed, what
+is still untested, and how to undo it.
+```
+
+### Company directory
+
+Typing `1` suggests `110 Anna`. Read-only: extension numbers and names, behind an access key.
+[Steps by hand](skills/meower-sip-setup/references/directory.md)
+
+```text
+You can run commands on my FreePBX server (over SSH). Install Meower SIP's company directory.
+
+The server's name for my iPhone is ⟨pbx.example.org⟩.
+
+Get the instructions with:
+git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then references/directory.md, and follow them exactly.
+
+Back up before changing anything. Only change what I named above. Do not expose the
+FreePBX web page to the internet, and ask me before opening any firewall port. Test what
+you can, and at the end tell me what to do on my iPhone, everything you changed, what
+is still untested, and how to undo it.
+```
+
+### Ringing when the app is closed
+
+Your server sends a loud alert through your own [Bark](https://github.com/Finb/Bark) server;
+tap it and Meower takes the call. It is a notification, not the iPhone's call screen.
+[Steps by hand](skills/meower-sip-setup/references/alerts.md)
+
+```text
+You can run commands on my FreePBX server (over SSH). Make my iPhone ring through Bark when Meower SIP is closed.
+
+My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org⟩.
+
+Get the instructions with:
+git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then references/alerts.md, and follow them exactly.
+
+Back up before changing anything. Only change what I named above. Do not expose the
+FreePBX web page to the internet, and ask me before opening any firewall port. Test what
+you can, and at the end tell me what to do on my iPhone, everything you changed, what
+is still untested, and how to undo it.
+```
+
+### Live Voicemail
+
+While someone leaves a message your iPhone rings: listen without being heard, and pick up if it
+matters. Sound only, no transcript.
+[Steps by hand](skills/meower-sip-setup/references/live-voicemail.md)
+
+```text
+You can run commands on my FreePBX server (over SSH). Set up Meower SIP's Live Voicemail.
+
+My extension is ⟨110⟩.
+
+Get the instructions with:
+git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then references/live-voicemail.md, and follow them exactly.
+
+Back up before changing anything. Only change what I named above. Do not expose the
+FreePBX web page to the internet, and ask me before opening any firewall port. Test what
+you can, and at the end tell me what to do on my iPhone, everything you changed, what
+is still untested, and how to undo it.
+```
+
+### Ask Reason for Calling
+
+Callers on the lines you choose say why they are calling; you hear it, then accept, send to
+voicemail or decline.
+[Steps by hand](skills/meower-sip-setup/references/screening.md)
+
+```text
+You can run commands on my FreePBX server (over SSH). Set up Meower SIP's Ask Reason for Calling.
+
+My extension is ⟨110⟩. Use it on the inbound route ⟨number or name⟩.
+
+Get the instructions with:
+git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then references/screening.md, and follow them exactly.
+
+Back up before changing anything. Only change what I named above. Do not expose the
+FreePBX web page to the internet, and ask me before opening any firewall port. Test what
+you can, and at the end tell me what to do on my iPhone, everything you changed, what
+is still untested, and how to undo it.
+```
+
+### Use it as a skill
+
+[`skills/meower-sip-setup`](skills/meower-sip-setup/SKILL.md) is a ready-made skill. Copy the
+folder into your assistant's skills folder (for Claude Code, `~/.claude/skills/`), or upload it
+where your assistant accepts skills. Then just ask, for example "set up Live Voicemail on my PBX".
 
 ## Build your own copy
 
@@ -48,7 +164,7 @@ Do not rely on this app to reach emergency services.
 
 ## Licence and trademarks
 
-The app is Apache-2.0, see [LICENSE](LICENSE). The server script in `companion/` is
+The app is Apache-2.0, see [LICENSE](LICENSE). The server files in `companion/` are
 AGPL-3.0. Included parts keep their own licences: libre, baresip, Opus and libg722
 their permissive terms, OpenSSL Apache-2.0, and the certificate list
 `App/Resources/cacert.pem` (Mozilla's roots, via certifi) MPL-2.0.

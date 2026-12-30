@@ -66,7 +66,11 @@ struct InCallView: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 12)
             if call.phase == .incoming {
-                incomingButtons
+                incomingButtons(call)
+            } else if call.purpose == .liveVoicemail {
+                listeningControls(call)
+            } else if call.purpose == .screening, call.connectedSince != nil {
+                screeningControls(call)
             } else {
                 controls(call)
             }
@@ -91,10 +95,19 @@ struct InCallView: View {
             switch call.phase {
             case .dialing: Text(lang("call.calling"))
             case .ringing: Text(lang("call.ringing"))
-            case .incoming: Text(lang("call.incoming"))
+            case .incoming:
+                switch call.purpose {
+                case .ordinary: Text(lang("call.incoming"))
+                case .screening: Text(lang("screen.incoming")).multilineTextAlignment(.center)
+                case .liveVoicemail: Text(lang("live.incoming"))
+                }
             case .connecting: Text(lang("call.connecting"))
             case .connected(let since):
-                if call.isOnHold {
+                if call.purpose == .liveVoicemail {
+                    Label(lang("live.listening"), systemImage: "mic.slash.fill")
+                } else if call.purpose == .screening {
+                    Text(lang("screen.playing")).multilineTextAlignment(.center)
+                } else if call.isOnHold {
                     Text(lang("call.onHold"))
                 } else {
                     TimelineView(.periodic(from: since, by: 1)) { context in
@@ -106,13 +119,46 @@ struct InCallView: View {
         }
     }
 
-    private var incomingButtons: some View {
-        HStack {
-            RoundButton(title: lang("call.decline"), icon: "phone.down.fill", tint: .red) { phone.hangUp() }
+    private func incomingButtons(_ call: ActiveCall) -> some View {
+        let live = call.purpose == .liveVoicemail
+        return HStack {
+            RoundButton(title: live ? lang("live.ignore") : lang("call.decline"), icon: "phone.down.fill", tint: .red) {
+                phone.hangUp()
+            }
             Spacer()
-            RoundButton(title: lang("call.answer"), icon: "phone.fill", tint: .green) { phone.answer() }
+            RoundButton(title: live ? lang("live.listen") : lang("call.answer"), icon: live ? "ear.fill" : "phone.fill",
+                        tint: .green) {
+                phone.answer()
+            }
         }
         .padding(.horizontal, 20)
+    }
+
+    /// Live voicemail: hear the message being left, and step in if it matters.
+    private func listeningControls(_ call: ActiveCall) -> some View {
+        GlassEffectContainer(spacing: 16) {
+            HStack(spacing: 24) {
+                RoundButton(title: lang("live.stop"), icon: "xmark", tint: .red) { phone.hangUp() }
+                RoundButton(title: lang("call.speaker"), icon: "speaker.wave.3.fill", isOn: call.isSpeaker) {
+                    phone.toggleSpeaker()
+                }
+                RoundButton(title: lang("live.pickUp"), icon: "phone.fill", tint: .green) { phone.send(digit: "1") }
+                    .disabled(call.connectedSince == nil)
+            }
+        }
+        .disabled(call.isOver)
+    }
+
+    /// Ask Reason for Calling: the recording is playing; choose while it does.
+    private func screeningControls(_ call: ActiveCall) -> some View {
+        GlassEffectContainer(spacing: 16) {
+            HStack(spacing: 24) {
+                RoundButton(title: lang("call.decline"), icon: "phone.down.fill", tint: .red) { phone.send(digit: "3") }
+                RoundButton(title: lang("screen.voicemail"), icon: "recordingtape") { phone.send(digit: "2") }
+                RoundButton(title: lang("screen.accept"), icon: "phone.fill", tint: .green) { phone.send(digit: "1") }
+            }
+        }
+        .disabled(call.isOver)
     }
 
     private func controls(_ call: ActiveCall) -> some View {

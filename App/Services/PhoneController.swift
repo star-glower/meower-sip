@@ -19,6 +19,9 @@ struct ActiveCall: Identifiable, Equatable {
     var name: String?
     var direction: CallRecord.Direction
     var phase: Phase
+    var purpose = CallPurpose.ordinary
+    /// A screened call that was sent to voicemail or declined.
+    var wasTurnedAway = false
     var isMuted = false
     var isOnHold = false
     var isSpeaker = false
@@ -287,8 +290,38 @@ final class PhoneController {
         audio.setProximity(call.isSpeaker)
     }
 
+    /// Also reached from the keypad of Apple's call screen, so the server features react there too.
     func send(digit: Character) {
-        if let id = call?.engineID, call?.connectedSince != nil { engine.sendDigit(id, digit) }
+        guard let current = call, let id = current.engineID, current.connectedSince != nil else { return }
+        engine.sendDigit(id, digit)
+        switch current.purpose {
+        case .liveVoicemail where digit == "1":
+            call?.purpose = .ordinary
+            if current.isMuted { toggleMute() }
+        case .screening where "123".contains(digit):
+            call?.purpose = .ordinary
+            call?.wasTurnedAway = digit != "1"
+        default:
+            break
+        }
+    }
+
+    /// The mic stays off while only listening. The server does not pass it on either,
+    /// but this also holds if a caller's name merely imitates the server's mark.
+    private func startPurpose(_ uuid: UUID) {
+        guard let current = call, current.id == uuid else { return }
+        switch current.purpose {
+        case .liveVoicemail:
+            if !current.isMuted { toggleMute() }
+        case .screening:
+            // By now the server has connected the call, so the choice is no longer offered.
+            Task {
+                try? await Task.sleep(for: .seconds(15))
+                if call?.id == uuid, call?.purpose == .screening { call?.purpose = .ordinary }
+            }
+        case .ordinary:
+            break
+        }
     }
 
     func transfer(to input: String) {
@@ -298,8 +331,8 @@ final class PhoneController {
         engine.transfer(id, to: number)
     }
 
-    func simulateIncoming() {
-        (engine as? DemoEngine)?.simulateIncoming()
+    func simulateIncoming(_ purpose: CallPurpose = .ordinary) {
+        (engine as? DemoEngine)?.simulateIncoming(purpose)
     }
 
     // MARK: Performing actions
@@ -349,21 +382,31 @@ final class PhoneController {
         guard let current = call, current.id == uuid, !current.isOver else { return }
         let connected = current.connectedSince
 
-        let outcome: CallRecord.Outcome = if connected != nil {
+        let outcome: CallRecord.Outcome = if current.wasTurnedAway {
+            .declined
+        } else if current.purpose == .liveVoicemail {
+            .missed
+        } else if connected != nil {
             .answered
         } else if current.direction == .incoming {
             byUser ? .declined : .missed
         } else {
             failure == nil ? .unanswered : .failed
         }
-        store.add(CallRecord(
-            number: current.number,
-            name: current.name,
-            direction: current.direction,
-            outcome: outcome,
-            date: current.startedAt,
-            duration: connected.map { Date.now.timeIntervalSince($0) } ?? 0
-        ))
+        // A voicemail nobody picked up usually follows a ring that is already listed as missed.
+        let listedAlready = current.purpose == .liveVoicemail && store.history.first.map {
+            $0.number == current.number && current.startedAt.timeIntervalSince($0.date) < 180
+        } == true
+        if !listedAlready {
+            store.add(CallRecord(
+                number: current.number,
+                name: current.name,
+                direction: current.direction,
+                outcome: outcome,
+                date: current.startedAt,
+                duration: connected.map { Date.now.timeIntervalSince($0) } ?? 0
+            ))
+        }
 
         audio.stopRingback()
         audio.setProximity(false)
@@ -429,6 +472,7 @@ final class PhoneController {
             audio.stopRingback()
             call?.phase = .connected(since: .now)
             if usesSystemScreen, current.direction == .outgoing { system.reportConnected(current.id) }
+            startPurpose(current.id)
 
         case .closed(let engineID, let code, let reason):
             guard let current = call, current.engineID == engineID else { return }
@@ -456,15 +500,22 @@ final class PhoneController {
             engine.hangUp(engineID)
             return
         }
-        let name = store.name(for: number) ?? (serverName.isEmpty || serverName == number ? nil : serverName)
-        let new = ActiveCall(engineID: engineID, number: number, name: name, direction: .incoming, phase: .incoming)
+        let (purpose, caller) = CallPurpose.read(serverName)
+        let name = store.name(for: number) ?? (caller.isEmpty || caller == number ? nil : caller)
+        var new = ActiveCall(engineID: engineID, number: number, name: name, direction: .incoming, phase: .incoming)
+        new.purpose = purpose
         call = new
         hasEarlyMedia = false
         usesSystemScreen = !store.isDemo
         guard usesSystemScreen else { return }
 
         audio.configure()
-        system.reportIncoming(new.id, number: number, name: name) { [weak self] shown in
+        var shownName = name
+        if purpose == .liveVoicemail {
+            let lang = UserDefaults.standard.string(forKey: "language").flatMap(AppLanguage.init) ?? .system
+            shownName = lang("live.title") + ": " + new.title
+        }
+        system.reportIncoming(new.id, number: number, name: shownName) { [weak self] shown in
             // A Focus or the block list can hide the call; the caller then gets "busy".
             guard let self, !shown, self.call?.id == new.id else { return }
             self.engine.hangUp(engineID)

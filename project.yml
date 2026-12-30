@@ -42,6 +42,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, de, ru, ro, ro-MD]
+        # "meower://wake", opened by the alert that says someone is calling.
+        CFBundleURLTypes:
+          - CFBundleURLName: $(MEOWER_BUNDLE_ID)
+            CFBundleURLSchemes: [meower]
         UILaunchScreen: {}
         # Keeps a call alive while another app is in front.
         UIBackgroundModes: [audio, voip]
