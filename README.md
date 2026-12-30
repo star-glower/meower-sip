@@ -26,8 +26,8 @@ on your server, see [below](#set-up-your-phone-system).
 
 ## Get the IPA
 
-1. Open the **Actions** tab and pick the newest **Build IPA** run.
-2. Download **MeowerSIP-unsigned-ipa**.
+1. Open the [latest release](https://github.com/star-glower/meower-sip/releases/latest).
+2. Download **MeowerSIP-unsigned.ipa**.
 3. The file is unsigned. Sign it before installing, for example with AltStore or
    Sideloadly on a Windows PC. Installing through TestFlight is planned.
 
