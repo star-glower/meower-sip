@@ -38,7 +38,7 @@ struct SettingsView: View {
 
                 Section {
                     ForEach(guides, id: \.anchor) { guide in
-                        Link(destination: URL(string: sourceURL.absoluteString + "/blob/claude/initial-app/README.md" + guide.anchor)!) {
+                        Link(destination: URL(string: sourceURL.absoluteString + "/blob/main/README.md" + guide.anchor)!) {
                             Label(guide.title, systemImage: guide.icon)
                         }
                     }

@@ -18,14 +18,11 @@ FreePBX. The app works with a stock server. These four optional features need a 
 Read the guide for a feature completely before changing anything for it. When installing several,
 use the order of the table.
 
-The files the guides install are in the repository's `companion/` folder. Get them from the
-branch this skill came from:
+The files the guides install are in the repository's `companion/` folder:
 
 ```sh
-git clone --depth 1 -b claude/initial-app https://github.com/star-glower/meower-sip /root/meower-sip
+git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
 ```
-
-(If that branch no longer exists, clone without `-b`.)
 
 ## Rules
 

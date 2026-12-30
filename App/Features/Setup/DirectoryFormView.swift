@@ -16,7 +16,7 @@ struct DirectoryFormView: View {
     @State private var isBusy = false
     @State private var loaded = false
 
-    private let guide = URL(string: "https://github.com/star-glower/meower-sip/blob/claude/initial-app/README.md#company-directory")!
+    private let guide = URL(string: "https://github.com/star-glower/meower-sip/blob/main/README.md#company-directory")!
 
     var body: some View {
         Form {

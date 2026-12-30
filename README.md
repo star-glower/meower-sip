@@ -55,7 +55,7 @@ My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org
 For Ask Reason for Calling, use the inbound route ⟨number or name⟩ (or skip that feature).
 
 Get the instructions with:
-git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then all four guides in references/: directory, alerts, live-voicemail and screening, in that order, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
@@ -75,7 +75,7 @@ You can run commands on my FreePBX server (over SSH). Install Meower SIP's compa
 The server's name for my iPhone is ⟨pbx.example.org⟩.
 
 Get the instructions with:
-git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then references/directory.md, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
@@ -96,7 +96,7 @@ You can run commands on my FreePBX server (over SSH). Make my iPhone ring throug
 My extension is ⟨110⟩. The server's name for my iPhone is ⟨pbx.example.org⟩.
 
 Get the instructions with:
-git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then references/alerts.md, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
@@ -117,7 +117,7 @@ You can run commands on my FreePBX server (over SSH). Set up Meower SIP's Live V
 My extension is ⟨110⟩.
 
 Get the instructions with:
-git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then references/live-voicemail.md, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the
@@ -138,7 +138,7 @@ You can run commands on my FreePBX server (over SSH). Set up Meower SIP's Ask Re
 My extension is ⟨110⟩. Use it on the inbound route ⟨number or name⟩.
 
 Get the instructions with:
-git clone -b claude/initial-app https://github.com/star-glower/meower-sip
+git clone https://github.com/star-glower/meower-sip
 Read skills/meower-sip-setup/SKILL.md, then references/screening.md, and follow them exactly.
 
 Back up before changing anything. Only change what I named above. Do not expose the

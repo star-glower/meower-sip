@@ -13,7 +13,7 @@ Log in to the FreePBX server with SSH as root, then run:
 ```sh
 mkdir -p /var/www/html/meower
 curl -fsSL -o /var/www/html/meower/meower-directory.php \
-  https://raw.githubusercontent.com/star-glower/meower-sip/claude/initial-app/companion/meower-directory.php
+  https://raw.githubusercontent.com/star-glower/meower-sip/main/companion/meower-directory.php
 openssl rand -hex 24 > /etc/asterisk/meower-directory.key
 chown -R asterisk:asterisk /var/www/html/meower /etc/asterisk/meower-directory.key
 chmod 600 /etc/asterisk/meower-directory.key
