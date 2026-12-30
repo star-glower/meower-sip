@@ -1,121 +1,119 @@
-[0mPBX UUID: f7c0813f-9750-4241-b0b8-a6841116bd13
+[0mPBX UUID: 67e85d5d-c70c-40ba-aac3-cae8b2d20a37
 Unable to load config file 'stasis.conf'
 Could not load Stasis configuration; using defaults
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mres_odbc.c[0m:[1;37m571[0m [1;37mload_odbc_config[0m: Unable to load config file res_odbc.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_config_sqlite3.c[0m:[1;37m1275[0m [1;37mparse_config[0m: Missing config file 'res_config_sqlite3.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mres_config_pgsql.c[0m:[1;37m1450[0m [1;37mparse_config[0m: Unable to load config res_pgsql.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_config_ldap.c[0m:[1;37m1827[0m [1;37mparse_config[0m: Cannot load configuration file: res_ldap.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_config_ldap.c[0m:[1;37m1720[0m [1;37mload_module[0m: Cannot load LDAP RealTime driver.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'statsd.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'udptl.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'acl.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mindications.c[0m:[1;37m1071[0m [1;37mload_indications[0m: Can't find indications config file indications.conf.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'features.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'cel.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'cdr.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mccss.c[0m:[1;37m4384[0m [1;37minitialize_cc_max_requests[0m: Could not find valid ccss.conf file. Using cc_max_requests default
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mccss.c[0m:[1;37m4441[0m [1;37minitialize_cc_devstate_map[0m: Could not find valid ccss.conf file. Using cc_[state]_devstate defaults
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'geolocation.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'geolocation.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'pjproject.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_resolver_unbound.c[0m:[1;37m417[0m [1;37munbound_config_preapply[0m: Failed to set hosts file to 'system' in unbound resolver: syntax error
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'aeap.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mres_musiconhold.c[0m:[1;37m2260[0m [1;37mload_module[0m: No music on hold classes configured, disabling music on hold.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'xmpp.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mres_stun_monitor.c[0m:[1;37m335[0m [1;37mload_config[0m: Unable to load config res_stun_monitor.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_phoneprov.c[0m:[1;37m1375[0m [1;37mload_common[0m: Unable to load config phoneprov.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_phoneprov.c[0m:[1;37m1450[0m [1;37mload_module[0m: Unable to load provisioning profiles.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mchan_iax2.c[0m:[1;37m13672[0m [1;37mset_config[0m: Unable to load config iax.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'ari.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mari/config.c[0m:[1;37m231[0m [1;37mast_ari_config_get[0m: Error obtaining config from ari.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'hep.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'pjsip_notify.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'agents.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mapp_agent_pool.c[0m:[1;37m2671[0m [1;37mload_module[0m: Unable to load config. Not loading module.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'res_parking.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'confbridge.conf'
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mapp_confbridge.c[0m:[1;37m4625[0m [1;37mload_module[0m: Unable to load config. Not loading module.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_calendar.c[0m:[1;37m1079[0m [1;37mload_config[0m: Unable to load config calendar.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mcdr_custom.c[0m:[1;37m99[0m [1;37mload_config[0m: Unable to load cdr_custom.conf. Not logging custom CSV CDRs.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcel_tds.c[0m:[1;37m552[0m [1;37mload_module[0m: cel_tds module had config problems; declining load
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcel_pgsql.c[0m:[1;37m671[0m [1;37mmy_load_module[0m: Unable to load config for PostgreSQL CEL's: cel_pgsql.conf
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcel_sqlite3_custom.c[0m:[1;37m161[0m [1;37mload_config[0m: Failed to load configuration file. Module not activated.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcdr_pgsql.c[0m:[1;37m530[0m [1;37mconfig_module[0m: Unable to load config for PostgreSQL CDR's: cdr_pgsql.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mcel_custom.c[0m:[1;37m87[0m [1;37mload_config[0m: Unable to load cel_custom.conf. Not logging CEL to custom CSVs.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcdr_sqlite3_custom.c[0m:[1;37m161[0m [1;37mload_config[0m: Failed to load configuration file. Module not activated.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcdr_manager.c[0m:[1;37m212[0m [1;37mload_config[0m: Failed to load configuration file. Module not activated.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcel_manager.c[0m:[1;37m320[0m [1;37mload_config[0m: Failed to load configuration file. CEL manager Module not activated.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mcdr_csv.c[0m:[1;37m105[0m [1;37mload_config[0m: unable to load config: cdr.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mpbx_lua.c[0m:[1;37m1660[0m [1;37mload_or_reload_lua_stuff[0m: Error loading extensions.lua: cannot open '/tmp/tmpggqtglpa/etc/extensions.lua' for reading: No such file or directory
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mres_snmp.c[0m:[1;37m64[0m [1;37mload_config[0m: Could not load res_snmp.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mpbx_dundi.c[0m:[1;37m4986[0m [1;37mset_config[0m: Unable to load config dundi.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'res_http_media_cache.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mapp_voicemail.c[0m:[1;37m15043[0m [1;37mactual_load_config[0m: Failed to load configuration file.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mapp_minivm.c[0m:[1;37m2777[0m [1;37mload_config[0m: Failed to load configuration file. Module activated with default settings.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mapp_amd.c[0m:[1;37m515[0m [1;37mload_config[0m: Configuration file amd.conf missing.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mres_clialiases.c[0m:[1;37m196[0m [1;37mload_config[0m: res_clialiases configuration file 'cli_aliases.conf' not found
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mchan_unistim.c[0m:[1;37m6861[0m [1;37mreload_config[0m: Unable to load config unistim.conf
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mapp_followme.c[0m:[1;37m420[0m [1;37mreload_followme[0m: No follow me config file (followme.conf), so no follow me
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mapp_festival.c[0m:[1;37m568[0m [1;37mload_module[0m: No such configuration file festival.conf
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'prometheus.conf'
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mloader.c[0m:[1;37m2409[0m [1;37mload_modules[0m: Some non-required modules failed to load.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'res_adsi' has been loaded but may be removed in a future release.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'app_adsiprog' has been loaded but may be removed in a future release.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'app_macro' has been loaded but was deprecated in Asterisk version 16 and will be removed in Asterisk version 21. Its replacement is 'app_stack (GoSub)'.
-[Dec 30 17:31:27] [1;31mWARNING[0m[4701]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'app_getcpeid' has been loaded but may be removed in a future release.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_odbc declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_odbc: res_config_odbc, cdr_odbc, cdr_adaptive_odbc, cel_odbc, func_odbc
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_config_pgsql declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_resolver_unbound declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_xmpp declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_xmpp: chan_motif
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_stun_monitor declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_phoneprov declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_phoneprov: res_pjsip_phoneprov_provider
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: chan_console declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: chan_iax2 declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_ari declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_ari: res_ari_recordings, res_ari_asterisk, res_ari_events, res_ari_bridges, res_ari_endpoints, res_ari_applications, res_ari_channels, res_ari_device_states, res_ari_sounds, res_ari_playbacks
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_hep declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_hep: res_hep_rtcp, res_hep_pjsip
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_pjsip_notify declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_agent_pool declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_parking declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_confbridge declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on app_confbridge: app_page
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_calendar declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_calendar: res_calendar_caldav, res_calendar_ews, res_calendar_exchange, res_calendar_icalendar
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_radius declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_tds declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_tds declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_pgsql declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_sqlite3_custom declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_pgsql declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_sqlite3_custom declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_manager declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_manager declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_csv declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_radius declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: pbx_lua declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_snmp declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: pbx_dundi declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_amd declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: chan_unistim declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_followme declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_alarmreceiver declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_festival declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_prometheus declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: pbx_ael declined to load.
-[Dec 30 17:31:27] [1;31mERROR[0m[4701]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_queue declined to load.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mres_odbc.c[0m:[1;37m571[0m [1;37mload_odbc_config[0m: Unable to load config file res_odbc.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_config_sqlite3.c[0m:[1;37m1275[0m [1;37mparse_config[0m: Missing config file 'res_config_sqlite3.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_config_ldap.c[0m:[1;37m1827[0m [1;37mparse_config[0m: Cannot load configuration file: res_ldap.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_config_ldap.c[0m:[1;37m1720[0m [1;37mload_module[0m: Cannot load LDAP RealTime driver.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mres_config_pgsql.c[0m:[1;37m1450[0m [1;37mparse_config[0m: Unable to load config res_pgsql.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'statsd.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'udptl.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'acl.conf'
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mindications.c[0m:[1;37m1071[0m [1;37mload_indications[0m: Can't find indications config file indications.conf.
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'features.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'cel.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'cdr.conf'
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mccss.c[0m:[1;37m4384[0m [1;37minitialize_cc_max_requests[0m: Could not find valid ccss.conf file. Using cc_max_requests default
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mccss.c[0m:[1;37m4441[0m [1;37minitialize_cc_devstate_map[0m: Could not find valid ccss.conf file. Using cc_[state]_devstate defaults
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'geolocation.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'geolocation.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'pjproject.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'stir_shaken.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'xmpp.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_phoneprov.c[0m:[1;37m1375[0m [1;37mload_common[0m: Unable to load config phoneprov.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_phoneprov.c[0m:[1;37m1450[0m [1;37mload_module[0m: Unable to load provisioning profiles.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mres_stun_monitor.c[0m:[1;37m335[0m [1;37mload_config[0m: Unable to load config res_stun_monitor.conf
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mres_musiconhold.c[0m:[1;37m2260[0m [1;37mload_module[0m: No music on hold classes configured, disabling music on hold.
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_sorcery_config.c[0m:[1;37m328[0m [1;37msorcery_config_internal_load[0m: Unable to load config file 'aeap.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mchan_iax2.c[0m:[1;37m13672[0m [1;37mset_config[0m: Unable to load config iax.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'hep.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'pjsip_notify.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'ari.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mari/config.c[0m:[1;37m231[0m [1;37mast_ari_config_get[0m: Error obtaining config from ari.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_pjsip_config_wizard.c[0m:[1;37m1078[0m [1;37mobject_type_loaded_observer[0m: Unable to load config file 'pjsip_wizard.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'res_parking.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_calendar.c[0m:[1;37m1079[0m [1;37mload_config[0m: Unable to load config calendar.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'confbridge.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mapp_confbridge.c[0m:[1;37m4625[0m [1;37mload_module[0m: Unable to load config. Not loading module.
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'agents.conf'
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mapp_agent_pool.c[0m:[1;37m2671[0m [1;37mload_module[0m: Unable to load config. Not loading module.
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mcdr_custom.c[0m:[1;37m99[0m [1;37mload_config[0m: Unable to load cdr_custom.conf. Not logging custom CSV CDRs.
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mcel_custom.c[0m:[1;37m87[0m [1;37mload_config[0m: Unable to load cel_custom.conf. Not logging CEL to custom CSVs.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcel_tds.c[0m:[1;37m552[0m [1;37mload_module[0m: cel_tds module had config problems; declining load
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcdr_pgsql.c[0m:[1;37m530[0m [1;37mconfig_module[0m: Unable to load config for PostgreSQL CDR's: cdr_pgsql.conf
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcel_sqlite3_custom.c[0m:[1;37m161[0m [1;37mload_config[0m: Failed to load configuration file. Module not activated.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcel_pgsql.c[0m:[1;37m671[0m [1;37mmy_load_module[0m: Unable to load config for PostgreSQL CEL's: cel_pgsql.conf
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcdr_manager.c[0m:[1;37m212[0m [1;37mload_config[0m: Failed to load configuration file. Module not activated.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcdr_csv.c[0m:[1;37m105[0m [1;37mload_config[0m: unable to load config: cdr.conf
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcel_manager.c[0m:[1;37m320[0m [1;37mload_config[0m: Failed to load configuration file. CEL manager Module not activated.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mcdr_sqlite3_custom.c[0m:[1;37m161[0m [1;37mload_config[0m: Failed to load configuration file. Module not activated.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mres_snmp.c[0m:[1;37m64[0m [1;37mload_config[0m: Could not load res_snmp.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mres_clialiases.c[0m:[1;37m196[0m [1;37mload_config[0m: res_clialiases configuration file 'cli_aliases.conf' not found
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mapp_voicemail.c[0m:[1;37m15043[0m [1;37mactual_load_config[0m: Failed to load configuration file.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mapp_minivm.c[0m:[1;37m2777[0m [1;37mload_config[0m: Failed to load configuration file. Module activated with default settings.
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mapp_festival.c[0m:[1;37m568[0m [1;37mload_module[0m: No such configuration file festival.conf
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'res_http_media_cache.conf'
+[Dec 30 17:31:52] [1;31mWARNING[0m[5878]: [1;37mapp_followme.c[0m:[1;37m420[0m [1;37mreload_followme[0m: No follow me config file (followme.conf), so no follow me
+[Dec 30 17:31:52] [1;31mERROR[0m[5878]: [1;37mpbx_dundi.c[0m:[1;37m4986[0m [1;37mset_config[0m: Unable to load config dundi.conf
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mchan_unistim.c[0m:[1;37m6861[0m [1;37mreload_config[0m: Unable to load config unistim.conf
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mapp_amd.c[0m:[1;37m515[0m [1;37mload_config[0m: Configuration file amd.conf missing.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mpbx_lua.c[0m:[1;37m1660[0m [1;37mload_or_reload_lua_stuff[0m: Error loading extensions.lua: cannot open '/tmp/tmphy1iwfyv/etc/extensions.lua' for reading: No such file or directory
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mconfig_options.c[0m:[1;37m710[0m [1;37maco_process_config[0m: Unable to load config file 'prometheus.conf'
+[Dec 30 17:31:53] [1;31mWARNING[0m[5878]: [1;37mloader.c[0m:[1;37m2409[0m [1;37mload_modules[0m: Some non-required modules failed to load.
+[Dec 30 17:31:53] [1;31mWARNING[0m[5878]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'res_adsi' has been loaded but may be removed in a future release.
+[Dec 30 17:31:53] [1;31mWARNING[0m[5878]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'app_adsiprog' has been loaded but may be removed in a future release.
+[Dec 30 17:31:53] [1;31mWARNING[0m[5878]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'app_getcpeid' has been loaded but may be removed in a future release.
+[Dec 30 17:31:53] [1;31mWARNING[0m[5878]: [1;37mloader.c[0m:[1;37m2503[0m [1;37mload_modules[0m: Module 'app_macro' has been loaded but was deprecated in Asterisk version 16 and will be removed in Asterisk version 21. Its replacement is 'app_stack (GoSub)'.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_odbc declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_odbc: res_config_odbc, cel_odbc, cdr_odbc, cdr_adaptive_odbc, func_odbc
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_config_pgsql declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_xmpp declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_xmpp: chan_motif
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_phoneprov declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_phoneprov: res_pjsip_phoneprov_provider
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_stun_monitor declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: chan_iax2 declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: chan_console declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_hep declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_hep: res_hep_rtcp, res_hep_pjsip
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_pjsip_notify declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_ari declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_ari: res_ari_recordings, res_ari_applications, res_ari_events, res_ari_asterisk, res_ari_sounds, res_ari_endpoints, res_ari_device_states, res_ari_bridges, res_ari_channels, res_ari_playbacks
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_parking declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_calendar declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on res_calendar: res_calendar_icalendar, res_calendar_caldav, res_calendar_exchange, res_calendar_ews
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_confbridge declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: Declined modules which depend on app_confbridge: app_page
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_agent_pool declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_radius declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_tds declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_pgsql declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_radius declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_sqlite3_custom declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_tds declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_pgsql declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_manager declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_csv declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cel_manager declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: cdr_sqlite3_custom declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_snmp declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_festival declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_followme declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: pbx_dundi declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_alarmreceiver declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: chan_unistim declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_amd declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: pbx_lua declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: pbx_ael declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: res_prometheus declined to load.
+[Dec 30 17:31:53] [1;31mERROR[0m[5878]: [1;37mloader.c[0m:[1;37m2524[0m [1;37mload_modules[0m: app_queue declined to load.
 [1;32mAsterisk Ready.[0m
 Asterisk cleanly ending (0).
 Executing last minute cleanups
