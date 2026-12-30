@@ -182,8 +182,14 @@ private fun ApplicationScope.Meower(app: MeowerApp, startsQuietly: Boolean) {
             val isCalling = call != null
             LaunchedEffect(colors, isCalling) {
                 val top = if (isCalling) Palette.call else colors
-                if (Device.os == Os.WINDOWS) {
-                    runCatching { DesktopAudio.colorTitleBar(window.windowHandle, top.isDark, top.window.toArgb() and 0xFFFFFF) }
+                when (Device.os) {
+                    Os.WINDOWS -> runCatching { DesktopAudio.colorTitleBar(window.windowHandle, top.isDark, top.window.toArgb() and 0xFFFFFF) }
+                    Os.MAC -> {
+                        window.background = java.awt.Color(top.window.toArgb())
+                        window.rootPane.putClientProperty("apple.awt.windowAppearance", if (top.isDark) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua")
+                        window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
+                    }
+                    Os.LINUX -> {}
                 }
             }
             LaunchedEffect(Unit) {

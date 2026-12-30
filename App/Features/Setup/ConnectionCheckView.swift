@@ -43,6 +43,7 @@ struct ConnectionCheckView: View {
         .frame(maxWidth: 440)
         .padding(24)
         .frame(maxWidth: .infinity)
+        .background { AmbientBackground() }
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showDirectory) {
             DirectoryFormView(onDone: { closeSetup() })

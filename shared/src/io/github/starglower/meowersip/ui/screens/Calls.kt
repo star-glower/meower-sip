@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallMade
 import androidx.compose.material.icons.automirrored.rounded.CallReceived
@@ -62,6 +63,7 @@ import io.github.starglower.meowersip.ui.advice
 import io.github.starglower.meowersip.ui.ago
 import io.github.starglower.meowersip.ui.digits
 import io.github.starglower.meowersip.ui.glass.GlassIcon
+import io.github.starglower.meowersip.ui.glass.hover
 import io.github.starglower.meowersip.ui.group
 import io.github.starglower.meowersip.ui.palette
 import io.github.starglower.meowersip.ui.rememberTextClipboard
@@ -160,7 +162,7 @@ private fun CallList(app: MeowerApp) {
 private fun Favorite(contact: Contact, line: LineState?, call: () -> Unit) {
     val label = listOfNotNull(t(R.string.keypad_call), contact.title, line?.let { t(it.text) }).joinToString(" ")
     Column(
-        Modifier.width(76.dp).clickable(interactionSource = null, indication = null, role = Role.Button, onClick = call)
+        Modifier.width(76.dp).hover(RoundedCornerShape(22.dp)).clickable(interactionSource = null, indication = null, role = Role.Button, onClick = call)
             .semantics(mergeDescendants = true) { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),

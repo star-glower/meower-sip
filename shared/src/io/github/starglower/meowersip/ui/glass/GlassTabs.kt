@@ -158,6 +158,7 @@ private fun RowScope.Tab(tab: GlassTab, color: Color, isSelected: Boolean, onCli
             .fillMaxHeight()
             .then(
                 if (onClick == null) Modifier else Modifier
+                    .hover(CircleShape, palette.accent.copy(alpha = 0.05f))
                     .clickable(interactionSource = null, indication = null, role = Role.Tab, onClick = onClick)
                     .semantics { selected = isSelected },
             ),
@@ -203,6 +204,7 @@ fun GlassRail(tabs: List<GlassTab>, selected: Int, onSelect: (Int) -> Unit, modi
                 Column(
                     Modifier
                         .size(84.dp, 68.dp)
+                        .hover(RoundedCornerShape(28.dp), colors.accent.copy(alpha = 0.05f))
                         .clickable(interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) }
                         .semantics { this.selected = index == selected }
                         .padding(horizontal = 4.dp),

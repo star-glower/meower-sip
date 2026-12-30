@@ -16,7 +16,7 @@ shoot() {
   shift 2
   limit 20 xcrun simctl terminate "$device" "$bundle" >/dev/null 2>&1 || true
   limit 60 xcrun simctl launch "$device" "$bundle" "$@" || echo "launch failed: $name"
-  sleep 7
+  sleep "${pause:-7}"
   limit 30 xcrun simctl io "$device" screenshot "$out/$name.png" || echo "no picture: $name"
   echo "$name"
 }
@@ -29,11 +29,13 @@ on() {
   limit 300 xcrun simctl bootstatus "$device" -b
   limit 120 xcrun simctl install "$device" "$app"
   limit 30 xcrun simctl privacy "$device" grant microphone "$bundle" || true
-  shoot "$device" "$short-setup"
+  # The first start after installing takes much longer, and until then the pictures show the home screen.
+  pause=40 shoot "$device" "$short-setup"
   for tab in calls people voicemail settings; do
     shoot "$device" "$short-$tab" -demo YES -tab "$tab"
   done
   if [ "$short" = iphone ]; then
+    shoot "$device" "$short-dark" -demo YES -tab people -appearance dark
     shoot "$device" "$short-keypad" -demo YES -tab keypad
     shoot "$device" "$short-about" -demo YES -tab settings -about YES
   fi

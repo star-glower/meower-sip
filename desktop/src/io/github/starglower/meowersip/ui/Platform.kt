@@ -1,9 +1,15 @@
 // What the shared screens in shared/src need from a computer. The Android app has a file of the same name.
 package io.github.starglower.meowersip.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.TooltipArea
+import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -15,10 +21,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.starglower.meowersip.MeowerApp
 import io.github.starglower.meowersip.R
@@ -146,6 +155,21 @@ private fun KeyAction.Handler(isOn: Boolean, act: () -> Unit) {
         val remove = add({ nowOn }) { nowAct() }
         onDispose { remove() }
     }
+}
+
+/** The name of a button, shown while the mouse rests on it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun Hint(text: String?, modifier: Modifier, content: @Composable (Modifier) -> Unit) {
+    if (text == null) return content(modifier)
+    TooltipArea(
+        {
+            Surface(color = palette.solidCard, contentColor = palette.text, shape = RoundedCornerShape(10.dp), shadowElevation = 5.dp) {
+                Text(text, Modifier.padding(horizontal = 11.dp, vertical = 6.dp), style = Type.small)
+            }
+        },
+        modifier, delayMillis = 600, tooltipPlacement = TooltipPlacement.ComponentRect(offset = DpOffset(0.dp, 6.dp)),
+    ) { content(Modifier) }
 }
 
 object TextClipboard {

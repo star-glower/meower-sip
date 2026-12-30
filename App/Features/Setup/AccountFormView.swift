@@ -81,6 +81,7 @@ struct AccountFormView: View {
             }
         }
         .readableWidth()
+        .ambient()
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(lang("account.title"))

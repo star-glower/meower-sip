@@ -17,8 +17,6 @@ struct SettingsView: View {
     @State private var showAbout = UserDefaults.standard.bool(forKey: "about")
     #endif
 
-    private let sourceURL = URL(string: AboutView.project)!
-
     /// The server features, each with the part of the README that sets it up.
     private var guides: [(title: String, icon: String, anchor: String)] {
         [
@@ -38,9 +36,8 @@ struct SettingsView: View {
 
                 Section {
                     ForEach(guides, id: \.anchor) { guide in
-                        Link(destination: URL(string: sourceURL.absoluteString + "/blob/main/README.md" + guide.anchor)!) {
-                            Label(guide.title, systemImage: guide.icon)
-                        }
+                        WebRow(title: guide.title, icon: guide.icon,
+                               address: AboutView.project + "/blob/main/README.md" + guide.anchor)
                     }
                 } header: {
                     Text(lang("settings.server"))
@@ -76,6 +73,7 @@ struct SettingsView: View {
                 }
             }
             .readableWidth()
+            .ambient()
             .tabTitle(lang("tab.settings"))
             .sheet(isPresented: $showScanner) { ScanView() }
             .sheet(isPresented: $showAccount) {
@@ -144,11 +142,15 @@ struct SettingsView: View {
 
     private var demoSection: some View {
         Section {
-            Button(lang("demo.incoming"), systemImage: "phone.arrow.down.left") { phone.simulateIncoming() }
-            Button(lang("demo.screened"), systemImage: "person.fill.questionmark") {
-                phone.simulateIncoming(.screening)
+            Button { phone.simulateIncoming() } label: {
+                ActionLabel(lang("demo.incoming"), "phone.arrow.down.left")
             }
-            Button(lang("demo.live"), systemImage: "waveform") { phone.simulateIncoming(.liveVoicemail) }
+            Button { phone.simulateIncoming(.screening) } label: {
+                ActionLabel(lang("demo.screened"), "person.fill.questionmark")
+            }
+            Button { phone.simulateIncoming(.liveVoicemail) } label: {
+                ActionLabel(lang("demo.live"), "waveform")
+            }
             Button(lang("demo.leave"), role: .destructive) {
                 Task {
                     await phone.disconnect()
@@ -188,6 +190,7 @@ private struct DiagnosticsView: View {
             .padding()
         }
         .defaultScrollAnchor(.bottom)
+        .ambient()
         .navigationTitle(lang("settings.diagnostics"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -38,6 +38,7 @@ struct DirectoryFormView: View {
             }
         }
         .readableWidth()
+        .ambient()
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(lang("directory.title"))

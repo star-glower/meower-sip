@@ -350,7 +350,7 @@ private fun RoundButton(
 ) = Column(Modifier.width(94.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
     GlassIcon(
         icon, title, onClick, Modifier.semantics { selected = isMarked }, size = 76.dp, iconSize = 32.dp,
-        tint = if (isMarked) Color.White else tint, enabled = enabled,
+        tint = if (isMarked) Color.White else tint, enabled = enabled, isHinted = false,
     )
     Text(title, Modifier.clearAndSetSemantics {}, style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
@@ -359,6 +359,7 @@ private fun RoundButton(
 @Composable
 private fun SpeakerButton(app: MeowerApp, enabled: Boolean) {
     val routes by app.phone.audio.routes.collectAsStateWithLifecycle()
+    if (!routes.canChange) return
     var isOpen by remember { mutableStateOf(false) }
     val hasChoice = routes.needsList
     val current = routes.current?.kind

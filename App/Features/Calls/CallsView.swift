@@ -28,6 +28,7 @@ struct CallsView: View {
                         .frame(width: 390)
                 }
             }
+            .background { AmbientBackground() }
             .navigationTitle(lang("tab.calls"))
             .navigationBarTitleDisplayMode(showsKeypad ? .inline : .automatic)
             .toolbar {
@@ -112,6 +113,7 @@ struct CallsView: View {
                 Text(lang("calls.openOnly"))
             }
         }
+        .scrollContentBackground(.hidden)
     }
 
     private func favorite(_ contact: Contact) -> some View {
@@ -140,11 +142,16 @@ struct CallsView: View {
                     .font(.body.weight(.medium))
                     .foregroundStyle(record.outcome == .missed ? Color.red : Color.primary)
                     .lineLimit(1)
-                Label(detail(record), systemImage: record.direction == .incoming ? "arrow.down.left" : "arrow.up.right")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Image(systemName: record.direction == .incoming ? "arrow.down.left" : "arrow.up.right")
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
+                    Text(detail(record)).lineLimit(1)
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             Spacer()
             Text(record.date, format: .relative(presentation: .named))
                 .font(.footnote)

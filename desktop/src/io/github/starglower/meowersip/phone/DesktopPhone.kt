@@ -42,7 +42,7 @@ class DesktopAudioControl(
     override var onHold: (Boolean) -> Unit = {}
     override var onMute: (Boolean) -> Unit = {}
 
-    private val _routes = MutableStateFlow(CallAudio.Routes())
+    private val _routes = MutableStateFlow(CallAudio.Routes(canChange = false))
     override val routes: StateFlow<CallAudio.Routes> = _routes.asStateFlow()
     private var tone: Tone? = null
     private var isRingback = false
@@ -68,7 +68,7 @@ class DesktopAudioControl(
     private suspend fun readRoutes() {
         val speakers = withContext(Dispatchers.IO) { SoundDevice.all().filterNot { it.isInput } }
         val all = listOf(AudioRoute(AudioRoute.Kind.DEVICE, "", "")) + speakers.map { AudioRoute(AudioRoute.Kind.DEVICE, it.name, it.id) }
-        _routes.value = CallAudio.Routes(all.firstOrNull { it.key == preferences.now.speaker } ?: all.first(), all)
+        _routes.value = CallAudio.Routes(all.firstOrNull { it.key == preferences.now.speaker } ?: all.first(), all, canChange = speakers.size > 1)
     }
 
     override fun answered() = stopTone()

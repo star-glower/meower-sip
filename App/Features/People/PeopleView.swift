@@ -11,7 +11,7 @@ struct ContactRow: View {
         HStack(spacing: 12) {
             Avatar(name: contact.name, number: contact.number, line: line)
             VStack(alignment: .leading, spacing: 2) {
-                Text(contact.name.isEmpty ? contact.number : contact.name).lineLimit(1)
+                Text(contact.name.isEmpty ? contact.number : contact.name).font(.body.weight(.medium)).lineLimit(1)
                 if let detail = detail(line) {
                     Text(detail).font(.footnote.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -57,6 +57,7 @@ struct PeopleView: View {
                     list
                 }
             }
+            .background { AmbientBackground() }
             .tabTitle(lang("tab.people"))
             .toolbar {
                 Button(lang("people.add"), systemImage: "plus") { editing = Contact(name: "", number: "") }
@@ -78,7 +79,9 @@ struct PeopleView: View {
             section(lang("people.mine"), found.filter { $0.source == .manual && !$0.isFavorite })
         }
         .readableWidth()
-        .searchable(text: $query, prompt: lang("people.search"))
+        .scrollContentBackground(.hidden)
+        // Searching is the point of this list, so the field does not hide until you scroll.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: lang("people.search"))
         .refreshable {
             syncFailure = await model.syncDirectory()
         }

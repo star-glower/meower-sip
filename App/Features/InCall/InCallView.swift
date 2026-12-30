@@ -14,7 +14,7 @@ struct InCallView: View {
 
     var body: some View {
         ZStack {
-            background
+            AmbientBackground(isCall: true)
             if let call = phone.call ?? shown {
                 content(call)
             }
@@ -35,15 +35,6 @@ struct InCallView: View {
         }
         // The call screen is always dark, like the system's.
         .preferredColorScheme(.dark)
-    }
-
-    private var background: some View {
-        LinearGradient(
-            colors: [Color(red: 0.24, green: 0.13, blue: 0.07), Color(red: 0.06, green: 0.05, blue: 0.07)],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
     }
 
     @ViewBuilder private func content(_ call: ActiveCall) -> some View {

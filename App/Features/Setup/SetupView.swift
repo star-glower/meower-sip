@@ -77,6 +77,7 @@ struct SetupView: View {
         .frame(maxWidth: 440, maxHeight: 760)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { AmbientBackground() }
         .toolbar {
             Menu {
                 Picker(lang("settings.language"), selection: $language) {

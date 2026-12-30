@@ -4,11 +4,17 @@ package io.github.starglower.meowersip.ui.glass
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -24,6 +30,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -36,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,6 +63,7 @@ import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.Shadow
 import io.github.starglower.meowersip.ui.ConfirmHandler
+import io.github.starglower.meowersip.ui.Hint
 import io.github.starglower.meowersip.ui.Type
 import io.github.starglower.meowersip.ui.palette
 import kotlin.math.tanh
@@ -110,6 +119,15 @@ fun rememberPress(): Press {
     return remember(scope) { Press(scope) }
 }
 
+/** Answers the pointer of a mouse. A finger never sees it. */
+@Composable
+fun Modifier.hover(shape: Shape, color: Color = palette.accent.copy(alpha = 0.1f)): Modifier {
+    val source = remember { MutableInteractionSource() }
+    val isOver by source.collectIsHoveredAsState()
+    val amount by animateFloatAsState(if (isOver) 1f else 0f, tween(130), label = "hover")
+    return hoverable(source).background(color.copy(alpha = color.alpha * amount), shape)
+}
+
 @Composable
 fun Modifier.glass(
     shape: CornerBasedShape = CircleShape,
@@ -150,7 +168,11 @@ fun Modifier.glass(
                 }
             },
         )
-        .then(if (press == null) Modifier else Modifier.clip(shape).then(press.light).then(press.gestures))
+        .then(if (press == null) Modifier else 
+            Modifier.clip(shape)
+                .hover(shape, if (tint.isSpecified) Color.White.copy(alpha = 0.18f) else palette.accent.copy(alpha = 0.12f))
+                .then(press.light).then(press.gestures),
+        )
 }
 
 /** Text on coloured glass is white or nearly black, whichever can be read. */
@@ -206,22 +228,26 @@ fun GlassCircle(
     tint: Color = Color.Unspecified,
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
+    /** Off where the name can be read next to it. */
+    isHinted: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val press = rememberPress()
-    Box(
-        modifier
-            .alpha(if (enabled) 1f else 0.4f)
-            .glass(tint = tint, press = press.takeIf { enabled })
-            .combinedClickable(
-                interactionSource = null, indication = null, enabled = enabled, role = Role.Button,
-                onLongClick = onLongClick, onClick = onClick,
-            )
-            .semantics { contentDescription = label }
-            .size(size),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides onGlass(tint)) { content() }
+    Hint(label.takeIf { isHinted }, modifier) { outer ->
+        Box(
+            outer
+                .alpha(if (enabled) 1f else 0.4f)
+                .glass(tint = tint, press = press.takeIf { enabled })
+                .combinedClickable(
+                    interactionSource = null, indication = null, enabled = enabled, role = Role.Button,
+                    onLongClick = onLongClick, onClick = onClick,
+                )
+                .semantics { contentDescription = label }
+                .size(size),
+            contentAlignment = Alignment.Center,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides onGlass(tint)) { content() }
+        }
     }
 }
 
@@ -235,4 +261,5 @@ fun GlassIcon(
     iconSize: Dp = 23.dp,
     tint: Color = Color.Unspecified,
     enabled: Boolean = true,
-) = GlassCircle(label, onClick, modifier, size, tint, enabled) { Icon(icon, null, Modifier.size(iconSize)) }
+    isHinted: Boolean = true,
+) = GlassCircle(label, onClick, modifier, size, tint, enabled, isHinted = isHinted) { Icon(icon, null, Modifier.size(iconSize)) }

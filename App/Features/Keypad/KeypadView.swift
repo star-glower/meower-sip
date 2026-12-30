@@ -77,6 +77,7 @@ struct KeypadView: View {
     var body: some View {
         NavigationStack {
             Dialer(number: $number)
+                .background { AmbientBackground() }
                 .navigationTitle(lang("tab.keypad"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

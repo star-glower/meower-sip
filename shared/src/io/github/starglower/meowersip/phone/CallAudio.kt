@@ -13,7 +13,8 @@ data class AudioRoute(val kind: Kind, val name: String, val key: String) {
  * and where sound goes. Also what headset buttons and the like ask for.
  */
 interface CallAudio {
-    data class Routes(val current: AudioRoute? = null, val available: List<AudioRoute> = emptyList()) {
+    /** [canChange] is off on a computer with a single speaker. */
+    data class Routes(val current: AudioRoute? = null, val available: List<AudioRoute> = emptyList(), val canChange: Boolean = true) {
         val isSpeaker get() = current?.kind == AudioRoute.Kind.SPEAKER
 
         /** With only a speaker to switch on and off, a button does. */

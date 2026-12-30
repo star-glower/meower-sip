@@ -42,6 +42,7 @@ struct VoicemailFormView: View {
             }
         }
         .readableWidth()
+        .ambient()
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .navigationTitle(lang("voicemail.setup.title"))

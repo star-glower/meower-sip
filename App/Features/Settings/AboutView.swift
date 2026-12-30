@@ -71,19 +71,15 @@ struct AboutView: View {
             }
 
             Section(lang("about.project")) {
-                Link(destination: URL(string: Self.project)!) {
-                    Label(lang("settings.source"), systemImage: "chevron.left.forwardslash.chevron.right")
-                }
-                Link(destination: URL(string: Self.project + "/issues")!) {
-                    Label(lang("about.report"), systemImage: "exclamationmark.bubble")
-                }
+                WebRow(title: lang("settings.source"), icon: "chevron.left.forwardslash.chevron.right", address: Self.project)
+                WebRow(title: lang("about.report"), icon: "exclamationmark.bubble", address: Self.project + "/issues")
                 NavigationLink {
                     LicenseView(name: "Meower SIP", file: "license-meower")
                 } label: {
                     LabeledContent {
                         Text("Apache-2.0")
                     } label: {
-                        Label(lang("about.licence"), systemImage: "doc.text")
+                        ActionLabel(lang("about.licence"), "doc.text")
                     }
                 }
             }
@@ -108,6 +104,7 @@ struct AboutView: View {
             }
         }
         .readableWidth()
+        .ambient()
         .navigationTitle(lang("about.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -137,6 +134,7 @@ private struct LicenseView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
         }
+        .ambient()
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .task {

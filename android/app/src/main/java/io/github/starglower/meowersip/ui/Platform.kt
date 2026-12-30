@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
@@ -44,6 +45,10 @@ fun creatorPicture() = painterResource(R.drawable.creator)
 
 @Composable
 fun BackHandler(isOn: Boolean = true, goBack: () -> Unit) = androidx.activity.compose.BackHandler(isOn, goBack)
+
+/** The name of a button, shown while a mouse rests on it. */
+@Composable
+fun Hint(text: String?, modifier: Modifier, content: @Composable (Modifier) -> Unit) = content(modifier)
 
 /** For the Enter key of a computer. */
 @Composable

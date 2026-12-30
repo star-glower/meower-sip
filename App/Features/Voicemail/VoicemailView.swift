@@ -23,6 +23,7 @@ struct VoicemailView: View {
             Group {
                 if box.isSetUp { list } else { count }
             }
+            .background { AmbientBackground() }
             .tabTitle(lang("tab.voicemail"))
             .toolbar {
                 if box.isSetUp {
@@ -79,6 +80,7 @@ struct VoicemailView: View {
             }
         }
         .readableWidth()
+        .scrollContentBackground(.hidden)
         .overlay {
             if box.messages.isEmpty, box.failure == nil {
                 if box.isLoading {
