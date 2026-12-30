@@ -18,7 +18,8 @@ private struct KeypadKey: Identifiable {
 /// The twelve glass keys, used for dialling and for tones during a call.
 struct DialPad: View {
     var keySize: CGFloat = 76
-    /// Called with "+" when 0 is held down.
+    /// Holding 0 types "+" while dialling; tones have no "+".
+    var offersPlus = true
     var tap: (String) -> Void
     @State private var presses = 0
 
@@ -38,25 +39,33 @@ struct DialPad: View {
     }
 
     private func button(_ key: KeypadKey) -> some View {
-        Button {
-            presses += 1
-            tap(key.digit)
-        } label: {
-            VStack(spacing: 0) {
-                Text(key.digit).font(.system(size: 32, weight: .regular, design: .rounded))
-                Text(key.letters).font(.system(size: 10, weight: .semibold)).frame(height: 12)
-            }
-            .frame(width: keySize, height: keySize)
-            .contentShape(.circle)
+        VStack(spacing: 0) {
+            Text(key.digit).font(.system(size: 32, weight: .regular, design: .rounded))
+            Text(key.letters).font(.system(size: 10, weight: .semibold)).frame(height: 12)
         }
-        .buttonStyle(.plain)
+        .frame(width: keySize, height: keySize)
+        .contentShape(.circle)
         .glassEffect(.regular.interactive(), in: .circle)
-        .simultaneousGesture(
-            LongPressGesture(minimumDuration: 0.6).onEnded { _ in
-                if key.digit == "0" { tap("+") }
-            }
+        // One or the other, never both: holding 0 gives "+" without also typing "0".
+        .gesture(
+            LongPressGesture(minimumDuration: 0.6)
+                .exclusively(before: TapGesture())
+                .onEnded { gesture in
+                    switch gesture {
+                    case .first: press(key.digit == "0" && offersPlus ? "+" : key.digit)
+                    case .second: press(key.digit)
+                    }
+                }
         )
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(key.digit)
+        .accessibilityAddTraits([.isButton, .isKeyboardKey])
+        .accessibilityAction { press(key.digit) }
+    }
+
+    private func press(_ digit: String) {
+        presses += 1
+        tap(digit)
     }
 }
 
@@ -79,7 +88,7 @@ struct KeypadView: View {
                 VStack(spacing: 18) {
                     suggestionList
                     numberField
-                    DialPad(keySize: keySize, tap: type)
+                    DialPad(keySize: keySize) { number += $0 }
                     actions
                 }
                 .padding()
@@ -204,11 +213,5 @@ struct KeypadView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(lang("keypad.delete"))
         }
-    }
-
-    private func type(_ digit: String) {
-        // Holding 0 first types "0", then turns it into "+".
-        if digit == "+", number.last == "0" { number.removeLast() }
-        number += digit
     }
 }

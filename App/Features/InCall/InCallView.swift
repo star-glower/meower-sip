@@ -213,7 +213,7 @@ private struct ToneKeypad: View {
                 .lineLimit(1)
                 .truncationMode(.head)
                 .padding(.horizontal)
-            DialPad(keySize: 68) { digit in
+            DialPad(keySize: 68, offersPlus: false) { digit in
                 typed += digit
                 digit.forEach { phone.send(digit: $0) }
             }
