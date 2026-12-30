@@ -99,7 +99,7 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/MeowerSIP.xcarchive/Products/Applications/MeowerSIP.app build/ipa/Payload/
-          (cd build/ipa && zip -qry MeowerSIP-unsigned.ipa Payload)
+          (cd build/ipa && zip -qryX MeowerSIP-unsigned.ipa Payload)
 
       - name: Inspect and checksum
         run: |

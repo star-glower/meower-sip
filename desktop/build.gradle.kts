@@ -21,7 +21,7 @@ val shareResources = tasks.register<Exec>("shareResources") {
     outputs.dir(generated.map { it.dir("texts") })
     val out = generated.get().dir("texts").asFile
     val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
-    commandLine(python, script, shared, "../shared/strings.json", "strings.json", "$out/kotlin", "$out/resources")
+    commandLine(python, "-X", "utf8", script, shared, "../shared/strings.json", "strings.json", "$out/kotlin", "$out/resources")
 }
 
 val writeVersion = tasks.register("writeVersion") {
