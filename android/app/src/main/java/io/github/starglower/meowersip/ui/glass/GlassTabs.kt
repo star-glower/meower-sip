@@ -105,12 +105,14 @@ fun GlassTabBar(tabs: List<GlassTab>, selected: Int, onSelect: (Int) -> Unit, mo
             tabs.forEachIndexed { index, tab -> Tab(tab, colors.text, index == selected) { onSelect(index) } }
         }
 
-        // The same icons in the accent colour, never seen themselves: only the drop shows them.
+        // The same bar with icons in the accent colour, never seen itself: only the drop shows it. Without
+        // its frosted glass, the list below would show through the drop and get in the way of the label.
         Row(
             Modifier
                 .clearAndSetSemantics {}
                 .alpha(0f)
                 .layerBackdrop(coloured)
+                .glass(blur = 8.dp, refraction = 20.dp)
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .padding(5.dp),
