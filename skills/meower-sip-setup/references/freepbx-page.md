@@ -1,5 +1,7 @@
 # The Meower SIP page
 
+For a server in use, work through [existing-server.md](existing-server.md); this page has the details.
+
 A FreePBX 17 module. It puts **Connectivity → Meower SIP** into the menu, where the person sets up
 phones and switches features on and off.
 
@@ -40,7 +42,7 @@ The person does this in the browser, on their own network or VPN:
 
 | Check says | Usual fix (ask before changing) |
 |---|---|
-| Only unencrypted connections | Settings → Asterisk SIP Settings → SIP Settings [chan_pjsip]: switch on a TLS transport, choose a certificate. Restart Asterisk when no calls are running: `fwconsole restart` |
+| Only unencrypted connections | Settings → Asterisk SIP Settings → SIP Settings [chan_pjsip]: switch on a TLS transport, choose a certificate, set *SSL Method* to `tlsv1_2` ("Default" means TLS 1.0, which phones refuse) and *Verify Client* to No. `php companion/freepbx/setup.php tls NAME` in the clone does the same. Restart Asterisk when no calls are running: `fwconsole restart` |
 | Phones will not trust the web certificate | Admin → Certificate Management: a real certificate (Let's Encrypt, or an imported one) for the server name, set as default; in System Admin or Apache use it for the web page |
 | The directory cannot be read | The name does not lead to this server, or its web page answers on another port. Try from the server: `curl -v https://NAME/meower/meower-directory.php` (an "unauthorized" answer is right) |
 | Asterisk has not loaded the features | **Apply Config**. Still there: `asterisk -rx "dialplan show meower-wake"` and look for errors in `/var/log/asterisk/full` |

@@ -1,6 +1,6 @@
 ---
 name: meower-sip-setup
-description: Set up the server side of the Meower SIP phone app (iPhone, iPad, Android) on a FreePBX system - the Meower SIP page that manages everything, the company directory, voicemail list, Live Voicemail, Ask Reason for Calling, and ringing while the iPhone app is closed. Use when someone asks to install, check, change, repair or remove any of these on their FreePBX or Asterisk server.
+description: Set up a FreePBX phone system for the Meower SIP phone app (iPhone, iPad, Android), on a new empty machine or on a server already in use - the Meower SIP page that manages everything, the company directory, voicemail list, Live Voicemail, Ask Reason for Calling, and ringing while the iPhone app is closed. Use when someone asks to set up FreePBX for Meower, or to install, check, change, repair or remove any of these on their FreePBX or Asterisk server.
 ---
 
 # Meower SIP server setup
@@ -26,6 +26,20 @@ The "By hand" part of each guide is for FreePBX 16 or a server where the page ca
 **Never mix the two:** once the page is installed, do not edit `/etc/asterisk/meower/`, the
 `meower-…` files or their lines in `extensions_custom.conf` yourself. The page writes them again.
 
+## Where to start
+
+| The person has | Guide |
+|---|---|
+| An empty machine, no phone system yet | [new-server.md](references/new-server.md): FreePBX itself, extensions, encryption, the page |
+| A phone system that people use | [existing-server.md](references/existing-server.md): look first, agree, back up, change, compare |
+| The page installed, one question or fault | The feature's guide above, or [freepbx-page.md](references/freepbx-page.md) |
+
+Not sure whether it is empty? Then it is not: use the second one.
+
+Two helpers in `companion/freepbx/` save you from the database. `survey.sh` only looks: run it
+before and after, and compare. `setup.php` presses the page's switches from the command line, adds
+extensions and switches TLS on, and leaves alone what exists.
+
 ## Get the files
 
 ```sh
@@ -37,8 +51,8 @@ git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
 - **Ask first** for anything you cannot find out: which extension(s), and the server name phones use.
 - **Back up before the first change** (`fwconsole backup` if the Backup module is set up,
   otherwise copy `/etc/asterisk` and dump the `asterisk` database). Say where the backup is.
-- Change only what the person asked for. The switches on the page are theirs: tell them which to
-  press instead of writing to the database.
+- Change only what the person asked for. Use `setup.php` or let them press the switch on the page;
+  never write to the database.
 - Never edit files that FreePBX generates.
 - Never expose the FreePBX web page to the internet. Ask before opening any firewall port.
 - Do not print SIP secrets, database passwords or private keys. A setup code contains the

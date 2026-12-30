@@ -46,39 +46,74 @@ cannot ring.
 
 ## Set up your phone system
 
-1. [Put the Meower SIP page on your FreePBX server.](#the-freepbx-page)
-2. Open **Connectivity → Meower SIP**, enter the name phones use to reach the server, and switch
-   on what you want.
-3. Press **Set up phone** next to an extension and scan the code in the app.
+Let an AI assistant that can work on your server do it, such as Claude Code or ChatGPT Codex.
+Take the prompt that fits, fill in the ⟨…⟩ parts and paste it.
 
-No page? The app also works with a stock server: choose **Enter details myself** and type the
-server, the extension and its Secret (Applications → Extensions).
+### New server: everything in one prompt
+
+For an empty machine with **Debian 12** (64-bit Intel or AMD), at home or rented. It installs
+FreePBX, your extensions, encryption and Meower. You create the FreePBX login yourself when asked.
+
+```text
+Set up a complete FreePBX phone system for the Meower SIP app on my new, empty Debian 12 server. You can run commands on it as root: ⟨ssh root@203.0.113.5⟩.
+
+Name phones use to reach it: ⟨pbx.example.org⟩
+Extensions: ⟨110 Anna Weber, 111 Ion Rusu⟩
+Phones are used: ⟨only at home / also outside, over a VPN / also outside, without a VPN⟩
+I open the FreePBX page from: ⟨my home network 192.168.1.0/24⟩
+Phone line provider: ⟨none, only calls between us / name of the provider⟩
+Countries we may call: ⟨Germany, Romania⟩
+Meower features: ⟨company directory, voicemail list, Live Voicemail, Ask Reason for Calling, ringing when closed: keep what you want⟩
+Language and time zone: ⟨German, Europe/Berlin⟩
+
+Get the instructions with:
+git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
+(install git first if it is missing). Read skills/meower-sip-setup/SKILL.md, then references/new-server.md, and follow them exactly.
+
+First check that the machine really is empty and suitable. If anything is already running on it, stop and tell me. Ask me everything you still need in one message, then work through to the end on your own. Stop only where I have to do something myself, and before opening any port to the internet.
+
+The FreePBX page must never be open to the internet. Never ask me for the FreePBX login or my provider's password, and do not show passwords. At the end, test it with me, then tell me how to connect my phones, which ports are open and why, what is untested, and how to keep it up to date.
+```
+
+### Server already in use: look first, break nothing
+
+For a FreePBX that people already make calls with. The assistant only looks at first, tells you
+what it found and what it would change, and waits for your yes.
+
+```text
+Add the Meower SIP app to my FreePBX server without breaking anything. People use this phone system every day. You can run commands on it: ⟨ssh root@pbx.example.org⟩.
+
+Name phones use to reach it: ⟨pbx.example.org, or "find out"⟩
+I want to use: ⟨company directory, voicemail list, Live Voicemail, Ask Reason for Calling, ringing when closed: keep what you want⟩
+For these extensions: ⟨110 and 111, or a new one: 114 Anna's mobile⟩
+Calls may be interrupted for a minute: ⟨today after 20:00⟩
+
+Get the instructions with:
+git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
+Read skills/meower-sip-setup/SKILL.md, then references/existing-server.md, and follow them exactly.
+
+Start by checking what exists, and change nothing yet: versions, extensions, outside lines, encryption, certificates, firewall, files changed by hand, backups, and anything of Meower that is already there. Then tell me in plain words what you found, what you would add, which existing things that touches, and how to undo it. Wait for my yes.
+
+After that, back up first. Keep every setting that works, even if you would have done it differently. Change one thing at a time and check after each that the phones from before are still connected; if not, undo it. Do not update or restart anything I did not agree to, do not open ports without asking, and do not show passwords.
+
+At the end compare the server with how it was before, explain every difference, and tell me which calls to test, starting with the old phones.
+```
+
+### Then, on your phone
+
+1. Open **Connectivity → Meower SIP** in FreePBX.
+2. Press **Set up phone** next to an extension and scan the code in the app.
+
+The app also works with a server that has none of this: choose **Enter details myself** and type
+the server, the extension and its Secret (Applications → Extensions).
 
 ### The FreePBX page
 
 ![The Meower SIP page in FreePBX](docs/images/freepbx.png)
 
 Every feature is a switch here. **Check** at the bottom tells you what is missing. The page
-speaks the app's four languages and takes over whatever was set up by hand before.
-
-**With an AI assistant** that can work on your server, such as ChatGPT Codex or Claude Code:
-fill in the ⟨…⟩ parts and paste.
-
-```text
-You can run commands on my FreePBX server (over SSH). Install the Meower SIP page, so that I can manage my phone app in the browser.
-
-Phones reach the server as ⟨pbx.example.org⟩.
-I want to use: ⟨company directory, voicemail list, Live Voicemail, Ask Reason for Calling, ringing when closed: keep what you want⟩.
-
-Get the instructions with:
-git clone --depth 1 https://github.com/star-glower/meower-sip /root/meower-sip
-Read skills/meower-sip-setup/SKILL.md, then references/freepbx-page.md, and follow them exactly.
-
-Back up before changing anything. Do not expose the FreePBX web page to the internet, and
-ask me before opening any firewall port. Use the page's Check to find what is still missing,
-such as encryption or a certificate, and offer to fix it. At the end tell me which switches
-to press for what I want, what you changed, what is untested, and how to undo it.
-```
+speaks the app's four languages and takes over whatever was set up by hand before. Both prompts
+install it.
 
 **By hand**, on the server as root:
 
@@ -191,9 +226,17 @@ where your assistant accepts skills. Then just ask, for example "put Meower SIP 
 
 ## Encryption
 
-Meower uses TLS by default, which FreePBX does not switch on by itself. Enable it under
-Settings → Asterisk SIP Settings, with a certificate from Certificate Management. Or choose UDP
-in the app; that is not encrypted, so keep it to your own network or a VPN.
+Meower uses TLS by default, which FreePBX does not switch on by itself. The prompts above set it
+up. By hand:
+
+1. Settings → Asterisk SIP Settings → SIP Settings [chan_pjsip]: switch on **tls**, choose a
+   certificate from Certificate Management, set *SSL Method* to **tlsv1_2** and *Verify Client*
+   to **No**. "Default" is too old for phones of today. Then run `fwconsole restart`.
+2. That protects who you call. For the voice too, open the extension's **Advanced** tab: *Media
+   Encryption* **SRTP via in-SDP**, and *Allow Non-Encrypted Media* **Yes** if other phones share
+   the extension.
+
+Or choose UDP in the app; that is not encrypted, so keep it to your own network or a VPN.
 
 ## Build your own copy
 
