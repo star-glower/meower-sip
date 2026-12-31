@@ -1,27 +1,27 @@
-09:41:35 up 2 min,  0 users,  load average: 13.97, 8.53, 3.34
-     drawn after 14.6 s
+09:56:47 up 2 min,  0 users,  load average: 12.25, 7.65, 3.00
+     drawn after 12.5 s
 picture setup
-     drawn after 7.4 s
+     drawn after 9.0 s
 picture calls
-     drawn after 7.6 s
+     drawn after 7.0 s
 picture people
-     drawn after 6.0 s
+     drawn after 8.4 s
 picture voicemail
 picture voicemail-open
      drawn after 6.0 s
 picture settings
 picture about
-     drawn after 13.5 s
+     drawn after 12.5 s
 picture incoming
-     drawn after 18.2 s
+     drawn after 13.1 s
 picture screening
-     drawn after 10.2 s
+     drawn after 9.5 s
 picture call
 picture transfer
-     drawn after 8.1 s
-picture calls-dark-de
-     drawn after 6.5 s
-picture settings-dark-de
      drawn after 7.7 s
+picture calls-dark-de
+     drawn after 7.0 s
+picture settings-dark-de
+     drawn after 8.6 s
 picture calls-turned
 ok   the demo does not crash
