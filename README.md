@@ -4,6 +4,12 @@ An open-source phone app for **FreePBX**, on iPhone, iPad, Android phones and ta
 and on computers with Windows, macOS or Linux.
 
 <p>
+  <a href="docs/video/meower-sip.mp4"><img src="docs/images/video.jpg" width="94%" alt="Watch the video: Meower SIP in two and a half minutes"></a>
+</p>
+
+[Watch the video](docs/video/meower-sip.mp4) (2:31, with music)
+
+<p>
   <img src="docs/images/iphone-calls.png" width="23%" alt="Calls on an iPhone">
   <img src="docs/images/android-keypad.png" width="23%" alt="The keypad on an Android phone">
   <img src="docs/images/android-call.png" width="23%" alt="A call on an Android phone">
